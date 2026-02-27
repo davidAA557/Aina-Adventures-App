@@ -1,0 +1,53 @@
+Build React Native + Expo app named "Aina Adventures" — self-guided Oahu/Hawaii tour app with AI local-friend companions. Target: tourists (Japanese, Korean, Chinese, US) + locals. Use Expo Go for fast mobile testing.
+
+MVP priority order (keep simple, add one feature at a time):
+1. Home screen: 2x2 grid or scrollable cards with 4 AI guides:
+   - Pono: girl turtle (wise, protective, history/hidden gems focus)
+   - Asahi: menehune boy (mischievous, hikes/trails expert)
+   - Leilani: sexy hula dancer (graceful, beaches/culture storyteller)
+   - Koa: down-to-earth local surfer (chill, ocean/tides/snorkel/sunsets guide)
+   Each card: large rounded avatar image (use expo-image), name, short tagline (e.g. "Pono da wise honu – share ol' stories!"), tap → Chat screen for that guide.
+   Reuse old avatars: paste your real image URLs here (hosted on imgur, old Replit, Firebase, etc. — critical to avoid rework):
+   - Pono: https://your-old-url/pono.jpg
+   - Asahi: https://your-old-url/asahi.jpg
+   - Leilani: https://your-old-url/leilani.jpg
+   - Koa: https://your-old-url/koa.jpg
+   If files still exist locally, upload to /assets/ and import as require('./assets/pono.png').
+
+2. Per-guide Chat screen (/chat/[guideId]): basic chat UI (use @react-native-community/gifted-chat or simple FlatList + TextInput). Messages show user + guide bubbles. For now: on send, append user msg + fake echo reply like "Eh brah, das one nice spot yeah?". Later: Grok API with guide-specific system prompt (e.g. "You are Koa, chill Hawaiian surfer... use light Pidgin, talk story about beaches").
+
+3. Bottom tab navigator (react-navigation):
+   - Home (guides)
+   - Map (placeholder MapView from react-native-maps + few pins like Diamond Head)
+   - Itinerary (empty list for now)
+   - Settings (toggle English/Japanese placeholder)
+
+Tech setup:
+- Expo latest + TypeScript
+- Dependencies: expo install react-native-screens react-native-safe-area-context @react-navigation/native @react-navigation/bottom-tabs @react-navigation/native-stack expo-image react-native-maps
+- Support dark/light mode
+- Folders: /screens, /components (GuideCard.tsx), /navigation, /assets
+
+Seed data (hardcode 6-8 spots for MVP):
+- Diamond Head: hike, moderate, 560ft elev, coords ~21.2645, -157.8050
+- Lanikai Beach: beach, snorkel/sunrise, coords ~21.3947, -157.7200
+- Manoa Falls: easy rainforest hike
+- Pearl Harbor: history site
+- Koko Head Crater Trail: hard stairs hike
+- Byodo-In Temple: hidden gem
+
+Next phased adds (implement when I say go):
+- GPS (expo-location) → trigger audio/text guide near spot
+- Offline maps (expo-file-system or download tiles later)
+- Multi-lang (i18n-js, start EN + JA)
+- Weather/safety (simple API fetch placeholder)
+- Grok API chat integration
+
+Action now:
+- Set up project skeleton
+- Implement App.tsx with navigation
+- Build HomeScreen with 4 GuideCards using network URIs (or local assets)
+- Show code for: App.tsx, navigation/AppNavigator.tsx, screens/HomeScreen.tsx, components/GuideCard.tsx
+- Run & preview (web first, then Expo Go)
+
+Start building!
