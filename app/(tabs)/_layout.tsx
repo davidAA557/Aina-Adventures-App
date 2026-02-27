@@ -49,10 +49,6 @@ const tabIconStyles = StyleSheet.create({
 function NativeTabLayout() {
   return (
     <NativeTabs>
-      <NativeTabs.Trigger name="index">
-        <Icon sf={{ default: "person.2", selected: "person.2.fill" }} />
-        <Label>GUIDES</Label>
-      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="map">
         <Icon sf={{ default: "map", selected: "map.fill" }} />
         <Label>MAP</Label>
@@ -60,6 +56,10 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="itinerary">
         <Icon sf={{ default: "calendar", selected: "calendar" }} />
         <Label>ITINERARY</Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="index">
+        <Icon sf={{ default: "person.2", selected: "person.2.fill" }} />
+        <Label>GUIDES</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
@@ -112,21 +112,6 @@ function ClassicTabLayout() {
       }}
     >
       <Tabs.Screen
-        name="index"
-        options={{
-          title: "GUIDES",
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              set="feather"
-              name="users"
-              focusedName="users"
-              color={color}
-              focused={focused}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="map"
         options={{
           title: "MAP",
@@ -150,6 +135,21 @@ function ClassicTabLayout() {
               set="feather"
               name="calendar"
               focusedName="calendar"
+              color={color}
+              focused={focused}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: "GUIDES",
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              set="feather"
+              name="users"
+              focusedName="users"
               color={color}
               focused={focused}
             />

@@ -102,7 +102,7 @@ export default function HomeScreen() {
             </Animated.View>
           </View>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Choose your island guide
+            Choose your AI Island Guide
           </Text>
         </View>
 
