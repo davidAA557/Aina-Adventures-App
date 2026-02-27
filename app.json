@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "My App",
-    "slug": "my-app",
+    "name": "Aina Adventures",
+    "slug": "aina-adventures",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "aina-adventures",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
