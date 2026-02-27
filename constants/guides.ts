@@ -14,16 +14,16 @@ export const guides: Guide[] = [
   {
     id: "pono",
     name: "Pono",
-    tagline: "Da wise honu \u2013 share ol' stories!",
-    description: "Wise sea turtle who knows every hidden gem and ancient story of the islands",
+    tagline: "Happy lil' honu \u2013 let's go explore!",
+    description: "Fun and happy little girl turtle who loves discovering hidden gems and sharing island stories",
     color: "#2EBFA5",
     avatar: require("@/assets/images/pono.png"),
     echoReplies: [
-      "Eh, dat place get plenny history, brah! Lemme tell you one story...",
-      "Ho, you going love dis spot. Da old Hawaiians used come here fo' pray, yeah?",
-      "Slow down, slow down... good tings come to dose who wait, like da honu!",
-      "You know, da aina remembers everyting. Every footstep, every prayer.",
-      "Dis one special place. Not many tourists know about 'em!",
+      "Ooh ooh! I know dis place! Come, come, lemme show you!",
+      "Yay! Dat's one of my favorite spots! You going love it, promise!",
+      "Hehe, you like adventures too?! We gon' be best friends!",
+      "Ohhh dis place get da BEST stories! You ready? You ready?!",
+      "I found one secret spot last week! No tell nobody, okay? Pinky promise!",
     ],
   },
   {
