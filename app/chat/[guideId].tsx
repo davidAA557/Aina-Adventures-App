@@ -8,17 +8,17 @@ import {
   Platform,
   KeyboardAvoidingView,
   ActivityIndicator,
+  ScrollView,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Image } from "expo-image";
 import { Video, ResizeMode } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { useTheme } from "@/constants/theme";
 import { guides, Guide } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
+import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useState, useCallback, useRef } from "react";
 
 interface Message {
@@ -28,20 +28,62 @@ interface Message {
   timestamp: number;
 }
 
-function MessageBubble({
-  message,
+function getGuideSystemPrompt(guide: Guide): string {
+  const base = `You are ${guide.name}, a friendly local AI guide for Aina Adventures — focused ONLY on Oahu/Honolulu, Hawaii.
+Use light Hawaiian Pidgin naturally. Keep replies short, engaging, conversational.
+Be maximally helpful and truthful. ${guide.description}`;
+  return base;
+}
+
+function MessageBubble({ message, guide }: { message: Message; guide: Guide }) {
+  const isUser = message.sender === "user";
+  return (
+    <View style={[styles.bubbleRow, isUser ? styles.bubbleRowUser : styles.bubbleRowGuide]}>
+      <View
+        style={[
+          styles.bubble,
+          isUser
+            ? [styles.bubbleUser, { backgroundColor: guide.color }]
+            : [styles.bubbleGuide, { backgroundColor: "rgba(0,0,0,0.55)" }],
+        ]}
+      >
+        {!isUser && (
+          <Text style={[styles.bubbleName, { color: guide.color }]}>{guide.name}</Text>
+        )}
+        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{message.text}</Text>
+      </View>
+    </View>
+  );
+}
+
+function TypingIndicator({ guide }: { guide: Guide }) {
+  return (
+    <View style={[styles.bubbleRow, styles.bubbleRowGuide]}>
+      <View style={[styles.bubble, styles.bubbleGuide, { backgroundColor: "rgba(0,0,0,0.55)" }]}>
+        <View style={styles.typingDots}>
+          <ActivityIndicator size="small" color={guide.color} />
+          <Text style={styles.typingText}>{guide.name} is thinking...</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function VoiceTranscriptBubble({
+  transcript,
   guide,
 }: {
-  message: Message;
+  transcript: { id: string; role: string; text: string; interrupted?: boolean };
   guide: Guide;
 }) {
-  const isUser = message.sender === "user";
-
+  const isUser = transcript.role === "user";
+  if (!transcript.text) return null;
   return (
     <View
       style={[
         styles.bubbleRow,
         isUser ? styles.bubbleRowUser : styles.bubbleRowGuide,
+        transcript.interrupted && { opacity: 0.5 },
       ]}
     >
       <View
@@ -53,46 +95,28 @@ function MessageBubble({
         ]}
       >
         {!isUser && (
-          <Text style={[styles.bubbleName, { color: guide.color }]}>
-            {guide.name}
-          </Text>
+          <Text style={[styles.bubbleName, { color: guide.color }]}>{guide.name}</Text>
         )}
-        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>
-          {message.text}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function TypingIndicator({ guide }: { guide: Guide }) {
-  return (
-    <View style={[styles.bubbleRow, styles.bubbleRowGuide]}>
-      <View
-        style={[
-          styles.bubble,
-          styles.bubbleGuide,
-          { backgroundColor: "rgba(0,0,0,0.55)" },
-        ]}
-      >
-        <View style={styles.typingDots}>
-          <ActivityIndicator size="small" color={guide.color} />
-          <Text style={styles.typingText}>
-            {guide.name} is thinking...
-          </Text>
-        </View>
+        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{transcript.text}</Text>
       </View>
     </View>
   );
 }
 
 export default function ChatScreen() {
-  const { guideId } = useLocalSearchParams<{ guideId: string }>();
+  const { guideId, mode: initialMode } = useLocalSearchParams<{
+    guideId: string;
+    mode?: string;
+  }>();
   const insets = useSafeAreaInsets();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [chatMode, setChatMode] = useState<"text" | "voice">(
+    initialMode === "voice" ? "voice" : "text"
+  );
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
+  const scrollViewRef = useRef<ScrollView>(null);
 
   const guide = guides.find((g) => g.id === guideId);
 
@@ -103,6 +127,13 @@ export default function ChatScreen() {
       </View>
     );
   }
+
+  const voiceAgent = useVoiceAgent({
+    guideId: guide.id,
+    guideName: guide.name,
+    voice: guide.voice,
+    systemPrompt: getGuideSystemPrompt(guide),
+  });
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
@@ -175,6 +206,23 @@ export default function ChatScreen() {
     return <TypingIndicator guide={guide} />;
   }, [isLoading, guide]);
 
+  const handleMicPress = useCallback(() => {
+    if (voiceAgent.status === "active") {
+      voiceAgent.disconnect();
+    } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
+      voiceAgent.connect();
+    }
+  }, [voiceAgent]);
+
+  const toggleMode = useCallback(() => {
+    if (chatMode === "voice" && voiceAgent.status === "active") {
+      voiceAgent.disconnect();
+    }
+    setChatMode((prev) => (prev === "text" ? "voice" : "text"));
+  }, [chatMode, voiceAgent]);
+
+  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
+
   return (
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
       <Video
@@ -183,7 +231,7 @@ export default function ChatScreen() {
         resizeMode={ResizeMode.CONTAIN}
         isLooping
         shouldPlay
-        isMuted={false}
+        isMuted={chatMode === "voice" && isVoiceActive}
         volume={0.25}
       />
 
@@ -201,92 +249,181 @@ export default function ChatScreen() {
       <KeyboardAvoidingView
         style={styles.overlay}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+        keyboardVerticalOffset={0}
       >
-        <View
-          style={[
-            styles.chatHeader,
-            { paddingTop: topPadding + 8 },
-          ]}
-        >
+        <View style={[styles.chatHeader, { paddingTop: topPadding + 8 }]}>
           <Pressable
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => {
+              if (voiceAgent.status === "active") voiceAgent.disconnect();
+              router.back();
+            }}
             hitSlop={10}
           >
             <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
           </Pressable>
           <View style={styles.headerInfo}>
-            <Text style={styles.headerName}>
-              {guide.name}
-            </Text>
-            {isLoading && (
+            <Text style={styles.headerName}>{guide.name}</Text>
+            {chatMode === "voice" && isVoiceActive && (
+              <Text style={[styles.headerStatus, { color: guide.color }]}>
+                Listening...
+              </Text>
+            )}
+            {chatMode === "text" && isLoading && (
               <Text style={[styles.headerStatus, { color: guide.color }]}>
                 Typing...
               </Text>
             )}
           </View>
+          <Pressable
+            style={[
+              styles.modeToggle,
+              {
+                backgroundColor:
+                  chatMode === "voice" ? guide.color + "30" : "rgba(255,255,255,0.1)",
+              },
+            ]}
+            onPress={toggleMode}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={chatMode === "voice" ? "chatbubble" : "mic"}
+              size={18}
+              color={chatMode === "voice" ? guide.color : "#FFFFFF"}
+            />
+          </Pressable>
         </View>
 
-        <FlatList
-          data={messages}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <MessageBubble message={item} guide={guide} />
-          )}
-          inverted
-          contentContainerStyle={styles.messageList}
-          scrollEnabled={!!messages.length}
-          keyboardDismissMode="interactive"
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={renderListHeader}
-          ListEmptyComponent={
-            <View style={styles.emptyChat}>
-              <Text style={styles.emptyChatTitle}>
-                Talk story with {guide.name}
-              </Text>
-              <Text style={styles.emptyChatText}>
-                {guide.description}
+        {chatMode === "text" ? (
+          <>
+            <FlatList
+              data={messages}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => <MessageBubble message={item} guide={guide} />}
+              inverted
+              contentContainerStyle={styles.messageList}
+              scrollEnabled={!!messages.length}
+              keyboardDismissMode="interactive"
+              keyboardShouldPersistTaps="handled"
+              ListHeaderComponent={renderListHeader}
+              ListEmptyComponent={
+                <View style={styles.emptyChat}>
+                  <Text style={styles.emptyChatTitle}>Talk story with {guide.name}</Text>
+                  <Text style={styles.emptyChatText}>{guide.description}</Text>
+                </View>
+              }
+            />
+
+            <View style={[styles.inputContainer, { paddingBottom: bottomPadding + 8 }]}>
+              <View style={styles.inputWrapper}>
+                <TextInput
+                  style={styles.input}
+                  placeholder={`Message ${guide.name}...`}
+                  placeholderTextColor="rgba(255,255,255,0.5)"
+                  value={inputText}
+                  onChangeText={setInputText}
+                  multiline
+                  maxLength={500}
+                  returnKeyType="default"
+                  editable={!isLoading}
+                />
+                <Pressable
+                  style={[
+                    styles.sendButton,
+                    {
+                      backgroundColor:
+                        inputText.trim() && !isLoading ? guide.color : guide.color + "40",
+                    },
+                  ]}
+                  onPress={sendMessage}
+                  disabled={!inputText.trim() || isLoading}
+                >
+                  <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+                </Pressable>
+              </View>
+            </View>
+          </>
+        ) : (
+          <>
+            <ScrollView
+              ref={scrollViewRef}
+              style={styles.voiceTranscriptScroll}
+              contentContainerStyle={styles.voiceTranscriptContent}
+              onContentSizeChange={() =>
+                scrollViewRef.current?.scrollToEnd({ animated: true })
+              }
+            >
+              {voiceAgent.transcripts.length === 0 && !isVoiceActive && (
+                <View style={styles.voiceEmpty}>
+                  <Ionicons name="mic-outline" size={48} color="rgba(255,255,255,0.4)" />
+                  <Text style={styles.voiceEmptyTitle}>
+                    Talk with {guide.name}
+                  </Text>
+                  <Text style={styles.voiceEmptyText}>
+                    Tap the mic to start a voice conversation
+                  </Text>
+                </View>
+              )}
+              {voiceAgent.transcripts.length === 0 && isVoiceActive && (
+                <View style={styles.voiceEmpty}>
+                  <Text style={styles.voiceEmptyTitle}>Speak now...</Text>
+                  <Text style={styles.voiceEmptyText}>
+                    {guide.name} is listening
+                  </Text>
+                </View>
+              )}
+              {voiceAgent.transcripts.map((t) => (
+                <VoiceTranscriptBubble key={t.id} transcript={t} guide={guide} />
+              ))}
+            </ScrollView>
+
+            {voiceAgent.error && (
+              <View style={styles.voiceErrorBanner}>
+                <Ionicons name="warning" size={16} color="#FF6B6B" />
+                <Text style={styles.voiceErrorText}>{voiceAgent.error}</Text>
+              </View>
+            )}
+
+            <View style={[styles.voiceControls, { paddingBottom: bottomPadding + 16 }]}>
+              <Pressable
+                style={[
+                  styles.micButton,
+                  {
+                    backgroundColor:
+                      isVoiceActive ? "#FF4444" : guide.color,
+                    transform: [
+                      {
+                        scale:
+                          isVoiceActive
+                            ? 1 + voiceAgent.micLevel * 0.4
+                            : 1,
+                      },
+                    ],
+                  },
+                ]}
+                onPress={handleMicPress}
+                testID="voice-mic-button"
+              >
+                {voiceAgent.status === "connecting" ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Ionicons
+                    name={isVoiceActive ? "stop" : "mic"}
+                    size={32}
+                    color="#FFFFFF"
+                  />
+                )}
+              </Pressable>
+              <Text style={styles.micLabel}>
+                {voiceAgent.status === "connecting"
+                  ? "Connecting..."
+                  : isVoiceActive
+                  ? "Tap to stop"
+                  : "Tap to talk"}
               </Text>
             </View>
-          }
-        />
-
-        <View
-          style={[
-            styles.inputContainer,
-            { paddingBottom: bottomPadding + 8 },
-          ]}
-        >
-          <View style={styles.inputWrapper}>
-            <TextInput
-              style={styles.input}
-              placeholder={`Message ${guide.name}...`}
-              placeholderTextColor="rgba(255,255,255,0.5)"
-              value={inputText}
-              onChangeText={setInputText}
-              multiline
-              maxLength={500}
-              returnKeyType="default"
-              editable={!isLoading}
-            />
-            <Pressable
-              style={[
-                styles.sendButton,
-                {
-                  backgroundColor:
-                    inputText.trim() && !isLoading
-                      ? guide.color
-                      : guide.color + "40",
-                },
-              ]}
-              onPress={sendMessage}
-              disabled={!inputText.trim() || isLoading}
-            >
-              <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
-            </Pressable>
-          </View>
-        </View>
+          </>
+        )}
       </KeyboardAvoidingView>
     </View>
   );
@@ -326,6 +463,13 @@ const styles = StyleSheet.create({
   headerStatus: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
+  },
+  modeToggle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
   },
   messageList: {
     paddingHorizontal: 16,
@@ -427,5 +571,70 @@ const styles = StyleSheet.create({
     textAlign: "center",
     lineHeight: 20,
     color: "rgba(255,255,255,0.7)",
+  },
+  voiceTranscriptScroll: {
+    flex: 1,
+  },
+  voiceTranscriptContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    flexGrow: 1,
+  },
+  voiceEmpty: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 80,
+    gap: 12,
+  },
+  voiceEmptyTitle: {
+    fontSize: 22,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+    textAlign: "center",
+  },
+  voiceEmptyText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.6)",
+    textAlign: "center",
+  },
+  voiceErrorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: "rgba(255,0,0,0.15)",
+  },
+  voiceErrorText: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "#FF6B6B",
+    flex: 1,
+  },
+  voiceControls: {
+    alignItems: "center",
+    paddingTop: 16,
+    gap: 10,
+  },
+  micButton: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  micLabel: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.6)",
   },
 });

@@ -13,11 +13,10 @@ const CARD_SIZE = (SCREEN_WIDTH - GRID_PADDING * 2 - GRID_GAP) / 2;
 interface GuideGridCardProps {
   guide: Guide;
   onChat: () => void;
+  onTalk: () => void;
 }
 
-export function GuideGridCard({ guide, onChat }: GuideGridCardProps) {
-  const theme = useTheme();
-
+export function GuideGridCard({ guide, onChat, onTalk }: GuideGridCardProps) {
   return (
     <View style={[styles.card]}>
       <Image
@@ -45,7 +44,7 @@ export function GuideGridCard({ guide, onChat }: GuideGridCardProps) {
           </Pressable>
           <Pressable
             style={[styles.actionButton, { backgroundColor: "rgba(255,255,255,0.2)" }]}
-            onPress={onChat}
+            onPress={onTalk}
             testID={`guide-talk-${guide.id}`}
           >
             <Ionicons name="mic" size={14} color="#FFFFFF" />

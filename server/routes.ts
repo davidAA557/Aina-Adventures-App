@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
+import { mintVoiceToken } from "./voiceService";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
 
@@ -74,6 +75,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Chat API error:", err.message);
       return res.status(500).json({ error: err.message || "Internal server error" });
+    }
+  });
+
+  app.post("/api/voice/token", async (_req: Request, res: Response) => {
+    try {
+      const { token, expiresAt } = await mintVoiceToken();
+      return res.json({ token, expiresAt });
+    } catch (err: any) {
+      console.error("Voice token error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to create voice session" });
     }
   });
 

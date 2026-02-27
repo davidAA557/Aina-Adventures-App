@@ -71,8 +71,19 @@ server/
   - Body: `{ guideId: string, messages: [{role, content}] }`
   - Returns: `{ reply: string }`
   - Validates guide ID, message format, length limits
+- `POST /api/voice/token` - Mint ephemeral xAI voice session token (300s TTL)
+  - Returns: `{ token: string, expiresAt: number }`
 - `GET /api/weather` - Get current O'ahu weather + wave conditions (10min server cache)
 - `GET /api/weather/spot?lat=X&lon=Y` - Get weather for a specific spot
+
+## Voice Integration
+
+- xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
+- Voice assignments: Pono→Ara, Asahi→Sal, Leilani→Eve, Koa→Rex
+- Server mints ephemeral tokens (keeps XAI_API_KEY safe)
+- Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
+- Handles: VAD, interruption, transcript streaming, mic level monitoring
+- Web-only for now (AudioWorklet/MediaStream APIs); native support future phase
 
 ## Dependencies
 
