@@ -18,7 +18,6 @@ import { useEffect, useRef } from "react";
 
 export default function HomeScreen() {
   const theme = useTheme();
-  const colors = Colors.light;
   const insets = useSafeAreaInsets();
   const glowAnim = useRef(new Animated.Value(0)).current;
 
@@ -54,7 +53,7 @@ export default function HomeScreen() {
 
   return (
     <LinearGradient
-      colors={colors.backgroundGradient}
+      colors={theme.backgroundGradient}
       style={styles.container}
     >
       <ScrollView

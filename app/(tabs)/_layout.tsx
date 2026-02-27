@@ -7,6 +7,7 @@ import { Ionicons, Feather } from "@expo/vector-icons";
 import React from "react";
 
 import Colors from "@/constants/colors";
+import { useTheme, useThemeMode } from "@/constants/theme";
 
 function TabIcon({ name, focusedName, color, focused, set }: {
   name: string;
@@ -16,7 +17,8 @@ function TabIcon({ name, focusedName, color, focused, set }: {
   set: "ionicons" | "feather";
 }) {
   const iconName = focused ? focusedName : name;
-  const tint = Colors.light.tint;
+  const theme = useTheme();
+  const tint = theme.tint;
 
   return (
     <View style={tabIconStyles.wrapper}>
@@ -72,7 +74,8 @@ function NativeTabLayout() {
 function ClassicTabLayout() {
   const isWeb = Platform.OS === "web";
   const isIOS = Platform.OS === "ios";
-  const colors = Colors.light;
+  const colors = useTheme();
+  const { isDark } = useThemeMode();
 
   return (
     <Tabs
@@ -89,7 +92,7 @@ function ClassicTabLayout() {
         },
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : "rgba(255,255,255,0.95)",
+          backgroundColor: isIOS ? "transparent" : (isDark ? "rgba(13,27,42,0.95)" : "rgba(255,255,255,0.95)"),
           borderTopWidth: 0,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
@@ -98,14 +101,14 @@ function ClassicTabLayout() {
           isIOS ? (
             <BlurView
               intensity={100}
-              tint="light"
+              tint={isDark ? "dark" : "light"}
               style={StyleSheet.absoluteFill}
             />
           ) : isWeb ? (
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: "rgba(255,255,255,0.95)" },
+                { backgroundColor: isDark ? "rgba(13,27,42,0.95)" : "rgba(255,255,255,0.95)" },
               ]}
             />
           ) : null,

@@ -8,12 +8,13 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { useTheme } from "@/constants/theme";
+import { useTheme, useThemeMode } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { useState } from "react";
 
 export default function SettingsScreen() {
   const theme = useTheme();
+  const { isDark, toggleTheme } = useThemeMode();
   const insets = useSafeAreaInsets();
   const [language, setLanguage] = useState("en");
 
@@ -34,6 +35,37 @@ export default function SettingsScreen() {
       </View>
 
       <View style={styles.content}>
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Appearance
+          </Text>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: theme.surface, borderColor: theme.border },
+            ]}
+          >
+            <View style={styles.langRow}>
+              <View style={styles.langInfo}>
+                <Ionicons
+                  name={isDark ? "moon" : "sunny"}
+                  size={20}
+                  color={isDark ? Colors.shared.golden : Colors.shared.sunset}
+                />
+                <Text style={[styles.langLabel, { color: theme.text }]}>
+                  Dark Mode
+                </Text>
+              </View>
+              <Switch
+                value={isDark}
+                onValueChange={toggleTheme}
+                trackColor={{ false: "#E8EEF0", true: Colors.shared.ocean }}
+                thumbColor={isDark ? Colors.shared.golden : "#FFFFFF"}
+              />
+            </View>
+          </View>
+        </View>
+
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             Language
