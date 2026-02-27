@@ -81,14 +81,16 @@ server/
 - xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
 - Voice assignments: Pono→Ara, Asahi→Sal, Leilani→Eve, Koa→Rex
 - Server mints ephemeral tokens (keeps XAI_API_KEY safe)
-- Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
-- Handles: VAD, interruption, transcript streaming, mic level monitoring
-- Web-only for now (AudioWorklet/MediaStream APIs); native support future phase
+- Web: AudioWorklet mic capture (24kHz PCM) + AudioContext playback, real-time streaming with server_vad
+- Native/Expo Go: expo-av Recording (WAV→PCM) + expo-av Sound playback, walkie-talkie style (tap to record, tap to send)
+- Both: WebSocket to xAI, transcript streaming, interruption, mic level monitoring
+- expo-file-system used for native audio file I/O
 
 ## Dependencies
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
-- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video)
+- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video + audio)
+- expo-file-system (native audio file I/O)
 - react-native-maps (native only, not used on web)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler

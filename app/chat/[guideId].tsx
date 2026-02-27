@@ -207,21 +207,33 @@ export default function ChatScreen() {
   }, [isLoading, guide]);
 
   const handleMicPress = useCallback(() => {
-    if (voiceAgent.status === "active") {
-      voiceAgent.disconnect();
-    } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
+    if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
       voiceAgent.connect();
+    } else if (voiceAgent.isNative) {
+      if (voiceAgent.status === "active") {
+        voiceAgent.startRecording();
+      } else if (voiceAgent.status === "recording") {
+        voiceAgent.stopRecordingAndSend();
+      }
+    } else {
+      if (voiceAgent.status === "active") {
+        voiceAgent.disconnect();
+      }
     }
   }, [voiceAgent]);
 
+  const handleDisconnect = useCallback(() => {
+    voiceAgent.disconnect();
+  }, [voiceAgent]);
+
   const toggleMode = useCallback(() => {
-    if (chatMode === "voice" && voiceAgent.status === "active") {
+    if (chatMode === "voice" && (voiceAgent.status === "active" || voiceAgent.status === "recording")) {
       voiceAgent.disconnect();
     }
     setChatMode((prev) => (prev === "text" ? "voice" : "text"));
   }, [chatMode, voiceAgent]);
 
-  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
+  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting" || voiceAgent.status === "recording" || voiceAgent.status === "processing";
 
   return (
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
@@ -369,40 +381,62 @@ export default function ChatScreen() {
             )}
 
             <View style={[styles.voiceControls, { paddingBottom: bottomPadding + 16 }]}>
+              {isVoiceActive && voiceAgent.isNative && voiceAgent.status !== "recording" && (
+                <Pressable
+                  style={styles.disconnectButton}
+                  onPress={handleDisconnect}
+                  hitSlop={10}
+                >
+                  <Ionicons name="close" size={18} color="#FFFFFF" />
+                  <Text style={styles.disconnectText}>End</Text>
+                </Pressable>
+              )}
               <Pressable
                 style={[
                   styles.micButton,
                   {
                     backgroundColor:
-                      isVoiceActive ? "#FF4444" : guide.color,
+                      voiceAgent.status === "recording" ? "#FF4444"
+                      : voiceAgent.status === "processing" ? "#FF8800"
+                      : isVoiceActive ? guide.color
+                      : guide.color,
                     transform: [
                       {
                         scale:
-                          isVoiceActive
-                            ? 1 + voiceAgent.micLevel * 0.4
+                          voiceAgent.status === "recording"
+                            ? 1 + voiceAgent.micLevel * 0.5
                             : 1,
                       },
                     ],
                   },
                 ]}
                 onPress={handleMicPress}
+                disabled={voiceAgent.status === "processing"}
                 testID="voice-mic-button"
               >
-                {voiceAgent.status === "connecting" ? (
+                {voiceAgent.status === "connecting" || voiceAgent.status === "processing" ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : voiceAgent.status === "recording" ? (
+                  <Ionicons name="send" size={28} color="#FFFFFF" />
+                ) : isVoiceActive && voiceAgent.isNative ? (
+                  <Ionicons name="mic" size={32} color="#FFFFFF" />
+                ) : isVoiceActive ? (
+                  <Ionicons name="stop" size={32} color="#FFFFFF" />
                 ) : (
-                  <Ionicons
-                    name={isVoiceActive ? "stop" : "mic"}
-                    size={32}
-                    color="#FFFFFF"
-                  />
+                  <Ionicons name="mic" size={32} color="#FFFFFF" />
                 )}
               </Pressable>
               <Text style={styles.micLabel}>
                 {voiceAgent.status === "connecting"
                   ? "Connecting..."
+                  : voiceAgent.status === "recording"
+                  ? "Tap to send"
+                  : voiceAgent.status === "processing"
+                  ? `${guide.name} is thinking...`
+                  : isVoiceActive && voiceAgent.isNative
+                  ? "Tap to record"
                   : isVoiceActive
-                  ? "Tap to stop"
+                  ? "Listening... tap to stop"
                   : `Talk story with ${guide.name}`}
               </Text>
             </View>
@@ -588,6 +622,21 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     color: "#FF6B6B",
     flex: 1,
+  },
+  disconnectButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.15)",
+    marginBottom: 8,
+  },
+  disconnectText: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    color: "#FFFFFF",
   },
   voiceControls: {
     alignItems: "center",
