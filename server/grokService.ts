@@ -41,7 +41,7 @@ export async function sendToGuide(
 
   try {
     const response = await client.chat.completions.create({
-      model: "grok-3-mini",
+      model: "grok-4-latest",
       messages,
       temperature: 0.75,
       max_tokens: 400,
