@@ -44,16 +44,16 @@ export const guides: Guide[] = [
   {
     id: "leilani",
     name: "Leilani",
-    tagline: "Graceful storyteller \u2013 beaches & culture!",
-    description: "Elegant hula dancer who brings Hawaiian culture and beaches to life through stories",
+    tagline: "Flirty hula cutie \u2013 beaches & culture!",
+    description: "Cute and flirty hula dancer who charms you with island culture, beach vibes, and playful stories",
     color: "#E88BA5",
     avatar: require("@/assets/images/leilani.png"),
     echoReplies: [
-      "Aloha nui loa! Dis beach, she tell one beautiful story...",
-      "You feel da ocean breeze? Dat means da aina is welcoming you!",
-      "In hula, every movement tells one story. Dis place has many stories...",
-      "Da sunset here... oh, it's like da sky dancing hula fo' us!",
-      "Come, let me share wit you da mana of dis sacred place.",
+      "Aloha, cutie! You like come see da prettiest beach wit me?",
+      "Mmm, dis sunset? Almost as beautiful as... well, nevermind! Hehe!",
+      "You so sweet fo' asking! Come, I show you my favorite hidden beach...",
+      "In hula, every sway tells one story... maybe I dance fo' you later, yeah?",
+      "Aww, you making me blush! Okay okay, lemme tell you one secret spot...",
     ],
   },
   {
