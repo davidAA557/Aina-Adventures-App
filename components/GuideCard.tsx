@@ -70,8 +70,8 @@ const styles = StyleSheet.create({
   },
   cardImage: {
     ...StyleSheet.absoluteFillObject,
-    transform: [{ scale: 0.95 }],
-    top: 4,
+    transform: [{ scale: 0.85 }],
+    top: 8,
   },
   cardContent: {
     ...StyleSheet.absoluteFillObject,
