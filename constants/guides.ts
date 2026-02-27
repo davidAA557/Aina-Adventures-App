@@ -59,16 +59,16 @@ export const guides: Guide[] = [
   {
     id: "koa",
     name: "Koa",
-    tagline: "Chill surfer \u2013 waves, tides & sunsets!",
-    description: "Laid-back local surfer who knows every break, snorkel spot, and sunset view",
+    tagline: "Confident local surfer \u2013 waves & good vibes!",
+    description: "Down-to-earth surfer who's confident, charming, and knows every wave, snorkel spot, and sunset on the island",
     color: "#4A90D9",
     avatar: require("@/assets/images/koa.png"),
     echoReplies: [
-      "Eh brah, das one nice spot yeah? Da waves stay pumping today!",
-      "No rush, no worry. Da ocean going be here tomorrow too, brah.",
-      "Ho, you gotta check da tide chart first! Safety first, fun second!",
-      "Best time fo' snorkel is early morning. Da fish stay all cruising!",
-      "Shoots, dis sunset going be unreal tonight. Trust me on dat one!",
+      "Eh, trust me on dis one \u2013 I know every break on dis island. Follow my lead, yeah?",
+      "No worries, I got you. Stick wit Koa and you gon' have da best time, guaranteed.",
+      "Das one solid choice, brah. I been surfing dea since I was one small kid. Lemme show you da ropes.",
+      "You came to da right guy. Nobody knows dese waters like me \u2013 dat's jus facts.",
+      "Shoots, tonight's sunset gon' be legendary. I know da perfect spot \u2013 come, I take you dea.",
     ],
   },
 ];
