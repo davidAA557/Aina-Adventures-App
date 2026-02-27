@@ -220,9 +220,11 @@ export default function ChatScreen() {
             <Text style={styles.headerName}>
               {guide.name}
             </Text>
-            <Text style={[styles.headerStatus, { color: guide.color }]}>
-              {isLoading ? "Typing..." : "Online"}
-            </Text>
+            {isLoading && (
+              <Text style={[styles.headerStatus, { color: guide.color }]}>
+                Typing...
+              </Text>
+            )}
           </View>
         </View>
 

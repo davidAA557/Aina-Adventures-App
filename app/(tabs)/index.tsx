@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { guides } from "@/constants/guides";
-import { GuideCard } from "@/components/GuideCard";
+import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -58,20 +58,16 @@ export default function HomeScreen() {
             </View>
           </View>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-            Choose your island guide and start exploring
+            Choose your island guide
           </Text>
         </View>
 
-        <View style={styles.guidesSection}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Your Guides
-          </Text>
-          {guides.map((guide, index) => (
-            <GuideCard
+        <View style={[styles.grid, { gap: GUIDE_GRID_GAP }]}>
+          {guides.map((guide) => (
+            <GuideGridCard
               key={guide.id}
               guide={guide}
-              index={index}
-              onPress={() =>
+              onChat={() =>
                 router.push({
                   pathname: "/chat/[guideId]",
                   params: { guideId: guide.id },
@@ -80,7 +76,6 @@ export default function HomeScreen() {
             />
           ))}
         </View>
-
       </ScrollView>
     </View>
   );
@@ -94,7 +89,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   header: {
-    marginBottom: 28,
+    marginBottom: 20,
   },
   headerTop: {
     flexDirection: "row",
@@ -130,12 +125,9 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     lineHeight: 22,
   },
-  guidesSection: {
-    gap: 0,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-    marginBottom: 14,
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
   },
 });
