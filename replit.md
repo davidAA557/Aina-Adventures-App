@@ -1,22 +1,28 @@
 # Aina Adventures
 
-Self-guided O'ahu/Hawaii tour app with AI local-friend companions.
+Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Grok API.
 
 ## Architecture
 
 - **Frontend**: Expo (React Native) with Expo Router file-based routing
 - **Backend**: Express.js (TypeScript) on port 5000
 - **Frontend Port**: 8081 (Expo dev server)
+- **AI**: Grok API (xAI) via OpenAI SDK, routed through backend for security
 
 ## Key Features
 
 - 4 AI guide characters (Pono, Asahi, Leilani, Koa) with unique personalities
-- Per-guide chat interface with echo replies (ready for Grok API integration)
+- Per-guide chat with Grok AI (real AI responses, falls back to echo replies on error)
+- Conversation history maintained per session
 - Map tab showing 6 curated O'ahu spots
 - Itinerary tab (placeholder for future)
 - Settings tab with language toggle (EN/JA placeholder)
 - Dark/light mode support
 - Custom Inter font family
+
+## Secrets
+
+- `XAI_API_KEY` - xAI API key for Grok (server-side only, never exposed to client)
 
 ## Project Structure
 
@@ -30,7 +36,8 @@ app/
     itinerary.tsx      - Itinerary placeholder
     settings.tsx       - Settings with language toggle
   chat/
-    [guideId].tsx      - Per-guide chat screen
+    _layout.tsx        - Chat stack layout
+    [guideId].tsx      - Per-guide chat screen with AI integration
 
 components/
   GuideCard.tsx        - Guide card with avatar, name, tagline
@@ -48,22 +55,30 @@ lib/
 
 server/
   index.ts             - Express server setup
-  routes.ts            - API routes
+  routes.ts            - API routes (POST /api/chat)
+  grokService.ts       - Grok API integration with guide system prompts
   storage.ts           - Storage interface
 ```
+
+## API Endpoints
+
+- `POST /api/chat` - Send message to AI guide
+  - Body: `{ guideId: string, messages: [{role, content}] }`
+  - Returns: `{ reply: string }`
+  - Validates guide ID, message format, length limits
 
 ## Dependencies
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
-- expo-linear-gradient, expo-crypto, expo-blur, expo-glass-effect
+- expo-linear-gradient, expo-blur, expo-glass-effect
 - react-native-maps (native only, not used on web)
-- @expo-google-fonts/inter
+- @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler
 
 ## Future Phases
 
 - GPS proximity triggers (expo-location)
-- Grok API chat integration
 - Multi-language (i18n-js, EN + JA)
 - Offline maps
 - Weather/safety API
+- Itinerary building from chat suggestions

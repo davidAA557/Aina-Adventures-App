@@ -7,6 +7,7 @@ import {
   Pressable,
   Platform,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +16,8 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/constants/theme";
 import { guides, Guide } from "@/constants/guides";
-import { useState, useCallback } from "react";
+import { apiRequest } from "@/lib/query-client";
+import { useState, useCallback, useRef } from "react";
 
 interface Message {
   id: string;
@@ -70,12 +72,45 @@ function MessageBubble({
   );
 }
 
+function TypingIndicator({ guide, theme }: { guide: Guide; theme: any }) {
+  return (
+    <View style={[styles.bubbleRow, styles.bubbleRowGuide]}>
+      <Image
+        source={guide.avatar}
+        style={styles.bubbleAvatar}
+        contentFit="cover"
+      />
+      <View
+        style={[
+          styles.bubble,
+          styles.bubbleGuide,
+          { backgroundColor: theme.surfaceElevated },
+        ]}
+      >
+        <View style={styles.typingDots}>
+          <ActivityIndicator size="small" color={guide.color} />
+          <Text
+            style={[
+              styles.typingText,
+              { color: theme.textSecondary },
+            ]}
+          >
+            {guide.name} is thinking...
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export default function ChatScreen() {
   const { guideId } = useLocalSearchParams<{ guideId: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
 
   const guide = guides.find((g) => g.id === guideId);
 
@@ -90,9 +125,9 @@ export default function ChatScreen() {
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const sendMessage = useCallback(() => {
+  const sendMessage = useCallback(async () => {
     const text = inputText.trim();
-    if (!text) return;
+    if (!text || isLoading) return;
 
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -107,19 +142,56 @@ export default function ChatScreen() {
       timestamp: Date.now(),
     };
 
-    const randomReply =
-      guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
-
-    const guideMsg: Message = {
-      id: msgId + "-g",
-      text: randomReply,
-      sender: "guide",
-      timestamp: Date.now() + 1,
-    };
-
-    setMessages((prev) => [guideMsg, userMsg, ...prev]);
+    setMessages((prev) => [userMsg, ...prev]);
     setInputText("");
-  }, [inputText, guide]);
+    setIsLoading(true);
+
+    conversationRef.current.push({ role: "user", content: text });
+
+    try {
+      const response = await apiRequest("POST", "/api/chat", {
+        guideId: guide.id,
+        messages: conversationRef.current,
+      });
+
+      const data = await response.json();
+      const replyText = data.reply || "Hmm, try ask me again yeah?";
+
+      conversationRef.current.push({ role: "assistant", content: replyText });
+
+      const guideMsg: Message = {
+        id: msgId + "-g",
+        text: replyText,
+        sender: "guide",
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [guideMsg, ...prev]);
+    } catch (err: any) {
+      console.error("Chat error:", err.message);
+
+      const fallbackReply =
+        guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
+
+      conversationRef.current.push({ role: "assistant", content: fallbackReply });
+
+      const guideMsg: Message = {
+        id: msgId + "-g",
+        text: fallbackReply,
+        sender: "guide",
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [guideMsg, ...prev]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [inputText, guide, isLoading]);
+
+  const renderListHeader = useCallback(() => {
+    if (!isLoading) return null;
+    return <TypingIndicator guide={guide} theme={theme} />;
+  }, [isLoading, guide, theme]);
 
   return (
     <KeyboardAvoidingView
@@ -154,7 +226,7 @@ export default function ChatScreen() {
             {guide.name}
           </Text>
           <Text style={[styles.headerStatus, { color: guide.color }]}>
-            Online
+            {isLoading ? "Typing..." : "Online"}
           </Text>
         </View>
       </View>
@@ -170,6 +242,7 @@ export default function ChatScreen() {
         scrollEnabled={!!messages.length}
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={renderListHeader}
         ListEmptyComponent={
           <View style={styles.emptyChat}>
             <Image
@@ -217,18 +290,20 @@ export default function ChatScreen() {
             multiline
             maxLength={500}
             returnKeyType="default"
+            editable={!isLoading}
           />
           <Pressable
             style={[
               styles.sendButton,
               {
-                backgroundColor: inputText.trim()
-                  ? guide.color
-                  : guide.color + "40",
+                backgroundColor:
+                  inputText.trim() && !isLoading
+                    ? guide.color
+                    : guide.color + "40",
               },
             ]}
             onPress={sendMessage}
-            disabled={!inputText.trim()}
+            disabled={!inputText.trim() || isLoading}
           >
             <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
           </Pressable>
@@ -312,6 +387,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     lineHeight: 21,
+  },
+  typingDots: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingVertical: 2,
+  },
+  typingText: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
   },
   inputContainer: {
     paddingTop: 8,
