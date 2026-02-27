@@ -176,11 +176,11 @@ export default function ChatScreen() {
   }, [isLoading, guide]);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
       <Video
         source={guide.video}
         style={StyleSheet.absoluteFillObject}
-        resizeMode={ResizeMode.COVER}
+        resizeMode={ResizeMode.CONTAIN}
         isLooping
         shouldPlay
         isMuted={false}
@@ -189,12 +189,12 @@ export default function ChatScreen() {
 
       <LinearGradient
         colors={[
+          "rgba(0,0,0,0.4)",
+          "transparent",
+          "transparent",
           "rgba(0,0,0,0.5)",
-          "rgba(0,0,0,0.1)",
-          "rgba(0,0,0,0.1)",
-          "rgba(0,0,0,0.6)",
         ]}
-        locations={[0, 0.2, 0.6, 1]}
+        locations={[0, 0.15, 0.7, 1]}
         style={StyleSheet.absoluteFillObject}
       />
 
