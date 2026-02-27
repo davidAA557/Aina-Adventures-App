@@ -14,7 +14,10 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 - 4 AI guide characters (Pono, Asahi, Leilani, Koa) with unique personalities
 - Per-guide chat with Grok AI (real AI responses, falls back to echo replies on error)
 - Conversation history maintained per session
-- Map tab showing 6 curated O'ahu spots
+- Map tab showing 6 curated O'ahu spots with live weather
+- Real-time O'ahu weather card (temperature, conditions, sunrise/sunset)
+- Wave conditions derived from wind data (Calm/Light Chop/Moderate/Rough) with safety advice
+- Per-spot weather badges when expanded (beach spots show wave condition)
 - Itinerary tab (placeholder for future)
 - Settings tab with language toggle (EN/JA placeholder)
 - Dark/light mode support
@@ -23,6 +26,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 ## Secrets
 
 - `XAI_API_KEY` - xAI API key for Grok (server-side only, never exposed to client)
+- `OPENWEATHER_API_KEY` - OpenWeather API key for real-time weather data (server-side only)
 
 ## Project Structure
 
@@ -55,8 +59,9 @@ lib/
 
 server/
   index.ts             - Express server setup
-  routes.ts            - API routes (POST /api/chat)
+  routes.ts            - API routes (chat, weather)
   grokService.ts       - Grok API integration with guide system prompts
+  weatherService.ts    - OpenWeather API integration with wave conditions
   storage.ts           - Storage interface
 ```
 
@@ -66,6 +71,8 @@ server/
   - Body: `{ guideId: string, messages: [{role, content}] }`
   - Returns: `{ reply: string }`
   - Validates guide ID, message format, length limits
+- `GET /api/weather` - Get current O'ahu weather + wave conditions (10min server cache)
+- `GET /api/weather/spot?lat=X&lon=Y` - Get weather for a specific spot
 
 ## Dependencies
 
@@ -80,5 +87,4 @@ server/
 - GPS proximity triggers (expo-location)
 - Multi-language (i18n-js, EN + JA)
 - Offline maps
-- Weather/safety API
 - Itinerary building from chat suggestions

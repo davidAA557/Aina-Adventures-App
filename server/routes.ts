@@ -1,10 +1,46 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
+import { getOahuWeather, getSpotWeather } from "./weatherService";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
 
+let weatherCache: { data: any; timestamp: number } | null = null;
+const CACHE_TTL = 10 * 60 * 1000;
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.get("/api/weather", async (_req: Request, res: Response) => {
+    try {
+      if (weatherCache && Date.now() - weatherCache.timestamp < CACHE_TTL) {
+        return res.json(weatherCache.data);
+      }
+
+      const weather = await getOahuWeather();
+      weatherCache = { data: weather, timestamp: Date.now() };
+      return res.json(weather);
+    } catch (err: any) {
+      console.error("Weather API error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to fetch weather" });
+    }
+  });
+
+  app.get("/api/weather/spot", async (req: Request, res: Response) => {
+    try {
+      const lat = parseFloat(req.query.lat as string);
+      const lon = parseFloat(req.query.lon as string);
+
+      if (isNaN(lat) || isNaN(lon)) {
+        return res.status(400).json({ error: "Valid lat and lon query params required" });
+      }
+
+      const weather = await getSpotWeather(lat, lon);
+      return res.json(weather);
+    } catch (err: any) {
+      console.error("Spot weather API error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to fetch spot weather" });
+    }
+  });
+
   app.post("/api/chat", async (req: Request, res: Response) => {
     try {
       const { guideId, messages } = req.body;
