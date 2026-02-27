@@ -14,11 +14,16 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 - 4 AI guide characters (Pono, Asahi, Leilani, Koa) with unique personalities
 - Per-guide chat with Grok AI (real AI responses, falls back to echo replies on error)
 - Conversation history maintained per session
-- Map tab with 28 O'ahu spots (gardens, drives, beaches, hikes) on satellite map
+- Map tab with 32 O'ahu spots (gardens, drives, beaches, hikes, historical) on satellite map
 - All pin coordinates placed at verified parking lots / street parking on land
-- Get Directions feature: tap a spot → choose Google Maps, Apple Maps, or Waze for turn-by-turn navigation with live traffic/accidents
-  - Uses native deep links (comgooglemaps://, maps://, waze://) on iOS/Android with HTTPS fallbacks
-  - Apple Maps hidden on Android (not available); all 3 shown on iOS and web
+- Get Directions feature: tap a spot → choose Google Maps or Waze for turn-by-turn navigation with live traffic/accidents
+  - Uses native deep links (comgooglemaps://, waze://) on iOS/Android with HTTPS fallbacks
+- Spot photo gallery: tap a spot → "Photos" button → detail screen with featured + community photos
+  - Users can upload photos/videos from gallery or camera with optional captions
+  - Owner posts marked as "Featured" with star badge
+  - Full-screen lightbox for viewing photos
+  - Media stored on server filesystem, metadata in PostgreSQL `spot_posts` table
+  - API: GET/POST /api/spots/:spotId/posts, DELETE /api/spots/posts/:postId
 - Real-time O'ahu weather card (temperature, conditions, sunrise/sunset)
 - Wave conditions derived from wind data (Calm/Light Chop/Moderate/Rough) with safety advice
 - Itinerary tab (placeholder for future)
@@ -45,6 +50,9 @@ app/
   chat/
     _layout.tsx        - Chat stack layout
     [guideId].tsx      - Per-guide chat screen with AI integration
+  spot/
+    _layout.tsx        - Spot detail stack layout
+    [spotId].tsx       - Spot detail with photo gallery + upload
 
 components/
   GuideCard.tsx        - Guide card with avatar, name, tagline

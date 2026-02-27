@@ -1,15 +1,49 @@
 import type { Express, Request, Response } from "express";
+import express from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
 import { mintVoiceToken } from "./voiceService";
+import multer from "multer";
+import * as path from "path";
+import * as fs from "fs";
+import pg from "pg";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
 
 let weatherCache: { data: any; timestamp: number } | null = null;
 const CACHE_TTL = 10 * 60 * 1000;
 
+const uploadsDir = path.resolve(process.cwd(), "uploads");
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => cb(null, uploadsDir),
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname) || ".jpg";
+    cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${ext}`);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = /^(image|video)\//;
+    if (allowed.test(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image and video files are allowed"));
+    }
+  },
+});
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  app.use("/uploads", express.static(uploadsDir));
   app.get("/api/weather", async (_req: Request, res: Response) => {
     try {
       if (weatherCache && Date.now() - weatherCache.timestamp < CACHE_TTL) {
@@ -85,6 +119,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Voice token error:", err.message);
       return res.status(500).json({ error: err.message || "Failed to create voice session" });
+    }
+  });
+
+  app.get("/api/spots/:spotId/posts", async (req: Request, res: Response) => {
+    try {
+      const { spotId } = req.params;
+      const result = await pool.query(
+        `SELECT id, spot_id, image_url, caption, author_name, is_owner, media_type, created_at
+         FROM spot_posts WHERE spot_id = $1
+         ORDER BY is_owner DESC, created_at DESC`,
+        [spotId]
+      );
+      return res.json(result.rows);
+    } catch (err: any) {
+      console.error("Get posts error:", err.message);
+      return res.status(500).json({ error: "Failed to fetch posts" });
+    }
+  });
+
+  app.post("/api/spots/:spotId/posts", upload.single("media"), async (req: Request, res: Response) => {
+    try {
+      const { spotId } = req.params;
+      const { caption, authorName, isOwner } = req.body;
+      const file = req.file;
+
+      if (!file) {
+        return res.status(400).json({ error: "Media file is required" });
+      }
+
+      const mediaType = file.mimetype.startsWith("video/") ? "video" : "photo";
+      const imageUrl = `/uploads/${file.filename}`;
+
+      const result = await pool.query(
+        `INSERT INTO spot_posts (spot_id, image_url, caption, author_name, is_owner, media_type)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING *`,
+        [spotId, imageUrl, caption || null, authorName || "Visitor", isOwner === "true", mediaType]
+      );
+
+      return res.json(result.rows[0]);
+    } catch (err: any) {
+      console.error("Create post error:", err.message);
+      return res.status(500).json({ error: "Failed to create post" });
+    }
+  });
+
+  app.delete("/api/spots/posts/:postId", async (req: Request, res: Response) => {
+    try {
+      const { postId } = req.params;
+      const result = await pool.query(
+        `DELETE FROM spot_posts WHERE id = $1 RETURNING image_url`,
+        [postId]
+      );
+      if (result.rows.length > 0) {
+        const filename = path.basename(result.rows[0].image_url);
+        const filePath = path.resolve(uploadsDir, filename);
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+        }
+      }
+      return res.json({ success: true });
+    } catch (err: any) {
+      console.error("Delete post error:", err.message);
+      return res.status(500).json({ error: "Failed to delete post" });
     }
   });
 

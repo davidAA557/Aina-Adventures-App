@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, Platform, Pressable, ScrollView, Linking, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { spots, spotCategories, Spot } from "@/constants/spots";
@@ -75,6 +76,7 @@ function getTypeEmoji(type: string) {
 export default function MapScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
@@ -264,14 +266,24 @@ export default function MapScreen() {
               <Text style={styles.spotCardNoteText}>{selectedSpot.note}</Text>
             </View>
           )}
-          <Pressable
-            style={styles.directionsButton}
-            onPress={() => setShowDirections(true)}
-            testID="directions-button"
-          >
-            <Ionicons name="navigate" size={16} color="#FFFFFF" />
-            <Text style={styles.directionsButtonText}>Get Directions</Text>
-          </Pressable>
+          <View style={styles.spotCardButtons}>
+            <Pressable
+              style={styles.photosButton}
+              onPress={() => router.push(`/spot/${selectedSpot.id}`)}
+              testID="photos-button"
+            >
+              <Ionicons name="images" size={16} color={Colors.shared.coral} />
+              <Text style={styles.photosButtonText}>Photos</Text>
+            </Pressable>
+            <Pressable
+              style={styles.directionsButton}
+              onPress={() => setShowDirections(true)}
+              testID="directions-button"
+            >
+              <Ionicons name="navigate" size={16} color="#FFFFFF" />
+              <Text style={styles.directionsButtonText}>Directions</Text>
+            </Pressable>
+          </View>
         </View>
       )}
 
@@ -521,18 +533,39 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     color: Colors.shared.sunset,
   },
-  directionsButton: {
+  spotCardButtons: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 2,
+  },
+  photosButton: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    backgroundColor: Colors.shared.coral,
-    paddingVertical: 11,
+    gap: 6,
+    borderWidth: 1.5,
+    borderColor: Colors.shared.coral,
+    paddingVertical: 10,
     borderRadius: 12,
-    marginTop: 2,
+  },
+  photosButtonText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: Colors.shared.coral,
+  },
+  directionsButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: Colors.shared.coral,
+    paddingVertical: 10,
+    borderRadius: 12,
   },
   directionsButtonText: {
-    fontSize: 14,
+    fontSize: 13,
     fontFamily: "Inter_600SemiBold",
     color: "#FFFFFF",
   },
