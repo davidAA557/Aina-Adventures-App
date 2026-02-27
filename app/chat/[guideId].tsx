@@ -13,6 +13,7 @@ import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { Video, ResizeMode } from "expo-av";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/constants/theme";
@@ -30,11 +31,9 @@ interface Message {
 function MessageBubble({
   message,
   guide,
-  theme,
 }: {
   message: Message;
   guide: Guide;
-  theme: any;
 }) {
   const isUser = message.sender === "user";
 
@@ -45,27 +44,20 @@ function MessageBubble({
         isUser ? styles.bubbleRowUser : styles.bubbleRowGuide,
       ]}
     >
-      {!isUser && (
-        <Image
-          source={guide.avatar}
-          style={styles.bubbleAvatar}
-          contentFit="cover"
-        />
-      )}
       <View
         style={[
           styles.bubble,
           isUser
             ? [styles.bubbleUser, { backgroundColor: guide.color }]
-            : [styles.bubbleGuide, { backgroundColor: theme.surfaceElevated }],
+            : [styles.bubbleGuide, { backgroundColor: "rgba(0,0,0,0.55)" }],
         ]}
       >
-        <Text
-          style={[
-            styles.bubbleText,
-            { color: isUser ? "#FFFFFF" : theme.text },
-          ]}
-        >
+        {!isUser && (
+          <Text style={[styles.bubbleName, { color: guide.color }]}>
+            {guide.name}
+          </Text>
+        )}
+        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>
           {message.text}
         </Text>
       </View>
@@ -73,29 +65,19 @@ function MessageBubble({
   );
 }
 
-function TypingIndicator({ guide, theme }: { guide: Guide; theme: any }) {
+function TypingIndicator({ guide }: { guide: Guide }) {
   return (
     <View style={[styles.bubbleRow, styles.bubbleRowGuide]}>
-      <Image
-        source={guide.avatar}
-        style={styles.bubbleAvatar}
-        contentFit="cover"
-      />
       <View
         style={[
           styles.bubble,
           styles.bubbleGuide,
-          { backgroundColor: theme.surfaceElevated },
+          { backgroundColor: "rgba(0,0,0,0.55)" },
         ]}
       >
         <View style={styles.typingDots}>
           <ActivityIndicator size="small" color={guide.color} />
-          <Text
-            style={[
-              styles.typingText,
-              { color: theme.textSecondary },
-            ]}
-          >
+          <Text style={styles.typingText}>
             {guide.name} is thinking...
           </Text>
         </View>
@@ -106,7 +88,6 @@ function TypingIndicator({ guide, theme }: { guide: Guide; theme: any }) {
 
 export default function ChatScreen() {
   const { guideId } = useLocalSearchParams<{ guideId: string }>();
-  const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -117,8 +98,8 @@ export default function ChatScreen() {
 
   if (!guide) {
     return (
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <Text style={{ color: theme.text }}>Guide not found</Text>
+      <View style={styles.container}>
+        <Text style={{ color: "#FFF" }}>Guide not found</Text>
       </View>
     );
   }
@@ -191,141 +172,130 @@ export default function ChatScreen() {
 
   const renderListHeader = useCallback(() => {
     if (!isLoading) return null;
-    return <TypingIndicator guide={guide} theme={theme} />;
-  }, [isLoading, guide, theme]);
+    return <TypingIndicator guide={guide} />;
+  }, [isLoading, guide]);
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: theme.background }]}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
-    >
-      <View
-        style={[
-          styles.chatHeader,
-          {
-            paddingTop: topPadding + 8,
-            backgroundColor: theme.surface,
-            borderBottomColor: theme.border,
-          },
-        ]}
-      >
-        <Pressable
-          style={styles.backButton}
-          onPress={() => router.back()}
-          hitSlop={10}
-        >
-          <Ionicons name="chevron-back" size={26} color={theme.tint} />
-        </Pressable>
-        <View style={styles.headerAvatarContainer}>
-          <Video
-            source={guide.video}
-            style={styles.headerAvatar}
-            resizeMode={ResizeMode.COVER}
-            isLooping
-            shouldPlay
-            isMuted
-          />
-        </View>
-        <View style={styles.headerInfo}>
-          <Text style={[styles.headerName, { color: theme.text }]}>
-            {guide.name}
-          </Text>
-          <Text style={[styles.headerStatus, { color: guide.color }]}>
-            {isLoading ? "Typing..." : "Online"}
-          </Text>
-        </View>
-      </View>
-
-      <FlatList
-        data={messages}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <MessageBubble message={item} guide={guide} theme={theme} />
-        )}
-        inverted
-        contentContainerStyle={styles.messageList}
-        scrollEnabled={!!messages.length}
-        keyboardDismissMode="interactive"
-        keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={renderListHeader}
-        ListEmptyComponent={
-          <View style={styles.emptyChat}>
-            <View style={styles.emptyChatAvatarContainer}>
-              <Video
-                source={guide.video}
-                style={styles.emptyChatAvatar}
-                resizeMode={ResizeMode.COVER}
-                isLooping
-                shouldPlay
-                isMuted
-              />
-            </View>
-            <Text style={[styles.emptyChatTitle, { color: theme.text }]}>
-              Talk story with {guide.name}
-            </Text>
-            <Text
-              style={[styles.emptyChatText, { color: theme.textSecondary }]}
-            >
-              {guide.description}
-            </Text>
-          </View>
-        }
+    <View style={styles.container}>
+      <Video
+        source={guide.video}
+        style={StyleSheet.absoluteFillObject}
+        resizeMode={ResizeMode.COVER}
+        isLooping
+        shouldPlay
+        isMuted={false}
+        volume={0.25}
       />
 
-      <View
-        style={[
-          styles.inputContainer,
-          {
-            backgroundColor: theme.surface,
-            borderTopColor: theme.border,
-            paddingBottom: bottomPadding + 8,
-          },
+      <LinearGradient
+        colors={[
+          "rgba(0,0,0,0.5)",
+          "rgba(0,0,0,0.1)",
+          "rgba(0,0,0,0.1)",
+          "rgba(0,0,0,0.6)",
         ]}
+        locations={[0, 0.2, 0.6, 1]}
+        style={StyleSheet.absoluteFillObject}
+      />
+
+      <KeyboardAvoidingView
+        style={styles.overlay}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
       >
         <View
           style={[
-            styles.inputWrapper,
-            {
-              backgroundColor: theme.surfaceElevated,
-              borderColor: theme.border,
-            },
+            styles.chatHeader,
+            { paddingTop: topPadding + 8 },
           ]}
         >
-          <TextInput
-            style={[styles.input, { color: theme.text }]}
-            placeholder={`Message ${guide.name}...`}
-            placeholderTextColor={theme.textSecondary}
-            value={inputText}
-            onChangeText={setInputText}
-            multiline
-            maxLength={500}
-            returnKeyType="default"
-            editable={!isLoading}
-          />
           <Pressable
-            style={[
-              styles.sendButton,
-              {
-                backgroundColor:
-                  inputText.trim() && !isLoading
-                    ? guide.color
-                    : guide.color + "40",
-              },
-            ]}
-            onPress={sendMessage}
-            disabled={!inputText.trim() || isLoading}
+            style={styles.backButton}
+            onPress={() => router.back()}
+            hitSlop={10}
           >
-            <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
           </Pressable>
+          <View style={styles.headerInfo}>
+            <Text style={styles.headerName}>
+              {guide.name}
+            </Text>
+            <Text style={[styles.headerStatus, { color: guide.color }]}>
+              {isLoading ? "Typing..." : "Online"}
+            </Text>
+          </View>
         </View>
-      </View>
-    </KeyboardAvoidingView>
+
+        <FlatList
+          data={messages}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => (
+            <MessageBubble message={item} guide={guide} />
+          )}
+          inverted
+          contentContainerStyle={styles.messageList}
+          scrollEnabled={!!messages.length}
+          keyboardDismissMode="interactive"
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={renderListHeader}
+          ListEmptyComponent={
+            <View style={styles.emptyChat}>
+              <Text style={styles.emptyChatTitle}>
+                Talk story with {guide.name}
+              </Text>
+              <Text style={styles.emptyChatText}>
+                {guide.description}
+              </Text>
+            </View>
+          }
+        />
+
+        <View
+          style={[
+            styles.inputContainer,
+            { paddingBottom: bottomPadding + 8 },
+          ]}
+        >
+          <View style={styles.inputWrapper}>
+            <TextInput
+              style={styles.input}
+              placeholder={`Message ${guide.name}...`}
+              placeholderTextColor="rgba(255,255,255,0.5)"
+              value={inputText}
+              onChangeText={setInputText}
+              multiline
+              maxLength={500}
+              returnKeyType="default"
+              editable={!isLoading}
+            />
+            <Pressable
+              style={[
+                styles.sendButton,
+                {
+                  backgroundColor:
+                    inputText.trim() && !isLoading
+                      ? guide.color
+                      : guide.color + "40",
+                },
+              ]}
+              onPress={sendMessage}
+              disabled={!inputText.trim() || isLoading}
+            >
+              <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+            </Pressable>
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+  overlay: {
     flex: 1,
   },
   chatHeader: {
@@ -333,32 +303,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     paddingBottom: 12,
-    borderBottomWidth: 1,
     gap: 10,
   },
   backButton: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.35)",
     alignItems: "center",
     justifyContent: "center",
-  },
-  headerAvatarContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    overflow: "hidden",
-  },
-  headerAvatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
   },
   headerInfo: {
     flex: 1,
   },
   headerName: {
-    fontSize: 17,
+    fontSize: 20,
     fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
   },
   headerStatus: {
     fontSize: 12,
@@ -371,7 +332,7 @@ const styles = StyleSheet.create({
   },
   bubbleRow: {
     flexDirection: "row",
-    marginBottom: 12,
+    marginBottom: 10,
     maxWidth: "85%",
   },
   bubbleRowUser: {
@@ -379,14 +340,6 @@ const styles = StyleSheet.create({
   },
   bubbleRowGuide: {
     alignSelf: "flex-start",
-    alignItems: "flex-end",
-  },
-  bubbleAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    marginRight: 8,
-    marginBottom: 2,
   },
   bubble: {
     paddingHorizontal: 14,
@@ -399,6 +352,11 @@ const styles = StyleSheet.create({
   },
   bubbleGuide: {
     borderBottomLeftRadius: 4,
+  },
+  bubbleName: {
+    fontSize: 12,
+    fontFamily: "Inter_700Bold",
+    marginBottom: 3,
   },
   bubbleText: {
     fontSize: 15,
@@ -414,17 +372,19 @@ const styles = StyleSheet.create({
   typingText: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.7)",
   },
   inputContainer: {
     paddingTop: 8,
     paddingHorizontal: 16,
-    borderTopWidth: 1,
   },
   inputWrapper: {
     flexDirection: "row",
     alignItems: "flex-end",
     borderRadius: 24,
+    backgroundColor: "rgba(0,0,0,0.45)",
     borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.15)",
     paddingLeft: 16,
     paddingRight: 6,
     paddingVertical: 6,
@@ -434,6 +394,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontFamily: "Inter_400Regular",
+    color: "#FFFFFF",
     maxHeight: 100,
     paddingVertical: Platform.OS === "web" ? 8 : 6,
   },
@@ -451,28 +412,18 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
     transform: [{ scaleY: -1 }],
   },
-  emptyChatAvatarContainer: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    overflow: "hidden",
-    marginBottom: 16,
-  },
-  emptyChatAvatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-  },
   emptyChatTitle: {
-    fontSize: 20,
+    fontSize: 24,
     fontFamily: "Inter_700Bold",
     marginBottom: 8,
     textAlign: "center",
+    color: "#FFFFFF",
   },
   emptyChatText: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
     lineHeight: 20,
+    color: "rgba(255,255,255,0.7)",
   },
 });

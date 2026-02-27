@@ -77,7 +77,7 @@ server/
 ## Dependencies
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
-- expo-linear-gradient, expo-blur, expo-glass-effect, expo-video
+- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video)
 - react-native-maps (native only, not used on web)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler
