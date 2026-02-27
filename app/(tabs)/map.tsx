@@ -1,12 +1,12 @@
-import { StyleSheet, Text, View, Platform, Pressable, ScrollView, ActivityIndicator } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
-import { spots, Spot } from "@/constants/spots";
+import { spots, spotCategories, Spot } from "@/constants/spots";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getQueryFn, apiRequest } from "@/lib/query-client";
+import { MapContainer, flyToSpot, resetMapView } from "@/components/MapContainer";
 
 interface WeatherData {
   temperature: number;
@@ -39,17 +39,6 @@ function getWeatherIcon(icon: string): string {
   return map[icon] || "sunny";
 }
 
-function getWaveIcon(condition: string): string {
-  switch (condition) {
-    case "Calm": return "water";
-    case "Light Chop": return "water";
-    case "Moderate": return "waves";
-    case "Rough": return "warning";
-    case "Very Rough": return "dangerous";
-    default: return "water";
-  }
-}
-
 function getWaveColor(condition: string): string {
   switch (condition) {
     case "Calm": return Colors.shared.ocean;
@@ -61,272 +50,198 @@ function getWaveColor(condition: string): string {
   }
 }
 
-function WeatherCard({ weather, theme }: { weather: WeatherData; theme: any }) {
-  const sunriseTime = new Date(weather.sunrise * 1000).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "Pacific/Honolulu",
-  });
-  const sunsetTime = new Date(weather.sunset * 1000).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-    timeZone: "Pacific/Honolulu",
-  });
-
-  return (
-    <View style={[styles.weatherCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-      <View style={styles.weatherMain}>
-        <View style={styles.weatherLeft}>
-          <Ionicons
-            name={getWeatherIcon(weather.icon) as any}
-            size={40}
-            color={Colors.shared.sunset}
-          />
-          <View>
-            <Text style={[styles.weatherTemp, { color: theme.text }]}>
-              {weather.temperature}°F
-            </Text>
-            <Text style={[styles.weatherDesc, { color: theme.textSecondary }]}>
-              {weather.description.charAt(0).toUpperCase() + weather.description.slice(1)}
-            </Text>
-          </View>
-        </View>
-        <View style={styles.weatherRight}>
-          <Text style={[styles.weatherLabel, { color: theme.textSecondary }]}>
-            Feels like {weather.feelsLike}°F
-          </Text>
-          <Text style={[styles.weatherLabel, { color: theme.textSecondary }]}>
-            Humidity {weather.humidity}%
-          </Text>
-        </View>
-      </View>
-
-      <View style={[styles.weatherDivider, { backgroundColor: theme.border }]} />
-
-      <View style={styles.waveSection}>
-        <View style={styles.waveHeader}>
-          <MaterialIcons
-            name={getWaveIcon(weather.waveCondition) as any}
-            size={22}
-            color={getWaveColor(weather.waveCondition)}
-          />
-          <Text style={[styles.waveCondition, { color: getWaveColor(weather.waveCondition) }]}>
-            {weather.waveCondition}
-          </Text>
-          <Text style={[styles.waveWind, { color: theme.textSecondary }]}>
-            Wind {weather.windSpeed} mph
-          </Text>
-        </View>
-        <Text style={[styles.waveAdvice, { color: theme.textSecondary }]}>
-          {weather.waveAdvice}
-        </Text>
-      </View>
-
-      <View style={[styles.weatherDivider, { backgroundColor: theme.border }]} />
-
-      <View style={styles.weatherStats}>
-        <View style={styles.weatherStat}>
-          <Ionicons name="sunny" size={14} color={Colors.shared.sunset} />
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{sunriseTime}</Text>
-        </View>
-        <View style={styles.weatherStat}>
-          <Ionicons name="moon" size={14} color={Colors.shared.ocean} />
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{sunsetTime}</Text>
-        </View>
-        <View style={styles.weatherStat}>
-          <Ionicons name="eye" size={14} color={theme.textSecondary} />
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{weather.visibility} mi</Text>
-        </View>
-        <View style={styles.weatherStat}>
-          <Ionicons name="cloud" size={14} color={theme.textSecondary} />
-          <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{weather.clouds}%</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
 function getTypeColor(type: string) {
   switch (type) {
-    case "Hike":
-      return Colors.shared.palmGreen;
-    case "Beach":
-      return Colors.shared.ocean;
-    case "History":
-      return Colors.shared.coral;
-    case "Hidden Gem":
-      return Colors.shared.sunset;
-    default:
-      return Colors.shared.ocean;
+    case "Botanical Garden": return Colors.shared.palmGreen;
+    case "Scenic Drive": return Colors.shared.sunset;
+    case "Beach": return Colors.shared.ocean;
+    case "Hike": return Colors.shared.coral;
+    default: return Colors.shared.ocean;
   }
 }
 
-function SpotWeatherBadge({ spot, theme }: { spot: Spot; theme: any }) {
-  const { data: weather, isLoading } = useQuery<WeatherData>({
-    queryKey: ["/api/weather/spot", `?lat=${spot.latitude}&lon=${spot.longitude}`],
-    staleTime: 10 * 60 * 1000,
-    retry: false,
-  });
-
-  if (isLoading) {
-    return (
-      <View style={styles.spotWeatherBadge}>
-        <ActivityIndicator size="small" color={theme.textSecondary} />
-      </View>
-    );
+function getTypeEmoji(type: string) {
+  switch (type) {
+    case "Botanical Garden": return "🌺";
+    case "Scenic Drive": return "🛣️";
+    case "Beach": return "🏖️";
+    case "Hike": return "🥾";
+    default: return "📍";
   }
-
-  if (!weather) return null;
-
-  return (
-    <View style={[styles.spotWeatherBadge, { backgroundColor: theme.surfaceElevated }]}>
-      <Ionicons
-        name={getWeatherIcon(weather.icon) as any}
-        size={14}
-        color={Colors.shared.sunset}
-      />
-      <Text style={[styles.spotWeatherText, { color: theme.textSecondary }]}>
-        {weather.temperature}°F
-      </Text>
-      {(spot.type === "Beach") && (
-        <Text style={[styles.spotWaveText, { color: getWaveColor(weather.waveCondition) }]}>
-          {weather.waveCondition}
-        </Text>
-      )}
-    </View>
-  );
 }
 
 export default function MapScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [selectedSpot, setSelectedSpot] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
+  const [showList, setShowList] = useState(false);
 
-  const { data: weather, isLoading: weatherLoading, error: weatherError } = useQuery<WeatherData>({
+  const { data: weather, isLoading: weatherLoading } = useQuery<WeatherData>({
     queryKey: ["/api/weather"],
     staleTime: 10 * 60 * 1000,
     retry: 1,
   });
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
+  const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
+
+  const filteredSpots = selectedCategory === "all"
+    ? spots
+    : spots.filter((s) => s.type === selectedCategory);
+
+  const handleSpotSelect = (spot: Spot) => {
+    setSelectedSpot(spot);
+    flyToSpot(spot.latitude, spot.longitude);
+  };
+
+  const handleRecenter = () => {
+    resetMapView();
+  };
+
+  const handleListSpotPress = (spot: Spot) => {
+    setSelectedSpot(spot);
+    setShowList(false);
+    flyToSpot(spot.latitude, spot.longitude);
+  };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <View style={[styles.header, { paddingTop: topPadding + 12 }]}>
-        <Text style={[styles.title, { color: theme.text }]}>Explore O'ahu</Text>
-        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          {spots.length} spots to discover
-        </Text>
+    <View style={styles.container}>
+      <MapContainer filteredSpots={filteredSpots} onSpotSelect={handleSpotSelect} />
+
+      <View style={[styles.topOverlay, { paddingTop: topPadding + 8 }]}>
+        {weather && !weatherLoading && (
+          <View style={styles.weatherPill}>
+            <Ionicons
+              name={getWeatherIcon(weather.icon) as any}
+              size={16}
+              color={Colors.shared.sunset}
+            />
+            <Text style={styles.weatherPillText}>{weather.temperature}°F</Text>
+            <Text style={[styles.weatherPillWave, { color: getWaveColor(weather.waveCondition) }]}>
+              {weather.waveCondition}
+            </Text>
+          </View>
+        )}
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.categoryScroll}
+        >
+          {spotCategories.map((cat) => {
+            const isActive = selectedCategory === cat.key;
+            const count = cat.key === "all" ? spots.length : spots.filter(s => s.type === cat.key).length;
+            return (
+              <Pressable
+                key={cat.key}
+                style={[
+                  styles.categoryPill,
+                  isActive && styles.categoryPillActive,
+                ]}
+                onPress={() => {
+                  setSelectedCategory(cat.key);
+                  setSelectedSpot(null);
+                  if (cat.key === "all") handleRecenter();
+                }}
+              >
+                <MaterialIcons
+                  name={cat.icon as any}
+                  size={16}
+                  color={isActive ? "#FFFFFF" : "#333333"}
+                />
+                <Text style={[styles.categoryText, isActive && styles.categoryTextActive]}>
+                  {cat.label}
+                </Text>
+                <View style={[styles.countBadge, isActive && styles.countBadgeActive]}>
+                  <Text style={[styles.countText, isActive && styles.countTextActive]}>
+                    {count}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-        style={styles.spotsScroll}
+      <Pressable
+        style={[styles.listToggle, { bottom: bottomPadding + 16 }]}
+        onPress={() => setShowList(!showList)}
+        testID="list-toggle"
       >
-        {weatherLoading ? (
-          <View style={[styles.weatherCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.weatherLoading}>
-              <ActivityIndicator size="small" color={Colors.shared.ocean} />
-              <Text style={[styles.weatherLoadingText, { color: theme.textSecondary }]}>
-                Loading O'ahu weather...
-              </Text>
-            </View>
-          </View>
-        ) : weather ? (
-          <WeatherCard weather={weather} theme={theme} />
-        ) : weatherError ? (
-          <View style={[styles.weatherCard, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.weatherLoading}>
-              <Ionicons name="cloud-offline" size={20} color={theme.textSecondary} />
-              <Text style={[styles.weatherLoadingText, { color: theme.textSecondary }]}>
-                Weather unavailable
-              </Text>
-            </View>
-          </View>
-        ) : null}
+        <MaterialIcons name={showList ? "map" : "list"} size={22} color="#FFFFFF" />
+        <Text style={styles.fabLabel}>{showList ? "Map" : "List"}</Text>
+      </Pressable>
 
-        <Text style={[styles.sectionTitle, { color: theme.text }]}>Spots</Text>
+      <Pressable
+        style={[styles.recenterButton, { bottom: bottomPadding + 76 }]}
+        onPress={handleRecenter}
+      >
+        <MaterialIcons name="my-location" size={20} color="#FFFFFF" />
+      </Pressable>
 
-        {spots.map((spot) => (
-          <Pressable
-            key={spot.id}
-            style={[
-              styles.spotItem,
-              {
-                backgroundColor: theme.surface,
-                borderColor:
-                  selectedSpot === spot.id ? getTypeColor(spot.type) : theme.border,
-                borderWidth: selectedSpot === spot.id ? 2 : 1,
-              },
-            ]}
-            onPress={() =>
-              setSelectedSpot(spot.id === selectedSpot ? null : spot.id)
-            }
-          >
-            <View
-              style={[
-                styles.spotIconBg,
-                { backgroundColor: getTypeColor(spot.type) + "18" },
-              ]}
-            >
-              <MaterialIcons
-                name={spot.icon as any}
-                size={20}
-                color={getTypeColor(spot.type)}
-              />
-            </View>
-            <View style={styles.spotItemInfo}>
-              <View style={styles.spotNameRow}>
-                <Text style={[styles.spotItemName, { color: theme.text }]}>
-                  {spot.name}
+      {selectedSpot && !showList && (
+        <View style={[styles.spotCard, { bottom: bottomPadding + 16 }]}>
+          <Pressable style={styles.spotCardClose} onPress={() => setSelectedSpot(null)}>
+            <Ionicons name="close" size={18} color="#666" />
+          </Pressable>
+          <View style={styles.spotCardHeader}>
+            <Text style={styles.spotCardEmoji}>{getTypeEmoji(selectedSpot.type)}</Text>
+            <View style={styles.spotCardInfo}>
+              <Text style={styles.spotCardName}>{selectedSpot.name}</Text>
+              <View style={styles.spotCardMeta}>
+                <Text style={[styles.spotCardType, { color: getTypeColor(selectedSpot.type) }]}>
+                  {selectedSpot.type}
                 </Text>
-              </View>
-              <View style={styles.spotItemMeta}>
-                <Text
-                  style={[
-                    styles.spotItemType,
-                    { color: getTypeColor(spot.type) },
-                  ]}
-                >
-                  {spot.type}
-                </Text>
-                {spot.difficulty && (
-                  <Text
-                    style={[
-                      styles.spotItemDiff,
-                      { color: theme.textSecondary },
-                    ]}
-                  >
-                    {spot.difficulty}
-                  </Text>
+                {selectedSpot.difficulty && (
+                  <Text style={styles.spotCardDiff}>• {selectedSpot.difficulty}</Text>
+                )}
+                {selectedSpot.elevation && (
+                  <Text style={styles.spotCardDiff}>• {selectedSpot.elevation}</Text>
                 )}
               </View>
-              {selectedSpot === spot.id && (
-                <>
-                  <Text
-                    style={[
-                      styles.spotItemDesc,
-                      { color: theme.textSecondary },
-                    ]}
-                  >
-                    {spot.description}
-                  </Text>
-                  <SpotWeatherBadge spot={spot} theme={theme} />
-                </>
-              )}
             </View>
-            <MaterialIcons
-              name={selectedSpot === spot.id ? "expand-less" : "chevron-right"}
-              size={22}
-              color={theme.textSecondary}
-            />
-          </Pressable>
-        ))}
-        <View style={{ height: Platform.OS === "web" ? 84 + 34 : 100 }} />
-      </ScrollView>
+          </View>
+          <Text style={styles.spotCardDesc}>{selectedSpot.description}</Text>
+          {selectedSpot.note && (
+            <View style={styles.spotCardNote}>
+              <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
+              <Text style={styles.spotCardNoteText}>{selectedSpot.note}</Text>
+            </View>
+          )}
+        </View>
+      )}
+
+      {showList && (
+        <View style={[styles.listOverlay, { paddingTop: topPadding + 100, paddingBottom: bottomPadding }]}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
+            <Text style={styles.listTitle}>
+              {selectedCategory === "all" ? "All Spots" : selectedCategory + "s"} ({filteredSpots.length})
+            </Text>
+            {filteredSpots.map((spot) => (
+              <Pressable
+                key={spot.id}
+                style={styles.listItem}
+                onPress={() => handleListSpotPress(spot)}
+              >
+                <Text style={styles.listEmoji}>{getTypeEmoji(spot.type)}</Text>
+                <View style={styles.listItemInfo}>
+                  <Text style={styles.listItemName}>{spot.name}</Text>
+                  <View style={styles.listItemMeta}>
+                    <Text style={[styles.listItemType, { color: getTypeColor(spot.type) }]}>
+                      {spot.type}
+                    </Text>
+                    {spot.difficulty && (
+                      <Text style={styles.listItemDiff}>• {spot.difficulty}</Text>
+                    )}
+                  </View>
+                </View>
+                <MaterialIcons name="chevron-right" size={20} color="#999" />
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+      )}
     </View>
   );
 }
@@ -335,178 +250,222 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-  },
-  title: {
-    fontSize: 24,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    marginTop: 4,
-  },
-  spotsScroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    gap: 10,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    marginTop: 8,
-    marginBottom: 2,
-    paddingHorizontal: 4,
-  },
-  weatherCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    padding: 16,
-    gap: 12,
-  },
-  weatherMain: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  weatherLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  weatherTemp: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-  },
-  weatherDesc: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  weatherRight: {
-    alignItems: "flex-end",
-    gap: 2,
-  },
-  weatherLabel: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  weatherDivider: {
-    height: 1,
-  },
-  waveSection: {
-    gap: 6,
-  },
-  waveHeader: {
-    flexDirection: "row",
-    alignItems: "center",
+  topOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    zIndex: 10,
+    paddingHorizontal: 12,
     gap: 8,
   },
-  waveCondition: {
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
-  waveWind: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  waveAdvice: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 18,
-  },
-  weatherStats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  weatherStat: {
+  weatherPill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    alignSelf: "flex-start",
+    backgroundColor: "rgba(255,255,255,0.92)",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    gap: 6,
+    marginLeft: 4,
   },
-  statLabel: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
+  weatherPillText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#1A1A1A",
   },
-  weatherLoading: {
+  weatherPillWave: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+  },
+  categoryScroll: {
+    gap: 8,
+    paddingHorizontal: 4,
+    paddingBottom: 4,
+  },
+  categoryPill: {
     flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.92)",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 6,
+  },
+  categoryPillActive: {
+    backgroundColor: Colors.shared.coral,
+  },
+  categoryText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#333333",
+  },
+  categoryTextActive: {
+    color: "#FFFFFF",
+  },
+  countBadge: {
+    backgroundColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 10,
+  },
+  countBadgeActive: {
+    backgroundColor: "rgba(255,255,255,0.3)",
+  },
+  countText: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    color: "#666",
+  },
+  countTextActive: {
+    color: "#FFFFFF",
+  },
+  listToggle: {
+    position: "absolute",
+    right: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 24,
+    backgroundColor: Colors.shared.coral,
+    zIndex: 30,
+    elevation: 4,
+  },
+  fabLabel: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFFFFF",
+  },
+  recenterButton: {
+    position: "absolute",
+    right: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0,0,0,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    paddingVertical: 12,
+    zIndex: 30,
   },
-  weatherLoadingText: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
+  spotCard: {
+    position: "absolute",
+    left: 16,
+    right: 72,
+    backgroundColor: "rgba(255,255,255,0.96)",
+    borderRadius: 18,
+    padding: 16,
+    zIndex: 10,
+    gap: 8,
   },
-  spotItem: {
+  spotCardClose: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    zIndex: 1,
+    padding: 4,
+  },
+  spotCardHeader: {
     flexDirection: "row",
     alignItems: "center",
+    gap: 10,
+    paddingRight: 24,
+  },
+  spotCardEmoji: {
+    fontSize: 28,
+  },
+  spotCardInfo: {
+    flex: 1,
+  },
+  spotCardName: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "#1A1A1A",
+    marginBottom: 2,
+  },
+  spotCardMeta: {
+    flexDirection: "row",
+    gap: 6,
+    alignItems: "center",
+  },
+  spotCardType: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+  },
+  spotCardDiff: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "#666",
+  },
+  spotCardDesc: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "#4A4A4A",
+    lineHeight: 18,
+  },
+  spotCardNote: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: Colors.shared.sunset + "15",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  spotCardNoteText: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    color: Colors.shared.sunset,
+  },
+  listOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.75)",
+    zIndex: 20,
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    gap: 6,
+  },
+  listTitle: {
+    fontSize: 20,
+    fontFamily: "Inter_700Bold",
+    color: "#FFFFFF",
+    marginBottom: 8,
+    paddingHorizontal: 4,
+  },
+  listItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.12)",
     padding: 14,
     borderRadius: 14,
     gap: 12,
   },
-  spotIconBg: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+  listEmoji: {
+    fontSize: 22,
   },
-  spotItemInfo: {
+  listItemInfo: {
     flex: 1,
   },
-  spotNameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  spotItemName: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-    marginBottom: 4,
-    flex: 1,
-  },
-  spotItemMeta: {
-    flexDirection: "row",
-    gap: 8,
+  listItemName: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFFFFF",
     marginBottom: 2,
   },
-  spotItemType: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-  },
-  spotItemDiff: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  spotItemDesc: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    lineHeight: 18,
-    marginTop: 4,
-  },
-  spotWeatherBadge: {
+  listItemMeta: {
     flexDirection: "row",
-    alignItems: "center",
     gap: 6,
-    marginTop: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    alignSelf: "flex-start",
   },
-  spotWeatherText: {
+  listItemType: {
     fontSize: 12,
-    fontFamily: "Inter_500Medium",
-  },
-  spotWaveText: {
-    fontSize: 11,
     fontFamily: "Inter_600SemiBold",
+  },
+  listItemDiff: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "rgba(255,255,255,0.6)",
   },
 });
