@@ -14,10 +14,13 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 - 4 AI guide characters (Pono, Asahi, Leilani, Koa) with unique personalities
 - Per-guide chat with Grok AI (real AI responses, falls back to echo replies on error)
 - Conversation history maintained per session
-- Map tab showing 6 curated O'ahu spots with live weather
+- Map tab with 28 O'ahu spots (gardens, drives, beaches, hikes) on satellite map
+- All pin coordinates placed at verified parking lots / street parking on land
+- Get Directions feature: tap a spot → choose Google Maps, Apple Maps, or Waze for turn-by-turn navigation with live traffic/accidents
+  - Uses native deep links (comgooglemaps://, maps://, waze://) on iOS/Android with HTTPS fallbacks
+  - Apple Maps hidden on Android (not available); all 3 shown on iOS and web
 - Real-time O'ahu weather card (temperature, conditions, sunrise/sunset)
 - Wave conditions derived from wind data (Calm/Light Chop/Moderate/Rough) with safety advice
-- Per-spot weather badges when expanded (beach spots show wave condition)
 - Itinerary tab (placeholder for future)
 - Settings tab with language toggle (EN/JA placeholder)
 - Dark/light mode support

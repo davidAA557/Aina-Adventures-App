@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Platform, Pressable, ScrollView } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable, ScrollView, Linking, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
@@ -76,6 +76,69 @@ export default function MapScreen() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
+  const [showDirections, setShowDirections] = useState(false);
+
+  const mapsApps = [
+    {
+      name: "Google Maps",
+      icon: "navigate" as const,
+      color: "#4285F4",
+      nativeScheme: (lat: number, lng: number, name: string) =>
+        Platform.OS === "ios"
+          ? `comgooglemaps://?daddr=${lat},${lng}&directionsmode=driving`
+          : `google.navigation:q=${lat},${lng}&mode=d`,
+      webFallback: (lat: number, lng: number, name: string) =>
+        `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`,
+      platforms: ["ios", "android", "web"] as string[],
+    },
+    {
+      name: "Apple Maps",
+      icon: "map" as const,
+      color: "#333333",
+      nativeScheme: (lat: number, lng: number, name: string) =>
+        `maps://?daddr=${lat},${lng}&dirflg=d`,
+      webFallback: (lat: number, lng: number, name: string) =>
+        `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=d&t=m`,
+      platforms: ["ios", "web"] as string[],
+    },
+    {
+      name: "Waze",
+      icon: "car-sport" as const,
+      color: "#33CCFF",
+      nativeScheme: (lat: number, lng: number, name: string) =>
+        `waze://?ll=${lat},${lng}&navigate=yes`,
+      webFallback: (lat: number, lng: number, name: string) =>
+        `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`,
+      platforms: ["ios", "android", "web"] as string[],
+    },
+  ];
+
+  const availableMapsApps = mapsApps.filter(
+    (app) => app.platforms.includes(Platform.OS)
+  );
+
+  const openDirections = async (mapApp: typeof mapsApps[0]) => {
+    if (!selectedSpot) return;
+    const { latitude, longitude, name } = selectedSpot;
+    setShowDirections(false);
+
+    if (Platform.OS === "web") {
+      await Linking.openURL(mapApp.webFallback(latitude, longitude, name));
+      return;
+    }
+
+    const nativeUrl = mapApp.nativeScheme(latitude, longitude, name);
+    try {
+      const canOpen = await Linking.canOpenURL(nativeUrl);
+      if (canOpen) {
+        await Linking.openURL(nativeUrl);
+        return;
+      }
+    } catch {}
+    try {
+      await Linking.openURL(mapApp.webFallback(latitude, longitude, name));
+    } catch {}
+  };
 
   const { data: weather, isLoading: weatherLoading } = useQuery<WeatherData>({
     queryKey: ["/api/weather"],
@@ -209,8 +272,55 @@ export default function MapScreen() {
               <Text style={styles.spotCardNoteText}>{selectedSpot.note}</Text>
             </View>
           )}
+          <Pressable
+            style={styles.directionsButton}
+            onPress={() => setShowDirections(true)}
+            testID="directions-button"
+          >
+            <Ionicons name="navigate" size={16} color="#FFFFFF" />
+            <Text style={styles.directionsButtonText}>Get Directions</Text>
+          </Pressable>
         </View>
       )}
+
+      <Modal
+        visible={showDirections}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDirections(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setShowDirections(false)}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Open Directions In</Text>
+            <Text style={styles.modalSubtitle}>
+              {selectedSpot?.name}
+            </Text>
+            {availableMapsApps.map((app) => (
+              <Pressable
+                key={app.name}
+                style={styles.mapAppRow}
+                onPress={() => openDirections(app)}
+                testID={`directions-${app.name.toLowerCase().replace(' ', '-')}`}
+              >
+                <View style={[styles.mapAppIcon, { backgroundColor: app.color + "18" }]}>
+                  <Ionicons name={app.icon} size={22} color={app.color} />
+                </View>
+                <Text style={styles.mapAppName}>{app.name}</Text>
+                <Ionicons name="open-outline" size={18} color="#999" />
+              </Pressable>
+            ))}
+            <Text style={styles.modalHint}>
+              Live traffic, accidents & road closures available in each app
+            </Text>
+            <Pressable
+              style={styles.modalCancel}
+              onPress={() => setShowDirections(false)}
+            >
+              <Text style={styles.modalCancelText}>Cancel</Text>
+            </Pressable>
+          </View>
+        </Pressable>
+      </Modal>
 
       {showList && (
         <View style={[styles.listOverlay, { paddingTop: topPadding + 100, paddingBottom: bottomPadding }]}>
@@ -418,6 +528,89 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     color: Colors.shared.sunset,
+  },
+  directionsButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: Colors.shared.coral,
+    paddingVertical: 11,
+    borderRadius: 12,
+    marginTop: 2,
+  },
+  directionsButtonText: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFFFFF",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "flex-end",
+  },
+  modalContent: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: Platform.OS === "web" ? 34 + 24 : 34,
+    gap: 4,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    color: "#1A1A1A",
+    textAlign: "center",
+    marginBottom: 2,
+  },
+  modalSubtitle: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+    color: "#888",
+    textAlign: "center",
+    marginBottom: 12,
+  },
+  mapAppRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    borderRadius: 14,
+    backgroundColor: "#F8F8F8",
+    marginBottom: 6,
+  },
+  mapAppIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mapAppName: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: "Inter_600SemiBold",
+    color: "#1A1A1A",
+  },
+  modalHint: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    color: "#AAA",
+    textAlign: "center",
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  modalCancel: {
+    alignItems: "center",
+    paddingVertical: 14,
+    marginTop: 4,
+  },
+  modalCancelText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "#888",
   },
   listOverlay: {
     ...StyleSheet.absoluteFillObject,
