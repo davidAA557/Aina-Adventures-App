@@ -1,0 +1,32 @@
+Update Aina Adventures app to use pre-recorded looping videos as animated avatars for the 4 AI guides instead of static images. I already have the videos ready from my old build — they are short clips (e.g. 5-15s) of each character subtly moving/talking/idle animation that can loop naturally to look like they're "interacting" or breathing/listening during chat.
+
+Guides & video sources (use these exact URIs or local paths — replace with my real hosted URLs or upload to /assets/):
+- Pono (girl turtle): https://your-old-url/pono-loop.mp4  (wise nodding, gentle blinks)
+- Asahi (menehune boy): https://your-old-url/asahi-loop.mp4  (playful head tilts, mischievous grins)
+- Leilani (hula dancer): https://your-old-url/leilani-loop.mp4  (subtle hip sway, hair flow)
+- Koa (surfer): https://your-old-url/koa-loop.mp4  (chill head nod, wave-like motion)
+
+Implementation steps (add to ChatScreen.tsx and GuideCard/HomeScreen):
+1. Install expo-av: expo install expo-av
+2. Import: import { Video } from 'expo-av';
+3. In GuideCard (home grid) or ChatScreen avatar area:
+   - Replace Image with <Video> component
+   - Props: 
+     source={{ uri: videoUrl }}   // or require('./assets/pono-loop.mp4') if local
+     style={{ width: 120, height: 120, borderRadius: 60 }}  // or full avatar size
+     resizeMode="cover"
+     isLooping={true}
+     shouldPlay={true}
+     isMuted={true}  // silent idle loop; we'll add TTS audio later
+     useNativeControls={false}
+4. Optional: Add subtle scale/breathing animation with Animated API on top if video feels too static.
+5. In ChatScreen: Keep video looping while messages exchange — gives illusion of real-time interaction (nod when user types, etc.). Later sync with TTS playback if we add voice.
+
+Prioritize:
+- Smooth infinite loop without flicker
+- Low battery impact (expo-av optimizes)
+- Works offline after download (cache via expo-file-system later)
+
+Build now: Update HomeScreen to show looping videos in guide cards → then ChatScreen avatar section. Show code for GuideCard.tsx or ChatAvatar component using Video. If videos are local, create /assets/videos/ folder and upload them.
+
+Start implementing!
