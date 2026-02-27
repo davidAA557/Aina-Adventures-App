@@ -36,7 +36,7 @@ export default function HomeScreen() {
               <Text style={[styles.greeting, { color: theme.textSecondary }]}>
                 Aloha! Welcome to
               </Text>
-              <Text style={[styles.title, { color: theme.text }]}>
+              <Text style={[styles.title, { color: theme.tint }]}>
                 Aina Adventures
               </Text>
             </View>
@@ -110,9 +110,8 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   title: {
-    fontSize: 28,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
+    fontSize: 32,
+    fontFamily: "Pacifico_400Regular",
   },
   locationBadge: {
     flexDirection: "row",
