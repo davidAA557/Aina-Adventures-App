@@ -12,14 +12,13 @@ import {
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { Video, ResizeMode } from "expo-av";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/constants/theme";
 import { guides, Guide } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
-import { useState, useCallback, useRef, useEffect } from "react";
-import { useIsFocused } from "@react-navigation/native";
+import { useState, useCallback, useRef } from "react";
 
 interface Message {
   id: string;
@@ -109,30 +108,12 @@ export default function ChatScreen() {
   const { guideId } = useLocalSearchParams<{ guideId: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const isFocused = useIsFocused();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
 
   const guide = guides.find((g) => g.id === guideId);
-  const videoSource = guide?.video || guides[0].video;
-
-  const player = useVideoPlayer(videoSource, (p) => {
-    p.loop = true;
-    p.muted = true;
-  });
-
-  useEffect(() => {
-    if (isFocused && guide) {
-      player.play();
-    } else {
-      player.pause();
-    }
-    return () => {
-      player.pause();
-    };
-  }, [isFocused, guide, player]);
 
   if (!guide) {
     return (
@@ -237,11 +218,13 @@ export default function ChatScreen() {
           <Ionicons name="chevron-back" size={26} color={theme.tint} />
         </Pressable>
         <View style={styles.headerAvatarContainer}>
-          <VideoView
-            player={player}
+          <Video
+            source={guide.video}
             style={styles.headerAvatar}
-            nativeControls={false}
-            contentFit="cover"
+            resizeMode={ResizeMode.COVER}
+            isLooping
+            shouldPlay
+            isMuted
           />
         </View>
         <View style={styles.headerInfo}>
@@ -269,11 +252,13 @@ export default function ChatScreen() {
         ListEmptyComponent={
           <View style={styles.emptyChat}>
             <View style={styles.emptyChatAvatarContainer}>
-              <VideoView
-                player={player}
+              <Video
+                source={guide.video}
                 style={styles.emptyChatAvatar}
-                nativeControls={false}
-                contentFit="cover"
+                resizeMode={ResizeMode.COVER}
+                isLooping
+                shouldPlay
+                isMuted
               />
             </View>
             <Text style={[styles.emptyChatTitle, { color: theme.text }]}>

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View, Platform } from "react-native";
 import { Image } from "expo-image";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { Video, ResizeMode } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   useAnimatedStyle,
@@ -10,7 +10,7 @@ import Animated, {
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import { Guide } from "@/constants/guides";
-import { useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useIsFocused } from "@react-navigation/native";
 
 interface GuideCardProps {
@@ -23,21 +23,20 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 function GuideAvatar({ guide }: { guide: Guide }) {
   const isFocused = useIsFocused();
-  const player = useVideoPlayer(guide.video, (p) => {
-    p.loop = true;
-    p.muted = true;
-  });
+  const [videoReady, setVideoReady] = useState(false);
+  const videoRef = useRef<Video>(null);
 
   useEffect(() => {
+    if (!videoRef.current) return;
     if (isFocused) {
-      player.play();
+      videoRef.current.playAsync();
     } else {
-      player.pause();
+      videoRef.current.pauseAsync();
     }
     return () => {
-      player.pause();
+      videoRef.current?.pauseAsync();
     };
-  }, [isFocused, player]);
+  }, [isFocused]);
 
   return (
     <View style={styles.avatarContainer}>
@@ -45,16 +44,22 @@ function GuideAvatar({ guide }: { guide: Guide }) {
         colors={[guide.color + "30", guide.color + "10"]}
         style={styles.avatarGradient}
       />
-      <Image
-        source={guide.avatar}
-        style={[styles.avatar, StyleSheet.absoluteFillObject]}
-        contentFit="cover"
-      />
-      <VideoView
-        player={player}
-        style={[styles.avatar, StyleSheet.absoluteFillObject]}
-        nativeControls={false}
-        contentFit="cover"
+      {!videoReady && (
+        <Image
+          source={guide.avatar}
+          style={[styles.avatar, StyleSheet.absoluteFillObject]}
+          contentFit="cover"
+        />
+      )}
+      <Video
+        ref={videoRef}
+        source={guide.video}
+        style={[styles.avatar, { opacity: videoReady ? 1 : 0 }]}
+        resizeMode={ResizeMode.COVER}
+        isLooping
+        shouldPlay={isFocused}
+        isMuted
+        onReadyForDisplay={() => setVideoReady(true)}
       />
     </View>
   );
