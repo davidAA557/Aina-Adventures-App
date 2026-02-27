@@ -56,6 +56,7 @@ function getTypeColor(type: string) {
     case "Scenic Drive": return Colors.shared.sunset;
     case "Beach": return Colors.shared.ocean;
     case "Hike": return Colors.shared.coral;
+    case "Historical": return "#8B6914";
     default: return Colors.shared.ocean;
   }
 }
@@ -66,6 +67,7 @@ function getTypeEmoji(type: string) {
     case "Scenic Drive": return "🛣️";
     case "Beach": return "🏖️";
     case "Hike": return "🥾";
+    case "Historical": return "🏛️";
     default: return "📍";
   }
 }

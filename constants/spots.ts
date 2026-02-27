@@ -1,7 +1,7 @@
 export interface Spot {
   id: string;
   name: string;
-  type: "Botanical Garden" | "Scenic Drive" | "Beach" | "Hike";
+  type: "Botanical Garden" | "Scenic Drive" | "Beach" | "Hike" | "Historical";
   difficulty?: string;
   elevation?: string;
   description: string;
@@ -17,6 +17,7 @@ export const spotCategories = [
   { key: "Scenic Drive", label: "Drives", icon: "route" },
   { key: "Beach", label: "Beaches", icon: "beach-access" },
   { key: "Hike", label: "Hikes", icon: "terrain" },
+  { key: "Historical", label: "Historical", icon: "account-balance" },
 ] as const;
 
 export const spots: Spot[] = [
@@ -322,5 +323,35 @@ export const spots: Spot[] = [
     longitude: -157.8342,
     icon: "terrain",
     note: "Nu'uanu Pali Dr roadside parking",
+  },
+  {
+    id: "iolani-palace",
+    name: "ʻIolani Palace",
+    type: "Historical",
+    description: "The only royal palace on U.S. soil. Once home to Hawaiian monarchs King Kalākaua and Queen Liliʻuokalani. Beautifully restored with guided tours.",
+    latitude: 21.3069,
+    longitude: -157.8583,
+    icon: "account-balance",
+    note: "Metered street parking on S King St",
+  },
+  {
+    id: "pali-lookout",
+    name: "Nuʻuanu Pali Lookout",
+    type: "Historical",
+    description: "Site of the 1795 Battle of Nuʻuanu where Kamehameha I unified Oʻahu. Dramatic cliffside lookout with panoramic windward coast views.",
+    latitude: 21.3665,
+    longitude: -157.7945,
+    icon: "account-balance",
+    note: "Nuʻuanu Pali Lookout parking lot",
+  },
+  {
+    id: "pearl-harbor",
+    name: "Pearl Harbor National Memorial",
+    type: "Historical",
+    description: "Sacred memorial honoring the 2,403 Americans lost on December 7, 1941. Includes the USS Arizona Memorial, Battleship Missouri, and aviation museum.",
+    latitude: 21.3649,
+    longitude: -157.9497,
+    icon: "account-balance",
+    note: "Pearl Harbor Visitor Center parking",
   },
 ];
