@@ -231,6 +231,16 @@ export const spots: Spot[] = [
     note: "Sandy Beach parking lot",
   },
   {
+    id: "ala-moana-beach",
+    name: "Ala Moana Beach Park",
+    type: "Beach",
+    description: "Popular local beach with calm, reef-protected waters and a long sandy shoreline. Great for swimming, stand-up paddling, and sunset views near downtown Honolulu.",
+    latitude: 21.288310954632376,
+    longitude: -157.84672647720024,
+    icon: "beach-access",
+    note: "Ala Moana Beach Park parking lot",
+  },
+  {
     id: "diamond-head",
     name: "Diamond Head Crater Trail",
     type: "Hike",
