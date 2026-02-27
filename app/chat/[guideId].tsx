@@ -179,8 +179,8 @@ export default function ChatScreen() {
     <View style={styles.container}>
       <Video
         source={guide.video}
-        style={StyleSheet.absoluteFillObject}
-        resizeMode={ResizeMode.COVER}
+        style={styles.backgroundVideo}
+        resizeMode={ResizeMode.CONTAIN}
         isLooping
         shouldPlay
         isMuted={false}
@@ -296,6 +296,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
+  },
+  backgroundVideo: {
+    ...StyleSheet.absoluteFillObject,
+    top: -40,
+    bottom: -40,
+    transform: [{ scale: 0.75 }],
   },
   overlay: {
     flex: 1,
