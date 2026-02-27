@@ -7,6 +7,7 @@ export interface Guide {
   description: string;
   color: string;
   avatar: ImageSourcePropType;
+  video: any;
   echoReplies: string[];
 }
 
@@ -18,6 +19,7 @@ export const guides: Guide[] = [
     description: "Fun and happy little girl turtle who loves discovering hidden gems and sharing island stories",
     color: "#2EBFA5",
     avatar: require("@/assets/images/pono.png"),
+    video: require("@/assets/videos/pono-loop.mp4"),
     echoReplies: [
       "Ooh ooh! I know dis place! Come, come, lemme show you!",
       "Yay! Dat's one of my favorite spots! You going love it, promise!",
@@ -33,6 +35,7 @@ export const guides: Guide[] = [
     description: "Playful menehune boy who knows every secret trail and shortcut on the island",
     color: "#8B6F47",
     avatar: require("@/assets/images/asahi.png"),
+    video: require("@/assets/videos/asahi-loop.mp4"),
     echoReplies: [
       "Hehe! You like go on one adventure? Follow me, I know one shortcut!",
       "Shh! No tell nobody, but get one secret trail ova dea...",
@@ -48,6 +51,7 @@ export const guides: Guide[] = [
     description: "Cute and flirty hula dancer who charms you with island culture, beach vibes, and playful stories",
     color: "#E88BA5",
     avatar: require("@/assets/images/leilani.png"),
+    video: require("@/assets/videos/leilani-loop.mp4"),
     echoReplies: [
       "Aloha, cutie! You like come see da prettiest beach wit me?",
       "Mmm, dis sunset? Almost as beautiful as... well, nevermind! Hehe!",
@@ -63,6 +67,7 @@ export const guides: Guide[] = [
     description: "Down-to-earth surfer who's confident, charming, and knows every wave, snorkel spot, and sunset on the island",
     color: "#4A90D9",
     avatar: require("@/assets/images/koa.png"),
+    video: require("@/assets/videos/koa-loop.mp4"),
     echoReplies: [
       "Eh, trust me on dis one \u2013 I know every break on dis island. Follow my lead, yeah?",
       "No worries, I got you. Stick wit Koa and you gon' have da best time, guaranteed.",

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View, Platform } from "react-native";
 import { Image } from "expo-image";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   useAnimatedStyle,
@@ -9,6 +10,8 @@ import Animated, {
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import { Guide } from "@/constants/guides";
+import { useEffect } from "react";
+import { useIsFocused } from "@react-navigation/native";
 
 interface GuideCardProps {
   guide: Guide;
@@ -17,6 +20,45 @@ interface GuideCardProps {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function GuideAvatar({ guide }: { guide: Guide }) {
+  const isFocused = useIsFocused();
+  const player = useVideoPlayer(guide.video, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+
+  useEffect(() => {
+    if (isFocused) {
+      player.play();
+    } else {
+      player.pause();
+    }
+    return () => {
+      player.pause();
+    };
+  }, [isFocused, player]);
+
+  return (
+    <View style={styles.avatarContainer}>
+      <LinearGradient
+        colors={[guide.color + "30", guide.color + "10"]}
+        style={styles.avatarGradient}
+      />
+      <Image
+        source={guide.avatar}
+        style={[styles.avatar, StyleSheet.absoluteFillObject]}
+        contentFit="cover"
+      />
+      <VideoView
+        player={player}
+        style={[styles.avatar, StyleSheet.absoluteFillObject]}
+        nativeControls={false}
+        contentFit="cover"
+      />
+    </View>
+  );
+}
 
 export function GuideCard({ guide, onPress, index }: GuideCardProps) {
   const theme = useTheme();
@@ -49,18 +91,7 @@ export function GuideCard({ guide, onPress, index }: GuideCardProps) {
       onPressOut={handlePressOut}
       testID={`guide-card-${guide.id}`}
     >
-      <View style={styles.avatarContainer}>
-        <LinearGradient
-          colors={[guide.color + "30", guide.color + "10"]}
-          style={styles.avatarGradient}
-        />
-        <Image
-          source={guide.avatar}
-          style={styles.avatar}
-          contentFit="cover"
-          transition={300}
-        />
-      </View>
+      <GuideAvatar guide={guide} />
       <View style={styles.info}>
         <Text style={[styles.name, { color: theme.text }]}>{guide.name}</Text>
         <Text

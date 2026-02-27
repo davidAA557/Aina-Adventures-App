@@ -12,12 +12,14 @@ import {
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useTheme } from "@/constants/theme";
 import { guides, Guide } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
+import { useIsFocused } from "@react-navigation/native";
 
 interface Message {
   id: string;
@@ -107,12 +109,30 @@ export default function ChatScreen() {
   const { guideId } = useLocalSearchParams<{ guideId: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const isFocused = useIsFocused();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
 
   const guide = guides.find((g) => g.id === guideId);
+  const videoSource = guide?.video || guides[0].video;
+
+  const player = useVideoPlayer(videoSource, (p) => {
+    p.loop = true;
+    p.muted = true;
+  });
+
+  useEffect(() => {
+    if (isFocused && guide) {
+      player.play();
+    } else {
+      player.pause();
+    }
+    return () => {
+      player.pause();
+    };
+  }, [isFocused, guide, player]);
 
   if (!guide) {
     return (
@@ -216,11 +236,14 @@ export default function ChatScreen() {
         >
           <Ionicons name="chevron-back" size={26} color={theme.tint} />
         </Pressable>
-        <Image
-          source={guide.avatar}
-          style={styles.headerAvatar}
-          contentFit="cover"
-        />
+        <View style={styles.headerAvatarContainer}>
+          <VideoView
+            player={player}
+            style={styles.headerAvatar}
+            nativeControls={false}
+            contentFit="cover"
+          />
+        </View>
         <View style={styles.headerInfo}>
           <Text style={[styles.headerName, { color: theme.text }]}>
             {guide.name}
@@ -245,11 +268,14 @@ export default function ChatScreen() {
         ListHeaderComponent={renderListHeader}
         ListEmptyComponent={
           <View style={styles.emptyChat}>
-            <Image
-              source={guide.avatar}
-              style={styles.emptyChatAvatar}
-              contentFit="cover"
-            />
+            <View style={styles.emptyChatAvatarContainer}>
+              <VideoView
+                player={player}
+                style={styles.emptyChatAvatar}
+                nativeControls={false}
+                contentFit="cover"
+              />
+            </View>
             <Text style={[styles.emptyChatTitle, { color: theme.text }]}>
               Talk story with {guide.name}
             </Text>
@@ -330,6 +356,12 @@ const styles = StyleSheet.create({
     height: 36,
     alignItems: "center",
     justifyContent: "center",
+  },
+  headerAvatarContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    overflow: "hidden",
   },
   headerAvatar: {
     width: 38,
@@ -434,11 +466,17 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
     transform: [{ scaleY: -1 }],
   },
-  emptyChatAvatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+  emptyChatAvatarContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    overflow: "hidden",
     marginBottom: 16,
+  },
+  emptyChatAvatar: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
   },
   emptyChatTitle: {
     fontSize: 20,
