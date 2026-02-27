@@ -4,6 +4,7 @@ import {
   View,
   ScrollView,
   Platform,
+  useColorScheme,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,13 +17,19 @@ import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  const colors = isDark ? Colors.dark : Colors.light;
   const insets = useSafeAreaInsets();
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.background }]}>
+    <LinearGradient
+      colors={colors.backgroundGradient}
+      style={styles.container}
+    >
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -84,7 +91,7 @@ export default function HomeScreen() {
           ))}
         </View>
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 }
 
