@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
@@ -42,16 +43,16 @@ export default function HomeScreen() {
             <View
               style={[
                 styles.locationBadge,
-                { backgroundColor: Colors.shared.ocean + "15" },
+                { backgroundColor: theme.accent + "18" },
               ]}
             >
               <Ionicons
                 name="location"
                 size={14}
-                color={Colors.shared.ocean}
+                color={theme.accent}
               />
               <Text
-                style={[styles.locationText, { color: Colors.shared.ocean }]}
+                style={[styles.locationText, { color: theme.accent }]}
               >
                 O'ahu
               </Text>

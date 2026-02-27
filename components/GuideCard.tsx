@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text, View, Platform, Dimensions } from "react-native";
+import { Pressable, StyleSheet, Text, View, Dimensions } from "react-native";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "@/constants/theme";
 import { Guide } from "@/constants/guides";
+import Colors from "@/constants/colors";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const GRID_GAP = 12;
@@ -18,7 +18,7 @@ interface GuideGridCardProps {
 
 export function GuideGridCard({ guide, onChat, onTalk }: GuideGridCardProps) {
   return (
-    <View style={[styles.card]}>
+    <View style={styles.card}>
       <Image
         source={guide.avatar}
         style={StyleSheet.absoluteFillObject}
@@ -26,29 +26,31 @@ export function GuideGridCard({ guide, onChat, onTalk }: GuideGridCardProps) {
         transition={300}
       />
       <LinearGradient
-        colors={["transparent", "rgba(0,0,0,0.7)"]}
-        locations={[0.4, 1]}
+        colors={["transparent", "rgba(0,0,0,0.75)"]}
+        locations={[0.35, 1]}
         style={StyleSheet.absoluteFillObject}
       />
       <View style={styles.cardContent}>
         <Text style={styles.cardName}>{guide.name}</Text>
-        <Text style={styles.cardTagline} numberOfLines={1}>{guide.tagline.split("–")[1]?.trim() || guide.tagline}</Text>
+        <Text style={styles.cardTagline} numberOfLines={1}>
+          {guide.tagline.split("–")[1]?.trim() || guide.tagline}
+        </Text>
         <View style={styles.actions}>
           <Pressable
-            style={[styles.actionButton, { backgroundColor: guide.color }]}
+            style={[styles.actionButton, { backgroundColor: Colors.shared.coral }]}
             onPress={onChat}
             testID={`guide-chat-${guide.id}`}
           >
-            <Ionicons name="chatbubble" size={14} color="#FFFFFF" />
+            <Ionicons name="chatbubble" size={13} color="#FFFFFF" />
             <Text style={styles.actionText}>Text</Text>
           </Pressable>
           <Pressable
-            style={[styles.actionButton, { backgroundColor: "rgba(255,255,255,0.2)" }]}
+            style={[styles.actionButton, { backgroundColor: Colors.shared.golden }]}
             onPress={onTalk}
             testID={`guide-talk-${guide.id}`}
           >
-            <Ionicons name="mic" size={14} color="#FFFFFF" />
-            <Text style={styles.actionText}>Talk</Text>
+            <Ionicons name="mic" size={13} color="#1A1A1A" />
+            <Text style={[styles.actionText, { color: "#1A1A1A" }]}>Talk</Text>
           </Pressable>
         </View>
       </View>

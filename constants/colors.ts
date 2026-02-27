@@ -1,43 +1,47 @@
-const ocean = "#0A7E8C";
-const coral = "#E8725A";
-const sand = "#F5E6D3";
-const deepSea = "#064E5C";
-const sunset = "#F4A261";
+const ocean = "#00A896";
+const coral = "#FF6B35";
+const sand = "#FFEFD5";
+const deepSea = "#0D1B2A";
+const sunset = "#FF9F1C";
 const foam = "#E8F4F8";
 const volcanic = "#2D3436";
 const palmGreen = "#2D9F6F";
+const golden = "#FFD60A";
+const turquoise = "#48CAE4";
 
 export default {
   light: {
-    text: "#1A1A2E",
-    textSecondary: "#636E72",
-    background: "#FAFCFD",
+    text: "#1A1A1A",
+    textSecondary: "#4A4A4A",
+    background: "#F8F9FA",
     surface: "#FFFFFF",
-    surfaceElevated: "#F8FBFC",
-    tint: ocean,
-    tintLight: foam,
-    accent: coral,
+    surfaceElevated: "#FFFFFF",
+    tint: coral,
+    tintLight: "#FFF0EB",
+    accent: ocean,
     accentSecondary: sunset,
     success: palmGreen,
+    highlight: golden,
     tabIconDefault: "#B2BEC3",
-    tabIconSelected: ocean,
+    tabIconSelected: coral,
     border: "#E8EEF0",
-    cardShadow: "rgba(10, 126, 140, 0.08)",
+    cardShadow: "rgba(0, 0, 0, 0.08)",
   },
   dark: {
-    text: "#F0F4F8",
-    textSecondary: "#A0AEC0",
-    background: "#0D1117",
-    surface: "#161B22",
-    surfaceElevated: "#1C2333",
-    tint: "#1DB9CC",
-    tintLight: "#0F2E33",
-    accent: coral,
+    text: "#E0E0E0",
+    textSecondary: "#A0A0A0",
+    background: "#0D1B2A",
+    surface: "#1B263B",
+    surfaceElevated: "#1B263B",
+    tint: sunset,
+    tintLight: "#1B263B",
+    accent: turquoise,
     accentSecondary: sunset,
     success: palmGreen,
+    highlight: golden,
     tabIconDefault: "#4A5568",
-    tabIconSelected: "#1DB9CC",
-    border: "#21262D",
+    tabIconSelected: sunset,
+    border: "#2A3A52",
     cardShadow: "rgba(0, 0, 0, 0.3)",
   },
   shared: {
@@ -49,6 +53,8 @@ export default {
     foam,
     volcanic,
     palmGreen,
+    golden,
+    turquoise,
     pono: "#2EBFA5",
     asahi: "#8B6F47",
     leilani: "#E88BA5",

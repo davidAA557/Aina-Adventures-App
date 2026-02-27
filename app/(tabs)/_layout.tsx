@@ -46,9 +46,9 @@ function ClassicTabLayout() {
         headerShown: false,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : isDark ? "#0D1117" : "#fff",
+          backgroundColor: isIOS ? "transparent" : isDark ? Colors.dark.background : Colors.light.background,
           borderTopWidth: isWeb ? 1 : 0,
-          borderTopColor: isDark ? "#21262D" : "#E8EEF0",
+          borderTopColor: isDark ? Colors.dark.border : Colors.light.border,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
@@ -63,7 +63,7 @@ function ClassicTabLayout() {
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: isDark ? "#0D1117" : "#fff" },
+                { backgroundColor: isDark ? Colors.dark.background : Colors.light.background },
               ]}
             />
           ) : null,
