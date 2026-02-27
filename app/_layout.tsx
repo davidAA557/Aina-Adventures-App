@@ -21,7 +21,7 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerBackTitle: "Back" }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen
-        name="chat/[guideId]"
+        name="chat"
         options={{ headerShown: false }}
       />
     </Stack>

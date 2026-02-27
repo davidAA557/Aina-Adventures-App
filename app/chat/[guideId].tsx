@@ -16,7 +16,6 @@ import * as Haptics from "expo-haptics";
 import { useTheme } from "@/constants/theme";
 import { guides, Guide } from "@/constants/guides";
 import { useState, useCallback } from "react";
-import * as Crypto from "expo-crypto";
 
 interface Message {
   id: string;
@@ -99,8 +98,10 @@ export default function ChatScreen() {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
+    const msgId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
     const userMsg: Message = {
-      id: Crypto.randomUUID(),
+      id: msgId + "-u",
       text,
       sender: "user",
       timestamp: Date.now(),
@@ -110,7 +111,7 @@ export default function ChatScreen() {
       guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
 
     const guideMsg: Message = {
-      id: Crypto.randomUUID(),
+      id: msgId + "-g",
       text: randomReply,
       sender: "guide",
       timestamp: Date.now() + 1,
