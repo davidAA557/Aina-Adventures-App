@@ -3,29 +3,67 @@ import { Tabs } from "expo-router";
 import { NativeTabs, Icon, Label } from "expo-router/unstable-native-tabs";
 import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, Feather } from "@expo/vector-icons";
 import React from "react";
 
 import Colors from "@/constants/colors";
+
+function TabIcon({ name, focusedName, color, focused, set }: {
+  name: string;
+  focusedName: string;
+  color: string;
+  focused: boolean;
+  set: "ionicons" | "feather";
+}) {
+  const iconName = focused ? focusedName : name;
+  const tint = Colors.light.tint;
+
+  return (
+    <View style={tabIconStyles.wrapper}>
+      {focused && <View style={[tabIconStyles.underline, { backgroundColor: tint }]} />}
+      {set === "feather" ? (
+        <Feather name={iconName as any} size={22} color={color} />
+      ) : (
+        <Ionicons name={iconName as any} size={22} color={color} />
+      )}
+    </View>
+  );
+}
+
+const tabIconStyles = StyleSheet.create({
+  wrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+    paddingTop: 6,
+  },
+  underline: {
+    position: "absolute",
+    top: 0,
+    width: 20,
+    height: 3,
+    borderRadius: 2,
+  },
+});
 
 function NativeTabLayout() {
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "person.2", selected: "person.2.fill" }} />
-        <Label>Guides</Label>
+        <Label>GUIDES</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="map">
         <Icon sf={{ default: "map", selected: "map.fill" }} />
-        <Label>Map</Label>
+        <Label>MAP</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="itinerary">
         <Icon sf={{ default: "calendar", selected: "calendar" }} />
-        <Label>Itinerary</Label>
+        <Label>ITINERARY</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
-        <Label>Settings</Label>
+        <Label>SETTINGS</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -42,11 +80,17 @@ function ClassicTabLayout() {
         tabBarActiveTintColor: colors.tint,
         tabBarInactiveTintColor: colors.tabIconDefault,
         headerShown: false,
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontFamily: "Inter_600SemiBold",
+          textTransform: "uppercase",
+          letterSpacing: 1,
+          marginTop: 2,
+        },
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: isIOS ? "transparent" : colors.background,
-          borderTopWidth: isWeb ? 1 : 0,
-          borderTopColor: colors.border,
+          backgroundColor: isIOS ? "transparent" : "rgba(255,255,255,0.95)",
+          borderTopWidth: 0,
           elevation: 0,
           ...(isWeb ? { height: 84 } : {}),
         },
@@ -61,7 +105,7 @@ function ClassicTabLayout() {
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: colors.background },
+                { backgroundColor: "rgba(255,255,255,0.95)" },
               ]}
             />
           ) : null,
@@ -70,12 +114,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Guides",
+          title: "GUIDES",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "people" : "people-outline"}
-              size={24}
+            <TabIcon
+              set="feather"
+              name="users"
+              focusedName="users"
               color={color}
+              focused={focused}
             />
           ),
         }}
@@ -83,12 +129,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="map"
         options={{
-          title: "Map",
+          title: "MAP",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "map" : "map-outline"}
-              size={24}
+            <TabIcon
+              set="feather"
+              name="map"
+              focusedName="map"
               color={color}
+              focused={focused}
             />
           ),
         }}
@@ -96,12 +144,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="itinerary"
         options={{
-          title: "Itinerary",
+          title: "ITINERARY",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "calendar" : "calendar-outline"}
-              size={24}
+            <TabIcon
+              set="feather"
+              name="calendar"
+              focusedName="calendar"
               color={color}
+              focused={focused}
             />
           ),
         }}
@@ -109,12 +159,14 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: "SETTINGS",
           tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "settings" : "settings-outline"}
-              size={24}
+            <TabIcon
+              set="feather"
+              name="settings"
+              focusedName="settings"
               color={color}
+              focused={focused}
             />
           ),
         }}
