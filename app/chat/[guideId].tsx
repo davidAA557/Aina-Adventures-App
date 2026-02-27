@@ -227,7 +227,7 @@ export default function ChatScreen() {
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
       <Video
         source={guide.video}
-        style={StyleSheet.absoluteFillObject}
+        style={styles.videoBackground}
         resizeMode={ResizeMode.CONTAIN}
         isLooping
         shouldPlay
@@ -237,12 +237,12 @@ export default function ChatScreen() {
 
       <LinearGradient
         colors={[
-          "rgba(0,0,0,0.4)",
           "transparent",
           "transparent",
-          "rgba(0,0,0,0.5)",
+          "rgba(0,0,0,0.6)",
+          "rgba(0,0,0,0.85)",
         ]}
-        locations={[0, 0.15, 0.7, 1]}
+        locations={[0, 0.4, 0.65, 1]}
         style={StyleSheet.absoluteFillObject}
       />
 
@@ -308,8 +308,9 @@ export default function ChatScreen() {
               ListHeaderComponent={renderListHeader}
               ListEmptyComponent={
                 <View style={styles.emptyChat}>
-                  <Text style={styles.emptyChatTitle}>Talk story with {guide.name}</Text>
-                  <Text style={styles.emptyChatText}>{guide.description}</Text>
+                  <Text style={styles.emptyChatTitle}>
+                    Talk story with {guide.name}
+                  </Text>
                 </View>
               }
             />
@@ -345,6 +346,8 @@ export default function ChatScreen() {
           </>
         ) : (
           <>
+            <View style={styles.voiceSpacer} />
+
             <ScrollView
               ref={scrollViewRef}
               style={styles.voiceTranscriptScroll}
@@ -353,25 +356,6 @@ export default function ChatScreen() {
                 scrollViewRef.current?.scrollToEnd({ animated: true })
               }
             >
-              {voiceAgent.transcripts.length === 0 && !isVoiceActive && (
-                <View style={styles.voiceEmpty}>
-                  <Ionicons name="mic-outline" size={48} color="rgba(255,255,255,0.4)" />
-                  <Text style={styles.voiceEmptyTitle}>
-                    Talk with {guide.name}
-                  </Text>
-                  <Text style={styles.voiceEmptyText}>
-                    Tap the mic to start a voice conversation
-                  </Text>
-                </View>
-              )}
-              {voiceAgent.transcripts.length === 0 && isVoiceActive && (
-                <View style={styles.voiceEmpty}>
-                  <Text style={styles.voiceEmptyTitle}>Speak now...</Text>
-                  <Text style={styles.voiceEmptyText}>
-                    {guide.name} is listening
-                  </Text>
-                </View>
-              )}
               {voiceAgent.transcripts.map((t) => (
                 <VoiceTranscriptBubble key={t.id} transcript={t} guide={guide} />
               ))}
@@ -419,7 +403,7 @@ export default function ChatScreen() {
                   ? "Connecting..."
                   : isVoiceActive
                   ? "Tap to stop"
-                  : "Tap to talk"}
+                  : `Talk story with ${guide.name}`}
               </Text>
             </View>
           </>
@@ -433,6 +417,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
+  },
+  videoBackground: {
+    position: "absolute",
+    top: -60,
+    left: 0,
+    right: 0,
+    bottom: 60,
   },
   overlay: {
     flex: 1,
@@ -572,32 +563,15 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: "rgba(255,255,255,0.7)",
   },
-  voiceTranscriptScroll: {
+  voiceSpacer: {
     flex: 1,
+  },
+  voiceTranscriptScroll: {
+    maxHeight: 200,
   },
   voiceTranscriptContent: {
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    flexGrow: 1,
-  },
-  voiceEmpty: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 80,
-    gap: 12,
-  },
-  voiceEmptyTitle: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    color: "#FFFFFF",
-    textAlign: "center",
-  },
-  voiceEmptyText: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.6)",
-    textAlign: "center",
+    paddingVertical: 8,
   },
   voiceErrorBanner: {
     flexDirection: "row",
@@ -633,8 +607,8 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   micLabel: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-    color: "rgba(255,255,255,0.6)",
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.7)",
   },
 });

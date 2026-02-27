@@ -103,7 +103,12 @@ export function useVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVo
 
   const connect = useCallback(async () => {
     if (Platform.OS !== "web") {
-      setError("Voice chat is available on web only");
+      setError("Voice chat requires a browser. Open the web version to talk with your guide.");
+      setStatus("error");
+      setTimeout(() => {
+        setError(null);
+        setStatus("idle");
+      }, 4000);
       return;
     }
 
