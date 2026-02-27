@@ -4,6 +4,7 @@ import {
   View,
   ScrollView,
   Platform,
+  Animated,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,11 +14,40 @@ import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { guides } from "@/constants/guides";
 import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
+import { useEffect, useRef } from "react";
 
 export default function HomeScreen() {
   const theme = useTheme();
   const colors = Colors.light;
   const insets = useSafeAreaInsets();
+  const glowAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, {
+          toValue: 1,
+          duration: 2000,
+          useNativeDriver: false,
+        }),
+        Animated.timing(glowAnim, {
+          toValue: 0,
+          duration: 2000,
+          useNativeDriver: false,
+        }),
+      ])
+    ).start();
+  }, [glowAnim]);
+
+  const pillOpacity = glowAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.09, 0.25],
+  });
+
+  const pillScale = glowAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 1.03],
+  });
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
@@ -44,12 +74,21 @@ export default function HomeScreen() {
                 Aina Adventures
               </Text>
             </View>
-            <View
+            <Animated.View
               style={[
                 styles.locationBadge,
-                { backgroundColor: theme.accent + "18" },
+                {
+                  backgroundColor: glowAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [theme.accent + "16", theme.accent + "40"],
+                  }),
+                  transform: [{ scale: pillScale }],
+                  borderColor: theme.accent + "30",
+                  borderWidth: 1,
+                },
               ]}
             >
+              <Text style={{ fontSize: 14 }}>🌴</Text>
               <Ionicons
                 name="location"
                 size={14}
@@ -60,7 +99,7 @@ export default function HomeScreen() {
               >
                 O'ahu
               </Text>
-            </View>
+            </Animated.View>
           </View>
           <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Choose your island guide
