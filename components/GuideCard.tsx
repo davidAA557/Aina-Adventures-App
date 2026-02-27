@@ -22,8 +22,9 @@ export function GuideGridCard({ guide, onChat }: GuideGridCardProps) {
     <View style={[styles.card]}>
       <Image
         source={guide.avatar}
-        style={StyleSheet.absoluteFillObject}
+        style={styles.cardImage}
         contentFit="cover"
+        contentPosition="top"
         transition={300}
       />
       <LinearGradient
@@ -63,9 +64,14 @@ export const GUIDE_GRID_GAP = GRID_GAP;
 const styles = StyleSheet.create({
   card: {
     width: CARD_SIZE,
-    height: CARD_SIZE * 1.25,
+    height: CARD_SIZE * 1.35,
     borderRadius: 20,
     overflow: "hidden",
+  },
+  cardImage: {
+    ...StyleSheet.absoluteFillObject,
+    transform: [{ scale: 0.95 }],
+    top: 4,
   },
   cardContent: {
     ...StyleSheet.absoluteFillObject,
