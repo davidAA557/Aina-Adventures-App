@@ -88,7 +88,11 @@ export default function HomeScreen() {
                 },
               ]}
             >
-              <Text style={{ fontSize: 14 }}>🌴</Text>
+              <Ionicons
+                name="water"
+                size={14}
+                color={theme.accent}
+              />
               <Ionicons
                 name="location"
                 size={14}
