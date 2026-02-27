@@ -92,16 +92,6 @@ export default function MapScreen() {
       platforms: ["ios", "android", "web"] as string[],
     },
     {
-      name: "Apple Maps",
-      icon: "map" as const,
-      color: "#333333",
-      nativeScheme: (lat: number, lng: number, name: string) =>
-        `maps://?daddr=${lat},${lng}&dirflg=d`,
-      webFallback: (lat: number, lng: number, name: string) =>
-        `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=d&t=m`,
-      platforms: ["ios", "web"] as string[],
-    },
-    {
       name: "Waze",
       icon: "car-sport" as const,
       color: "#33CCFF",
