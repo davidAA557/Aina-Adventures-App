@@ -9,7 +9,7 @@ import {
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { guides } from "@/constants/guides";
@@ -88,9 +88,9 @@ export default function HomeScreen() {
                 },
               ]}
             >
-              <Ionicons
-                name="water"
-                size={14}
+              <MaterialCommunityIcons
+                name="waves"
+                size={15}
                 color={theme.accent}
               />
               <Ionicons
