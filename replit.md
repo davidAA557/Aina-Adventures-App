@@ -84,33 +84,22 @@ server/
   - Validates guide ID, message format, length limits
 - `POST /api/voice/token` - Mint ephemeral xAI voice session token (300s TTL)
   - Returns: `{ token: string, expiresAt: number }`
-- `POST /api/voice/message` - Push-to-talk voice message (mobile)
-  - Multipart: audio file + guideId + conversation history
-  - Server converts audio to PCM via ffmpeg → transcribes via xAI Realtime WebSocket → generates guide response
-  - Returns: `{ userText: string, reply: string }`
-- `GET /api/chat/greeting/:guideId` - Auto-greeting when chat opens
-  - Returns: `{ reply: string }` with a unique in-character greeting
 - `GET /api/weather` - Get current O'ahu weather + wave conditions (10min server cache)
 - `GET /api/weather/spot?lat=X&lon=Y` - Get weather for a specific spot
 
 ## Voice Integration
 
+- xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
 - Voice assignments: Pono→Ara, Asahi→Sal, Leilani→Eve, Koa→Rex
-- **Auto-greeting**: Each guide greets the user when chat opens (via `/api/chat/greeting/:guideId`)
-- **Web**: xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
-  - Server mints ephemeral tokens (keeps XAI_API_KEY safe)
-  - Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
-  - Handles: VAD, interruption, transcript streaming, mic level monitoring
-- **Mobile (Expo native)**: Push-to-talk (walkie-talkie style) via `expo-av` recording + `expo-speech` TTS
-  - Tap mic to record → tap to send → server transcribes via xAI Realtime WebSocket → guide responds → expo-speech reads response aloud
-  - Server flow: upload → ffmpeg converts to 24kHz PCM → ephemeral WebSocket to xAI for transcription → sendToGuide for response
-  - 30s timeout with AbortController; temp files cleaned up in `finally` block; WebSocket lifecycle fully guarded
+- Server mints ephemeral tokens (keeps XAI_API_KEY safe)
+- Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
+- Handles: VAD, interruption, transcript streaming, mic level monitoring
+- Web-only for now (AudioWorklet/MediaStream APIs); native support future phase
 
 ## Dependencies
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
-- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (recording + video)
-- expo-speech (TTS for mobile voice responses)
+- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video)
 - react-native-maps (native only, not used on web)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler

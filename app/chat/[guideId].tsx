@@ -19,8 +19,7 @@ import * as Haptics from "expo-haptics";
 import { guides, Guide } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
-import { useMobileVoice } from "@/lib/useMobileVoice";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 
 interface Message {
   id: string;
@@ -136,36 +135,6 @@ export default function ChatScreen() {
     systemPrompt: getGuideSystemPrompt(guide),
   });
 
-  const mobileVoice = useMobileVoice({
-    guideId: guide.id,
-    guideName: guide.name,
-  });
-
-  const isNative = Platform.OS !== "web";
-  const greetedGuideRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (greetedGuideRef.current === guide.id) return;
-    greetedGuideRef.current = guide.id;
-
-    (async () => {
-      try {
-        const response = await apiRequest("GET", `/api/chat/greeting/${guide.id}`);
-        const data = await response.json();
-        if (data.reply) {
-          const greetingMsg: Message = {
-            id: "greeting-" + Date.now().toString(36),
-            text: data.reply,
-            sender: "guide",
-            timestamp: Date.now(),
-          };
-          setMessages((prev) => [greetingMsg, ...prev]);
-          conversationRef.current.push({ role: "assistant", content: data.reply });
-        }
-      } catch {}
-    })();
-  }, [guide.id]);
-
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -238,40 +207,21 @@ export default function ChatScreen() {
   }, [isLoading, guide]);
 
   const handleMicPress = useCallback(() => {
-    if (isNative) {
-      if (mobileVoice.status === "recording") {
-        mobileVoice.stopRecording();
-      } else if (mobileVoice.status === "idle" || mobileVoice.status === "error") {
-        mobileVoice.startRecording();
-      } else if (mobileVoice.status === "speaking") {
-        mobileVoice.cancelRecording();
-      }
-    } else {
-      if (voiceAgent.status === "active") {
-        voiceAgent.disconnect();
-      } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
-        voiceAgent.connect();
-      }
+    if (voiceAgent.status === "active") {
+      voiceAgent.disconnect();
+    } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
+      voiceAgent.connect();
     }
-  }, [isNative, voiceAgent, mobileVoice]);
+  }, [voiceAgent]);
 
   const toggleMode = useCallback(() => {
-    if (chatMode === "voice") {
-      if (isNative) {
-        mobileVoice.cancelRecording();
-      } else if (voiceAgent.status === "active") {
-        voiceAgent.disconnect();
-      }
+    if (chatMode === "voice" && voiceAgent.status === "active") {
+      voiceAgent.disconnect();
     }
     setChatMode((prev) => (prev === "text" ? "voice" : "text"));
-  }, [chatMode, isNative, voiceAgent, mobileVoice]);
+  }, [chatMode, voiceAgent]);
 
-  const isVoiceActive = isNative
-    ? mobileVoice.status === "recording" || mobileVoice.status === "processing" || mobileVoice.status === "speaking"
-    : voiceAgent.status === "active" || voiceAgent.status === "connecting";
-
-  const voiceTranscriptsToShow = isNative ? mobileVoice.transcripts : voiceAgent.transcripts;
-  const voiceError = isNative ? mobileVoice.error : voiceAgent.error;
+  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
 
   return (
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
@@ -305,11 +255,7 @@ export default function ChatScreen() {
           <Pressable
             style={styles.backButton}
             onPress={() => {
-              if (isNative) {
-                mobileVoice.cancelRecording();
-              } else if (voiceAgent.status === "active") {
-                voiceAgent.disconnect();
-              }
+              if (voiceAgent.status === "active") voiceAgent.disconnect();
               router.back();
             }}
             hitSlop={10}
@@ -320,15 +266,7 @@ export default function ChatScreen() {
             <Text style={styles.headerName}>{guide.name}</Text>
             {chatMode === "voice" && isVoiceActive && (
               <Text style={[styles.headerStatus, { color: guide.color }]}>
-                {isNative
-                  ? mobileVoice.status === "recording"
-                    ? "Recording..."
-                    : mobileVoice.status === "processing"
-                    ? "Thinking..."
-                    : mobileVoice.status === "speaking"
-                    ? "Speaking..."
-                    : "Listening..."
-                  : "Listening..."}
+                Listening...
               </Text>
             )}
             {chatMode === "text" && isLoading && (
@@ -418,15 +356,15 @@ export default function ChatScreen() {
                 scrollViewRef.current?.scrollToEnd({ animated: true })
               }
             >
-              {voiceTranscriptsToShow.map((t) => (
+              {voiceAgent.transcripts.map((t) => (
                 <VoiceTranscriptBubble key={t.id} transcript={t} guide={guide} />
               ))}
             </ScrollView>
 
-            {voiceError && (
+            {voiceAgent.error && (
               <View style={styles.voiceErrorBanner}>
                 <Ionicons name="warning" size={16} color="#FF6B6B" />
-                <Text style={styles.voiceErrorText}>{voiceError}</Text>
+                <Text style={styles.voiceErrorText}>{voiceAgent.error}</Text>
               </View>
             )}
 
@@ -436,19 +374,11 @@ export default function ChatScreen() {
                   styles.micButton,
                   {
                     backgroundColor:
-                      isNative
-                        ? mobileVoice.status === "recording"
-                          ? "#FF4444"
-                          : mobileVoice.status === "processing"
-                          ? "#FF8800"
-                          : mobileVoice.status === "speaking"
-                          ? guide.color + "80"
-                          : guide.color
-                        : isVoiceActive ? "#FF4444" : guide.color,
+                      isVoiceActive ? "#FF4444" : guide.color,
                     transform: [
                       {
                         scale:
-                          !isNative && isVoiceActive
+                          isVoiceActive
                             ? 1 + voiceAgent.micLevel * 0.4
                             : 1,
                       },
@@ -456,37 +386,20 @@ export default function ChatScreen() {
                   },
                 ]}
                 onPress={handleMicPress}
-                disabled={isNative && mobileVoice.status === "processing"}
                 testID="voice-mic-button"
               >
-                {(isNative ? mobileVoice.status === "processing" : voiceAgent.status === "connecting") ? (
+                {voiceAgent.status === "connecting" ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Ionicons
-                    name={
-                      isNative
-                        ? mobileVoice.status === "recording"
-                          ? "stop"
-                          : mobileVoice.status === "speaking"
-                          ? "volume-high"
-                          : "mic"
-                        : isVoiceActive ? "stop" : "mic"
-                    }
+                    name={isVoiceActive ? "stop" : "mic"}
                     size={32}
                     color="#FFFFFF"
                   />
                 )}
               </Pressable>
               <Text style={styles.micLabel}>
-                {isNative
-                  ? mobileVoice.status === "recording"
-                    ? "Tap to send"
-                    : mobileVoice.status === "processing"
-                    ? `${guide.name} is thinking...`
-                    : mobileVoice.status === "speaking"
-                    ? "Tap to stop"
-                    : `Tap to talk with ${guide.name}`
-                  : voiceAgent.status === "connecting"
+                {voiceAgent.status === "connecting"
                   ? "Connecting..."
                   : isVoiceActive
                   ? "Tap to stop"

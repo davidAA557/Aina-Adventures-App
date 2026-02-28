@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
-import { mintVoiceToken, transcribeAudio } from "./voiceService";
+import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
 import * as path from "path";
 import * as fs from "fs";
@@ -31,11 +31,11 @@ const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const allowed = /^(image|video|audio)\//;
+    const allowed = /^(image|video)\//;
     if (allowed.test(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Only image, video, and audio files are allowed"));
+      cb(new Error("Only image and video files are allowed"));
     }
   },
 });
@@ -112,46 +112,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/voice/message", upload.single("audio"), async (req: Request, res: Response) => {
-    const file = req.file;
-    try {
-      const { guideId, conversation } = req.body;
-
-      if (!file) {
-        return res.status(400).json({ error: "Audio file is required" });
-      }
-
-      if (!guideId || !VALID_GUIDES.has(guideId)) {
-        return res.status(400).json({ error: "Invalid guide ID" });
-      }
-
-      const userText = await transcribeAudio(file.path);
-
-      if (!userText) {
-        return res.json({ userText: "", reply: "I didn't catch that — try again, yeah?" });
-      }
-
-      let prevMessages: Array<{ role: "user" | "assistant"; content: string }> = [];
-      try {
-        if (conversation) {
-          prevMessages = JSON.parse(conversation);
-        }
-      } catch {}
-
-      prevMessages.push({ role: "user", content: userText });
-      const reply = await sendToGuide(guideId as GuideId, prevMessages);
-
-      return res.json({ userText, reply });
-    } catch (err: any) {
-      console.error("Voice message error:", err.message);
-      return res.status(500).json({ error: err.message || "Failed to process voice message" });
-    } finally {
-      if (file?.path) {
-        fs.promises.unlink(file.path).catch(() => {});
-      }
-    }
-  });
-
   app.post("/api/voice/token", async (_req: Request, res: Response) => {
     try {
       const { token, expiresAt } = await mintVoiceToken();
@@ -159,23 +119,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Voice token error:", err.message);
       return res.status(500).json({ error: err.message || "Failed to create voice session" });
-    }
-  });
-
-  app.get("/api/chat/greeting/:guideId", async (req: Request, res: Response) => {
-    try {
-      const { guideId } = req.params;
-      if (!VALID_GUIDES.has(guideId)) {
-        return res.status(400).json({ error: "Invalid guide ID" });
-      }
-
-      const reply = await sendToGuide(guideId as GuideId, [
-        { role: "user", content: "Say a short, warm aloha greeting to someone who just opened the app to chat with you. Keep it 1-2 sentences max. Be in character." }
-      ]);
-      return res.json({ reply });
-    } catch (err: any) {
-      console.error("Greeting error:", err.message);
-      return res.status(500).json({ error: err.message || "Failed to generate greeting" });
     }
   });
 
