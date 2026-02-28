@@ -89,17 +89,23 @@ server/
 
 ## Voice Integration
 
-- xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
 - Voice assignments: Pono→Ara, Asahi→Sal, Leilani→Eve, Koa→Rex
-- Server mints ephemeral tokens (keeps XAI_API_KEY safe)
-- Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
-- Handles: VAD, interruption, transcript streaming, mic level monitoring
-- Web-only for now (AudioWorklet/MediaStream APIs); native support future phase
+- **Web**: xAI Realtime Voice API via WebSocket (`wss://api.x.ai/v1/realtime`)
+  - Server mints ephemeral tokens (keeps XAI_API_KEY safe)
+  - Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
+  - Handles: VAD, interruption, transcript streaming, mic level monitoring
+- **Native (Expo Go)**: Walkie-talkie style voice chat
+  - Records audio with expo-av, sends to `/api/voice/chat` endpoint
+  - Backend transcribes audio via grok-2-audio model, gets Grok chat response
+  - Backend generates TTS audio via xAI TTS API (grok-2-tts), falls back to expo-speech
+  - Frontend plays TTS audio with expo-av Sound, or expo-speech as fallback
+  - API: `POST /api/voice/chat` accepts audio file + guideId + conversation history
 
 ## Dependencies
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
-- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video)
+- expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (audio recording + video)
+- expo-speech (TTS fallback on native)
 - react-native-maps (native only, not used on web)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler

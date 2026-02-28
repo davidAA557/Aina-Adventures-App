@@ -221,7 +221,7 @@ export default function ChatScreen() {
     setChatMode((prev) => (prev === "text" ? "voice" : "text"));
   }, [chatMode, voiceAgent]);
 
-  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
+  const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting" || voiceAgent.status === "processing";
 
   return (
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
@@ -264,9 +264,14 @@ export default function ChatScreen() {
           </Pressable>
           <View style={styles.headerInfo}>
             <Text style={styles.headerName}>{guide.name}</Text>
-            {chatMode === "voice" && isVoiceActive && (
+            {chatMode === "voice" && voiceAgent.status === "active" && (
               <Text style={[styles.headerStatus, { color: guide.color }]}>
                 Listening...
+              </Text>
+            )}
+            {chatMode === "voice" && voiceAgent.status === "processing" && (
+              <Text style={[styles.headerStatus, { color: guide.color }]}>
+                Processing...
               </Text>
             )}
             {chatMode === "text" && isLoading && (
@@ -374,11 +379,15 @@ export default function ChatScreen() {
                   styles.micButton,
                   {
                     backgroundColor:
-                      isVoiceActive ? "#FF4444" : guide.color,
+                      voiceAgent.status === "processing"
+                        ? guide.color + "80"
+                        : voiceAgent.status === "active"
+                        ? "#FF4444"
+                        : guide.color,
                     transform: [
                       {
                         scale:
-                          isVoiceActive
+                          voiceAgent.status === "active"
                             ? 1 + voiceAgent.micLevel * 0.4
                             : 1,
                       },
@@ -386,13 +395,14 @@ export default function ChatScreen() {
                   },
                 ]}
                 onPress={handleMicPress}
+                disabled={voiceAgent.status === "processing" || voiceAgent.status === "connecting"}
                 testID="voice-mic-button"
               >
-                {voiceAgent.status === "connecting" ? (
+                {voiceAgent.status === "connecting" || voiceAgent.status === "processing" ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Ionicons
-                    name={isVoiceActive ? "stop" : "mic"}
+                    name={voiceAgent.status === "active" ? "stop" : "mic"}
                     size={32}
                     color="#FFFFFF"
                   />
@@ -401,8 +411,10 @@ export default function ChatScreen() {
               <Text style={styles.micLabel}>
                 {voiceAgent.status === "connecting"
                   ? "Connecting..."
-                  : isVoiceActive
-                  ? "Tap to stop"
+                  : voiceAgent.status === "processing"
+                  ? `${guide.name} is thinking...`
+                  : voiceAgent.status === "active"
+                  ? "Tap to send"
                   : `Talk story with ${guide.name}`}
               </Text>
             </View>
