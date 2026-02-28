@@ -20,7 +20,7 @@ import { guides, Guide } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useMobileVoice } from "@/lib/useMobileVoice";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 
 interface Message {
   id: string;
@@ -142,6 +142,29 @@ export default function ChatScreen() {
   });
 
   const isNative = Platform.OS !== "web";
+  const greetedGuideRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (greetedGuideRef.current === guide.id) return;
+    greetedGuideRef.current = guide.id;
+
+    (async () => {
+      try {
+        const response = await apiRequest("GET", `/api/chat/greeting/${guide.id}`);
+        const data = await response.json();
+        if (data.reply) {
+          const greetingMsg: Message = {
+            id: "greeting-" + Date.now().toString(36),
+            text: data.reply,
+            sender: "guide",
+            timestamp: Date.now(),
+          };
+          setMessages((prev) => [greetingMsg, ...prev]);
+          conversationRef.current.push({ role: "assistant", content: data.reply });
+        }
+      } catch {}
+    })();
+  }, [guide.id]);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;

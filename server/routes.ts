@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
-import { mintVoiceToken } from "./voiceService";
+import { mintVoiceToken, transcribeAudio } from "./voiceService";
 import multer from "multer";
 import * as path from "path";
 import * as fs from "fs";
@@ -125,57 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Invalid guide ID" });
       }
 
-      const XAI_API_KEY = process.env.XAI_API_KEY;
-      if (!XAI_API_KEY) {
-        return res.status(500).json({ error: "AI service not configured" });
-      }
-
-      const audioData = await fs.promises.readFile(file.path);
-      const base64Audio = audioData.toString("base64");
-
-      const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
-      const formatMap: Record<string, string> = { m4a: "m4a", mp4: "m4a", wav: "wav", mp3: "mp3", webm: "webm", ogg: "ogg" };
-      const audioFormat = formatMap[ext] || "wav";
-
-      const transcribeRes = await fetch("https://api.x.ai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${XAI_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model: "grok-2-audio",
-          messages: [
-            {
-              role: "user",
-              content: [
-                {
-                  type: "input_audio",
-                  input_audio: {
-                    data: base64Audio,
-                    format: audioFormat,
-                  },
-                },
-                {
-                  type: "text",
-                  text: "Transcribe exactly what is said in this audio. Return ONLY the transcription, nothing else.",
-                },
-              ],
-            },
-          ],
-          temperature: 0,
-          max_tokens: 500,
-        }),
-      });
-
-      if (!transcribeRes.ok) {
-        const errText = await transcribeRes.text();
-        console.error("Transcription error:", errText);
-        return res.status(500).json({ error: "Failed to transcribe audio" });
-      }
-
-      const transcribeData: any = await transcribeRes.json();
-      const userText = transcribeData.choices?.[0]?.message?.content?.trim() || "";
+      const userText = await transcribeAudio(file.path);
 
       if (!userText) {
         return res.json({ userText: "", reply: "I didn't catch that — try again, yeah?" });
@@ -209,6 +159,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Voice token error:", err.message);
       return res.status(500).json({ error: err.message || "Failed to create voice session" });
+    }
+  });
+
+  app.get("/api/chat/greeting/:guideId", async (req: Request, res: Response) => {
+    try {
+      const { guideId } = req.params;
+      if (!VALID_GUIDES.has(guideId)) {
+        return res.status(400).json({ error: "Invalid guide ID" });
+      }
+
+      const reply = await sendToGuide(guideId as GuideId, [
+        { role: "user", content: "Say a short, warm aloha greeting to someone who just opened the app to chat with you. Keep it 1-2 sentences max. Be in character." }
+      ]);
+      return res.json({ reply });
+    } catch (err: any) {
+      console.error("Greeting error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to generate greeting" });
     }
   });
 
