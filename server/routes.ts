@@ -31,11 +31,11 @@ const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
-    const allowed = /^(image|video)\//;
+    const allowed = /^(image|video|audio)\//;
     if (allowed.test(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Only image and video files are allowed"));
+      cb(new Error("Only image, video, and audio files are allowed"));
     }
   },
 });
@@ -109,6 +109,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Chat API error:", err.message);
       return res.status(500).json({ error: err.message || "Internal server error" });
+    }
+  });
+
+  app.post("/api/voice/message", upload.single("audio"), async (req: Request, res: Response) => {
+    const file = req.file;
+    try {
+      const { guideId, conversation } = req.body;
+
+      if (!file) {
+        return res.status(400).json({ error: "Audio file is required" });
+      }
+
+      if (!guideId || !VALID_GUIDES.has(guideId)) {
+        return res.status(400).json({ error: "Invalid guide ID" });
+      }
+
+      const XAI_API_KEY = process.env.XAI_API_KEY;
+      if (!XAI_API_KEY) {
+        return res.status(500).json({ error: "AI service not configured" });
+      }
+
+      const audioData = await fs.promises.readFile(file.path);
+      const base64Audio = audioData.toString("base64");
+
+      const ext = path.extname(file.originalname).toLowerCase().replace(".", "");
+      const formatMap: Record<string, string> = { m4a: "m4a", mp4: "m4a", wav: "wav", mp3: "mp3", webm: "webm", ogg: "ogg" };
+      const audioFormat = formatMap[ext] || "wav";
+
+      const transcribeRes = await fetch("https://api.x.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${XAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "grok-2-audio",
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "input_audio",
+                  input_audio: {
+                    data: base64Audio,
+                    format: audioFormat,
+                  },
+                },
+                {
+                  type: "text",
+                  text: "Transcribe exactly what is said in this audio. Return ONLY the transcription, nothing else.",
+                },
+              ],
+            },
+          ],
+          temperature: 0,
+          max_tokens: 500,
+        }),
+      });
+
+      if (!transcribeRes.ok) {
+        const errText = await transcribeRes.text();
+        console.error("Transcription error:", errText);
+        return res.status(500).json({ error: "Failed to transcribe audio" });
+      }
+
+      const transcribeData: any = await transcribeRes.json();
+      const userText = transcribeData.choices?.[0]?.message?.content?.trim() || "";
+
+      if (!userText) {
+        return res.json({ userText: "", reply: "I didn't catch that — try again, yeah?" });
+      }
+
+      let prevMessages: Array<{ role: "user" | "assistant"; content: string }> = [];
+      try {
+        if (conversation) {
+          prevMessages = JSON.parse(conversation);
+        }
+      } catch {}
+
+      prevMessages.push({ role: "user", content: userText });
+      const reply = await sendToGuide(guideId as GuideId, prevMessages);
+
+      return res.json({ userText, reply });
+    } catch (err: any) {
+      console.error("Voice message error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to process voice message" });
+    } finally {
+      if (file?.path) {
+        fs.promises.unlink(file.path).catch(() => {});
+      }
     }
   });
 
