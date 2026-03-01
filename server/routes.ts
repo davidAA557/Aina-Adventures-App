@@ -3,7 +3,7 @@ import express from "express";
 import { createServer, type Server } from "node:http";
 import { sendToGuide, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
-import { mintVoiceToken, transcribeAudio, generateTTS } from "./voiceService";
+import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
 import * as path from "path";
 import * as fs from "fs";
@@ -36,18 +36,6 @@ const upload = multer({
       cb(null, true);
     } else {
       cb(new Error("Only image and video files are allowed"));
-    }
-  },
-});
-
-const voiceUpload = multer({
-  storage,
-  limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    if (file.mimetype.startsWith("audio/")) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only audio files are allowed"));
     }
   },
 });
@@ -131,71 +119,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Voice token error:", err.message);
       return res.status(500).json({ error: err.message || "Failed to create voice session" });
-    }
-  });
-
-  app.post("/api/voice/chat", voiceUpload.single("audio"), async (req: Request, res: Response) => {
-    try {
-      const { guideId, conversation } = req.body;
-      const file = req.file;
-
-      if (!file) {
-        return res.status(400).json({ error: "Audio file is required" });
-      }
-
-      if (!guideId || !VALID_GUIDES.has(guideId)) {
-        return res.status(400).json({ error: "Invalid guide ID" });
-      }
-
-      let history: Array<{ role: "user" | "assistant"; content: string }> = [];
-      try {
-        if (conversation) {
-          history = JSON.parse(conversation);
-        }
-      } catch {
-        history = [];
-      }
-
-      const transcript = await transcribeAudio(file.path);
-      if (!transcript) {
-        fs.unlinkSync(file.path);
-        return res.status(400).json({ error: "Could not transcribe audio. Please try again." });
-      }
-
-      history.push({ role: "user", content: transcript });
-      const reply = await sendToGuide(guideId as GuideId, history);
-
-      let audioUrl: string | null = null;
-      try {
-        const guide = { pono: "Ara", asahi: "Sal", leilani: "Eve", koa: "Rex" } as Record<string, string>;
-        const ttsVoice = guide[guideId] || "Ara";
-        const ttsBuffer = await generateTTS(reply, ttsVoice);
-        const ttsFilename = `tts-${Date.now()}-${Math.random().toString(36).slice(2)}.wav`;
-        const ttsPath = path.resolve(uploadsDir, ttsFilename);
-        fs.writeFileSync(ttsPath, ttsBuffer);
-        audioUrl = `/uploads/${ttsFilename}`;
-      } catch (ttsErr: any) {
-        console.error("TTS generation failed, falling back to text-only:", ttsErr.message);
-      }
-
-      fs.unlinkSync(file.path);
-
-      if (audioUrl) {
-        const ttsPath = path.resolve(uploadsDir, path.basename(audioUrl));
-        setTimeout(() => {
-          try {
-            if (fs.existsSync(ttsPath)) fs.unlinkSync(ttsPath);
-          } catch {}
-        }, 60000);
-      }
-
-      return res.json({ transcript, reply, audioUrl });
-    } catch (err: any) {
-      console.error("Voice chat error:", err.message);
-      if (req.file?.path && fs.existsSync(req.file.path)) {
-        fs.unlinkSync(req.file.path);
-      }
-      return res.status(500).json({ error: err.message || "Voice chat failed" });
     }
   });
 

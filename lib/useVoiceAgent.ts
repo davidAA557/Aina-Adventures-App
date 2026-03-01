@@ -1,9 +1,9 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { Platform } from "react-native";
-import { getApiUrl } from "@/lib/query-client";
+import { apiRequest } from "@/lib/query-client";
 import type { XaiVoice } from "@/constants/guides";
 
-export type VoiceStatus = "idle" | "connecting" | "active" | "error" | "processing";
+export type VoiceStatus = "idle" | "connecting" | "active" | "error";
 
 interface VoiceTranscript {
   id: string;
@@ -29,7 +29,7 @@ function audioToBase64(int16Array: Int16Array): string {
   return btoa(parts.join(""));
 }
 
-function useWebVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceAgentOptions) {
+export function useVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceAgentOptions) {
   const [status, setStatus] = useState<VoiceStatus>("idle");
   const [transcripts, setTranscripts] = useState<VoiceTranscript[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -102,6 +102,16 @@ function useWebVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceA
   }, []);
 
   const connect = useCallback(async () => {
+    if (Platform.OS !== "web") {
+      setError("Voice chat requires a browser. Open the web version to talk with your guide.");
+      setStatus("error");
+      setTimeout(() => {
+        setError(null);
+        setStatus("idle");
+      }, 4000);
+      return;
+    }
+
     setStatus("connecting");
     setError(null);
     intentionalDisconnectRef.current = false;
@@ -111,13 +121,7 @@ function useWebVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceA
       if (audioCtx.state === "suspended") await audioCtx.resume();
       audioCtxRef.current = audioCtx;
 
-      const baseUrl = getApiUrl();
-      const tokenUrl = new URL("/api/voice/token", baseUrl);
-      const tokenRes = await fetch(tokenUrl.toString(), {
-        method: "POST",
-        credentials: "include",
-      });
-      if (!tokenRes.ok) throw new Error("Failed to get voice token");
+      const tokenRes = await apiRequest("POST", "/api/voice/token");
       const { token } = await tokenRes.json();
 
       const ws = new WebSocket("wss://api.x.ai/v1/realtime", [
@@ -347,219 +351,4 @@ function useWebVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceA
     connect,
     disconnect,
   };
-}
-
-function useNativeVoiceAgent({ guideId, guideName, voice, systemPrompt }: UseVoiceAgentOptions) {
-  const [status, setStatus] = useState<VoiceStatus>("idle");
-  const [transcripts, setTranscripts] = useState<VoiceTranscript[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [micLevel, setMicLevel] = useState(0);
-
-  const recordingRef = useRef<any>(null);
-  const soundRef = useRef<any>(null);
-  const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
-  const intentionalStopRef = useRef(false);
-  const micIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const cleanupSound = useCallback(async () => {
-    if (soundRef.current) {
-      try {
-        await soundRef.current.unloadAsync();
-      } catch {}
-      soundRef.current = null;
-    }
-  }, []);
-
-  const connect = useCallback(async () => {
-    if (status !== "idle" && status !== "error") return;
-
-    try {
-      const Audio = (await import("expo-av")).Audio;
-
-      const { status: permStatus } = await Audio.requestPermissionsAsync();
-      if (permStatus !== "granted") {
-        setError("Microphone permission required. Please enable it in Settings.");
-        setStatus("error");
-        return;
-      }
-
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: true,
-        playsInSilentModeIOS: true,
-      });
-
-      intentionalStopRef.current = false;
-
-      const recordingOptions = {
-        ...Audio.RecordingOptionsPresets.HIGH_QUALITY,
-        isMeteringEnabled: true,
-      };
-      const { recording } = await Audio.Recording.createAsync(recordingOptions);
-      recordingRef.current = recording;
-      setStatus("active");
-      setError(null);
-
-      micIntervalRef.current = setInterval(async () => {
-        try {
-          const recStatus = await recording.getStatusAsync();
-          if (recStatus.isRecording && recStatus.metering != null) {
-            const db = recStatus.metering;
-            const normalized = Math.max(0, Math.min(1, (db + 60) / 60));
-            setMicLevel(normalized);
-          }
-        } catch {}
-      }, 100);
-    } catch (err: any) {
-      console.error("Native voice connect error:", err);
-      setError(err.message || "Failed to start recording");
-      setStatus("error");
-    }
-  }, [status, guideId]);
-
-  const disconnect = useCallback(async () => {
-    intentionalStopRef.current = true;
-
-    if (micIntervalRef.current) {
-      clearInterval(micIntervalRef.current);
-      micIntervalRef.current = null;
-    }
-    setMicLevel(0);
-
-    const recording = recordingRef.current;
-    if (!recording) {
-      setStatus("idle");
-      return;
-    }
-    recordingRef.current = null;
-
-    setStatus("processing");
-
-    try {
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-
-      if (!uri) {
-        setError("No recording captured");
-        setStatus("idle");
-        return;
-      }
-
-      const Audio = (await import("expo-av")).Audio;
-      await Audio.setAudioModeAsync({
-        allowsRecordingIOS: false,
-        playsInSilentModeIOS: true,
-      });
-
-      const baseUrl = getApiUrl();
-      const formData = new FormData();
-
-      const fileExt = uri.split(".").pop() || "m4a";
-      formData.append("audio", {
-        uri,
-        name: `recording.${fileExt}`,
-        type: `audio/${fileExt === "m4a" ? "mp4" : fileExt}`,
-      } as any);
-      formData.append("guideId", guideId);
-      formData.append("conversation", JSON.stringify(conversationRef.current));
-
-      const apiUrl = new URL("/api/voice/chat", baseUrl);
-      const response = await fetch(apiUrl.toString(), {
-        method: "POST",
-        body: formData,
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({ error: "Request failed" }));
-        throw new Error(errData.error || `Server error: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      if (data.transcript) {
-        const userId = Date.now().toString(36) + "-u";
-        setTranscripts((prev) => [
-          ...prev,
-          { id: userId, role: "user", text: data.transcript },
-        ]);
-        conversationRef.current.push({ role: "user", content: data.transcript });
-      }
-
-      if (data.reply) {
-        const assistantId = Date.now().toString(36) + "-a";
-        setTranscripts((prev) => [
-          ...prev,
-          { id: assistantId, role: "assistant", text: data.reply },
-        ]);
-        conversationRef.current.push({ role: "assistant", content: data.reply });
-
-        if (data.audioUrl) {
-          try {
-            await cleanupSound();
-            const audioFullUrl = new URL(data.audioUrl, baseUrl).toString();
-            const { sound } = await Audio.Sound.createAsync(
-              { uri: audioFullUrl },
-              { shouldPlay: true }
-            );
-            soundRef.current = sound;
-            sound.setOnPlaybackStatusUpdate((playbackStatus: any) => {
-              if (playbackStatus.didJustFinish) {
-                cleanupSound();
-              }
-            });
-          } catch (audioErr: any) {
-            console.error("Audio playback failed, using speech:", audioErr.message);
-            try {
-              const Speech = await import("expo-speech");
-              Speech.speak(data.reply, { rate: 1.0, pitch: 1.0 });
-            } catch {}
-          }
-        } else {
-          try {
-            const Speech = await import("expo-speech");
-            Speech.speak(data.reply, { rate: 1.0, pitch: 1.0 });
-          } catch {}
-        }
-      }
-
-      setStatus("idle");
-    } catch (err: any) {
-      console.error("Voice chat error:", err);
-      setError(err.message || "Voice chat failed");
-      setStatus("error");
-      setTimeout(() => {
-        setError(null);
-        setStatus("idle");
-      }, 4000);
-    }
-  }, [guideId, cleanupSound]);
-
-  useEffect(() => {
-    return () => {
-      intentionalStopRef.current = true;
-      if (micIntervalRef.current) {
-        clearInterval(micIntervalRef.current);
-      }
-      if (recordingRef.current) {
-        recordingRef.current.stopAndUnloadAsync().catch(() => {});
-      }
-      cleanupSound();
-    };
-  }, [cleanupSound]);
-
-  return {
-    status,
-    transcripts,
-    error,
-    micLevel,
-    connect,
-    disconnect,
-  };
-}
-
-export function useVoiceAgent(options: UseVoiceAgentOptions) {
-  if (Platform.OS === "web") {
-    return useWebVoiceAgent(options);
-  }
-  return useNativeVoiceAgent(options);
 }
