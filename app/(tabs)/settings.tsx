@@ -78,8 +78,9 @@ export default function SettingsScreen() {
     { code: "ja", label: "Japanese" },
   ];
 
-  const switchTrack = { false: theme.border, true: Colors.shared.ocean };
-  const switchThumb = (on: boolean) => on ? Colors.shared.golden : (isDark ? "#AAA" : "#FFFFFF");
+  const ACCENT = Colors.shared.ocean;
+  const switchTrack = { false: theme.border, true: ACCENT };
+  const switchThumb = (on: boolean) => on ? "#FFFFFF" : (isDark ? "#AAA" : "#FFFFFF");
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -134,7 +135,7 @@ export default function SettingsScreen() {
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.temperatureUnit === "F" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                      settings.temperatureUnit === "F" && [styles.segmentBtnActive, { backgroundColor: ACCENT }],
                     ]}
                     onPress={() => settings.setTemperatureUnit("F")}
                   >
@@ -143,7 +144,7 @@ export default function SettingsScreen() {
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.temperatureUnit === "C" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                      settings.temperatureUnit === "C" && [styles.segmentBtnActive, { backgroundColor: ACCENT }],
                     ]}
                     onPress={() => settings.setTemperatureUnit("C")}
                   >
@@ -163,7 +164,7 @@ export default function SettingsScreen() {
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.distanceUnit === "mi" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                      settings.distanceUnit === "mi" && [styles.segmentBtnActive, { backgroundColor: ACCENT }],
                     ]}
                     onPress={() => settings.setDistanceUnit("mi")}
                   >
@@ -172,7 +173,7 @@ export default function SettingsScreen() {
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.distanceUnit === "km" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                      settings.distanceUnit === "km" && [styles.segmentBtnActive, { backgroundColor: ACCENT }],
                     ]}
                     onPress={() => settings.setDistanceUnit("km")}
                   >
@@ -275,7 +276,7 @@ export default function SettingsScreen() {
                 <Ionicons
                   name={settings.locationAccess === opt ? "checkmark-circle" : "ellipse-outline"}
                   size={22}
-                  color={settings.locationAccess === opt ? Colors.shared.ocean : theme.tabIconDefault}
+                  color={settings.locationAccess === opt ? ACCENT : theme.tabIconDefault}
                 />
               </Pressable>
             ))}
@@ -299,14 +300,14 @@ export default function SettingsScreen() {
                 ]}
                 onPress={() => setLanguage(lang.code)}
               >
-                <View style={[styles.settingIconWrap, { backgroundColor: theme.textSecondary + "18" }]}>
-                  <MaterialIcons name="language" size={18} color={theme.textSecondary} />
+                <View style={[styles.settingIconWrap, { backgroundColor: ACCENT + "18" }]}>
+                  <MaterialIcons name="language" size={18} color={ACCENT} />
                 </View>
                 <View style={styles.settingContent}>
                   <Text style={[styles.settingLabel, { color: theme.text }]}>{lang.label}</Text>
                 </View>
                 {language === lang.code && (
-                  <Ionicons name="checkmark-circle" size={22} color={Colors.shared.ocean} />
+                  <Ionicons name="checkmark-circle" size={22} color={ACCENT} />
                 )}
               </Pressable>
             ))}
@@ -322,8 +323,8 @@ export default function SettingsScreen() {
               <Image source={APP_ICON} style={styles.appIcon} />
               <View style={styles.aboutHeaderInfo}>
                 <Text style={[styles.appName, { color: theme.text }]}>Aina Adventures</Text>
-                <View style={[styles.versionBadge, { backgroundColor: Colors.shared.ocean + "18" }]}>
-                  <Text style={[styles.versionText, { color: Colors.shared.ocean }]}>v1.0.0</Text>
+                <View style={[styles.versionBadge, { backgroundColor: ACCENT + "18" }]}>
+                  <Text style={[styles.versionText, { color: ACCENT }]}>v1.0.0</Text>
                 </View>
               </View>
             </View>
@@ -336,7 +337,7 @@ export default function SettingsScreen() {
                 <Ionicons name="shield-checkmark" size={18} color={Colors.shared.koa} />
               </View>
               <Text style={[styles.aboutLinkText, { color: theme.text }]}>Privacy Policy</Text>
-              <Ionicons name="open-outline" size={16} color={theme.textSecondary} />
+              <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
             </Pressable>
             <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
             <Pressable
@@ -347,7 +348,7 @@ export default function SettingsScreen() {
                 <Ionicons name="document-text" size={18} color={Colors.shared.sunset} />
               </View>
               <Text style={[styles.aboutLinkText, { color: theme.text }]}>Terms of Service</Text>
-              <Ionicons name="open-outline" size={16} color={theme.textSecondary} />
+              <Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />
             </Pressable>
           </View>
         </View>
@@ -362,7 +363,7 @@ export default function SettingsScreen() {
             </View>
             <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
             <View style={styles.creditRow}>
-              <Ionicons name="business" size={16} color={Colors.shared.ocean} />
+              <Ionicons name="business" size={16} color={ACCENT} />
               <Text style={[styles.creditText, { color: theme.textSecondary }]}>
                 Built by <Text style={[styles.creditBold, { color: theme.text }]}>Mana Voyage LLC</Text>
               </Text>
@@ -371,9 +372,12 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Ionicons name="leaf" size={18} color={Colors.shared.palmGreen} />
+          <Ionicons name="leaf" size={14} color={Colors.shared.palmGreen} />
           <Text style={[styles.footerText, { color: theme.textSecondary }]}>
             Made with aloha in Hawai'i
+          </Text>
+          <Text style={[styles.footerCopyright, { color: theme.textSecondary }]}>
+            {"\u00A9"} 2026 Aina Adventures
           </Text>
         </View>
       </ScrollView>
@@ -417,6 +421,11 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     overflow: "hidden",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowColor: "#000",
+    elevation: 3,
   },
   settingRow: {
     flexDirection: "row",
@@ -545,15 +554,19 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
   },
   footer: {
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 4,
     marginTop: 8,
-    marginBottom: 20,
+    marginBottom: 24,
   },
   footerText: {
-    fontSize: 14,
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
+  },
+  footerCopyright: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
   },
 });
