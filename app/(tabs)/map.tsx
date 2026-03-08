@@ -160,7 +160,9 @@ export default function MapScreen() {
   const handleListSpotPress = (spot: Spot) => {
     setSelectedSpot(spot);
     setShowList(false);
-    flyToSpot(spot.latitude, spot.longitude);
+    setTimeout(() => {
+      flyToSpot(spot.latitude, spot.longitude);
+    }, 150);
   };
 
   return (

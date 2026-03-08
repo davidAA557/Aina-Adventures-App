@@ -82,10 +82,10 @@ export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
 
   window.addEventListener('message',function(e){
     if(e.data && e.data.type==='flyTo'){
-      map.flyTo([e.data.lat,e.data.lng],15,{duration:1});
+      map.flyTo([e.data.lat,e.data.lng],16,{duration:1.5,easeLinearity:0.25});
     }
     if(e.data && e.data.type==='resetView'){
-      map.flyTo([${OAHU_CENTER.lat},${OAHU_CENTER.lng}],11,{duration:1});
+      map.flyTo([${OAHU_CENTER.lat},${OAHU_CENTER.lng}],11,{duration:1.5});
     }
   });
 <\/script>
