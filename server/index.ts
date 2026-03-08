@@ -172,6 +172,19 @@ function configureExpoAndLanding(app: express.Application) {
 
   log("Serving static Expo files with dynamic manifest routing");
 
+  const privacyPath = path.resolve(process.cwd(), "server", "templates", "privacy-policy.html");
+  const termsPath = path.resolve(process.cwd(), "server", "templates", "terms-of-service.html");
+  const privacyHtml = fs.readFileSync(privacyPath, "utf-8");
+  const termsHtml = fs.readFileSync(termsPath, "utf-8");
+
+  app.get("/privacy", (_req: Request, res: Response) => {
+    res.type("html").send(privacyHtml);
+  });
+
+  app.get("/terms", (_req: Request, res: Response) => {
+    res.type("html").send(termsHtml);
+  });
+
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith("/api")) {
       return next();

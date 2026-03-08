@@ -14,6 +14,7 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useTheme, useThemeMode } from "@/constants/theme";
 import { useSettings } from "@/contexts/SettingsContext";
 import Colors from "@/constants/colors";
+import { getApiUrl } from "@/lib/query-client";
 import { useState } from "react";
 
 const APP_ICON = require("@/assets/images/icon.png");
@@ -331,7 +332,7 @@ export default function SettingsScreen() {
             <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
             <Pressable
               style={styles.aboutLinkRow}
-              onPress={() => Linking.openURL("https://manavoyage.com/privacy")}
+              onPress={() => Linking.openURL(new URL("/privacy", getApiUrl()).toString())}
             >
               <View style={[styles.settingIconWrap, { backgroundColor: Colors.shared.koa + "18" }]}>
                 <Ionicons name="shield-checkmark" size={18} color={Colors.shared.koa} />
@@ -342,7 +343,7 @@ export default function SettingsScreen() {
             <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
             <Pressable
               style={styles.aboutLinkRow}
-              onPress={() => Linking.openURL("https://manavoyage.com/terms")}
+              onPress={() => Linking.openURL(new URL("/terms", getApiUrl()).toString())}
             >
               <View style={[styles.settingIconWrap, { backgroundColor: Colors.shared.sunset + "18" }]}>
                 <Ionicons name="document-text" size={18} color={Colors.shared.sunset} />
