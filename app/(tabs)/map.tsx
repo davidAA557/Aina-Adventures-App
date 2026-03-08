@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, flyToSpot, resetMapView } from "@/components/MapContainer";
 import { getApiUrl } from "@/lib/query-client";
+import { useItinerary } from "@/contexts/ItineraryContext";
 
 interface WeatherData {
   temperature: number;
@@ -78,6 +79,7 @@ export default function MapScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { addItem, isSpotInItinerary } = useItinerary();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
@@ -273,6 +275,21 @@ export default function MapScreen() {
             <View style={styles.spotCardNote}>
               <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
               <Text style={styles.spotCardNoteText}>{selectedSpot.note}</Text>
+            </View>
+          )}
+          {!isSpotInItinerary(selectedSpot.id) ? (
+            <Pressable
+              style={styles.addItineraryBtn}
+              onPress={() => { addItem(selectedSpot.id); }}
+              testID="add-itinerary-button"
+            >
+              <Ionicons name="add-circle" size={16} color="#FFF" />
+              <Text style={styles.addItineraryText}>Add to Itinerary</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.inItineraryBadge}>
+              <Ionicons name="checkmark-circle" size={16} color={Colors.shared.palmGreen} />
+              <Text style={styles.inItineraryText}>In your itinerary</Text>
             </View>
           )}
           <View style={styles.spotCardButtons}>
@@ -562,6 +579,38 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     color: Colors.shared.sunset,
+  },
+  addItineraryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: Colors.shared.palmGreen,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 10,
+    borderRadius: 12,
+  },
+  addItineraryText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFF",
+  },
+  inItineraryBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: Colors.shared.palmGreen + "15",
+  },
+  inItineraryText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: Colors.shared.palmGreen,
   },
   spotCardButtons: {
     flexDirection: "row",

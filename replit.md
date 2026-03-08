@@ -26,7 +26,14 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - API: GET/POST /api/spots/:spotId/posts, DELETE /api/spots/posts/:postId
 - Real-time O'ahu weather card (temperature, conditions, sunrise/sunset)
 - Wave conditions derived from wind data (Calm/Light Chop/Moderate/Rough) with safety advice
-- Itinerary tab (placeholder for future)
+- Itinerary planner with Morning/Afternoon/Evening time slots
+  - Add spots from map callouts, chat guide mentions, or browse-and-search sheet
+  - Multi-day support (add/remove days)
+  - Reorder items within time slots (up/down arrows)
+  - Add/edit notes on each item
+  - Delete individual items or clear all
+  - Duplicate prevention (same spot can't be added twice)
+  - Offline persistence via AsyncStorage
 - Settings tab with language toggle (EN/JA placeholder)
 - Dark/light mode support
 - Custom Inter font family
@@ -45,7 +52,7 @@ app/
     _layout.tsx        - Tab navigator (NativeTabs for iOS 26+ / classic Tabs)
     index.tsx          - Home screen with guide cards
     map.tsx            - Map/spots explorer
-    itinerary.tsx      - Itinerary placeholder
+    itinerary.tsx      - Itinerary planner with day/time-slot structure
     settings.tsx       - Settings with language toggle
   chat/
     _layout.tsx        - Chat stack layout
@@ -62,8 +69,11 @@ components/
 constants/
   colors.ts            - Hawaiian-themed color palette (light/dark)
   guides.ts            - Guide character data (avatars, echo replies)
-  spots.ts             - Curated O'ahu spots data
+  spots.ts             - Curated O'ahu spots data (with feature images)
   theme.ts             - useTheme() hook
+
+contexts/
+  ItineraryContext.tsx  - Itinerary state management with AsyncStorage persistence
 
 lib/
   query-client.ts      - React Query client + API helpers
@@ -109,4 +119,3 @@ server/
 - GPS proximity triggers (expo-location)
 - Multi-language (i18n-js, EN + JA)
 - Offline maps
-- Itinerary building from chat suggestions

@@ -16,6 +16,7 @@ import { Pacifico_400Regular } from "@expo-google-fonts/pacifico";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { ThemeProvider } from "@/constants/theme";
+import { ItineraryProvider } from "@/contexts/ItineraryContext";
 
 LogBox.ignoreLogs([
   "expo-av",
@@ -62,11 +63,13 @@ export default function RootLayout() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <GestureHandlerRootView>
-            <KeyboardProvider>
-              <RootLayoutNav />
-            </KeyboardProvider>
-          </GestureHandlerRootView>
+          <ItineraryProvider>
+            <GestureHandlerRootView>
+              <KeyboardProvider>
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </ItineraryProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>

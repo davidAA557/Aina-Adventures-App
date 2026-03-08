@@ -17,9 +17,11 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { guides, Guide } from "@/constants/guides";
+import { spots } from "@/constants/spots";
 import { apiRequest } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
-import { useState, useCallback, useRef } from "react";
+import { useItinerary } from "@/contexts/ItineraryContext";
+import { useState, useCallback, useRef, useMemo } from "react";
 
 interface Message {
   id: string;
@@ -35,8 +37,32 @@ Be maximally helpful and truthful. ${guide.description}`;
   return base;
 }
 
-function MessageBubble({ message, guide }: { message: Message; guide: Guide }) {
+function findMentionedSpots(text: string) {
+  const lower = text.toLowerCase();
+  return spots.filter((s) => {
+    const nameNorm = s.name.toLowerCase().replace(/[ʻ'']/g, "'");
+    const textNorm = lower.replace(/[ʻ'']/g, "'");
+    if (textNorm.includes(nameNorm)) return true;
+    const shortName = nameNorm.split("(")[0].trim().split("/")[0].trim();
+    if (shortName.length > 4 && textNorm.includes(shortName)) return true;
+    return false;
+  });
+}
+
+function MessageBubble({
+  message,
+  guide,
+  onAddToItinerary,
+  isInItinerary,
+}: {
+  message: Message;
+  guide: Guide;
+  onAddToItinerary?: (spotId: string) => void;
+  isInItinerary?: (spotId: string) => boolean;
+}) {
   const isUser = message.sender === "user";
+  const mentioned = !isUser ? findMentionedSpots(message.text) : [];
+
   return (
     <View style={[styles.bubbleRow, isUser ? styles.bubbleRowUser : styles.bubbleRowGuide]}>
       <View
@@ -51,6 +77,29 @@ function MessageBubble({ message, guide }: { message: Message; guide: Guide }) {
           <Text style={[styles.bubbleName, { color: guide.color }]}>{guide.name}</Text>
         )}
         <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{message.text}</Text>
+        {mentioned.length > 0 && onAddToItinerary && (
+          <View style={styles.spotChips}>
+            {mentioned.map((spot) => {
+              const added = isInItinerary?.(spot.id);
+              return (
+                <Pressable
+                  key={spot.id}
+                  style={[styles.spotChip, added && styles.spotChipAdded]}
+                  onPress={() => !added && onAddToItinerary(spot.id)}
+                >
+                  <Ionicons
+                    name={added ? "checkmark-circle" : "add-circle"}
+                    size={14}
+                    color={added ? "#4CAF50" : "#FFF"}
+                  />
+                  <Text style={[styles.spotChipText, added && styles.spotChipTextAdded]}>
+                    {spot.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -109,6 +158,7 @@ export default function ChatScreen() {
     mode?: string;
   }>();
   const insets = useSafeAreaInsets();
+  const { addItem, isSpotInItinerary } = useItinerary();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -299,7 +349,14 @@ export default function ChatScreen() {
             <FlatList
               data={messages}
               keyExtractor={(item) => item.id}
-              renderItem={({ item }) => <MessageBubble message={item} guide={guide} />}
+              renderItem={({ item }) => (
+                <MessageBubble
+                  message={item}
+                  guide={guide}
+                  onAddToItinerary={addItem}
+                  isInItinerary={isSpotInItinerary}
+                />
+              )}
               inverted
               contentContainerStyle={styles.messageList}
               scrollEnabled={!!messages.length}
@@ -499,6 +556,35 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
     lineHeight: 21,
+  },
+  spotChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    marginTop: 8,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.15)",
+  },
+  spotChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+  },
+  spotChipAdded: {
+    backgroundColor: "rgba(76,175,80,0.2)",
+  },
+  spotChipText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFF",
+  },
+  spotChipTextAdded: {
+    color: "#4CAF50",
   },
   typingDots: {
     flexDirection: "row",
