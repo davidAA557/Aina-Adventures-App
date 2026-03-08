@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { Appearance, Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Colors from "./colors";
+
+function safeSetColorScheme(scheme: "light" | "dark") {
+  if (Platform.OS !== "web" && typeof Appearance.setColorScheme === "function") {
+    Appearance.setColorScheme(scheme);
+  }
+}
 
 type ThemeMode = "light" | "dark";
 
@@ -27,6 +34,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(THEME_KEY).then((saved) => {
       if (saved === "dark" || saved === "light") {
         setMode(saved);
+        safeSetColorScheme(saved);
       }
     });
   }, []);
@@ -34,6 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = () => {
     const next = mode === "light" ? "dark" : "light";
     setMode(next);
+    safeSetColorScheme(next);
     AsyncStorage.setItem(THEME_KEY, next);
   };
 

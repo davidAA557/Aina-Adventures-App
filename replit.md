@@ -35,7 +35,10 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Duplicate prevention (same spot can't be added twice)
   - Offline persistence via AsyncStorage
 - Settings tab with language toggle (EN/JA placeholder)
-- Dark/light mode support
+- Dark/light mode with persistent toggle (AsyncStorage + Appearance.setColorScheme on native)
+  - All screens (home, map, itinerary, spot detail, settings, chat) use theme-aware colors
+  - Deep navy palette (#0D1B2A, #1B263B) for dark mode surfaces
+  - Tab bar, overlays, modals all respond to theme changes
 - Custom Inter font family
 
 ## Secrets

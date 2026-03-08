@@ -173,13 +173,13 @@ export default function MapScreen() {
 
       <View style={[styles.topOverlay, { paddingTop: topPadding + 8 }]}>
         {weather && !weatherLoading && (
-          <View style={styles.weatherPill}>
+          <View style={[styles.weatherPill, { backgroundColor: theme.surface + "EB" }]}>
             <Ionicons
               name={getWeatherIcon(weather.icon) as any}
               size={16}
               color={Colors.shared.sunset}
             />
-            <Text style={styles.weatherPillText}>{weather.temperature}°F</Text>
+            <Text style={[styles.weatherPillText, { color: theme.text }]}>{weather.temperature}°F</Text>
             <Text style={[styles.weatherPillWave, { color: getWaveColor(weather.waveCondition) }]}>
               {weather.waveCondition}
             </Text>
@@ -199,6 +199,7 @@ export default function MapScreen() {
                 key={cat.key}
                 style={[
                   styles.categoryPill,
+                  { backgroundColor: theme.surface + "EB" },
                   isActive && styles.categoryPillActive,
                 ]}
                 onPress={() => {
@@ -210,13 +211,13 @@ export default function MapScreen() {
                 <MaterialIcons
                   name={cat.icon as any}
                   size={16}
-                  color={isActive ? "#FFFFFF" : "#333333"}
+                  color={isActive ? "#FFFFFF" : theme.textSecondary}
                 />
-                <Text style={[styles.categoryText, isActive && styles.categoryTextActive]}>
+                <Text style={[styles.categoryText, { color: theme.textSecondary }, isActive && styles.categoryTextActive]}>
                   {cat.label}
                 </Text>
                 <View style={[styles.countBadge, isActive && styles.countBadgeActive]}>
-                  <Text style={[styles.countText, isActive && styles.countTextActive]}>
+                  <Text style={[styles.countText, { color: theme.textSecondary }, isActive && styles.countTextActive]}>
                     {count}
                   </Text>
                 </View>
@@ -243,9 +244,9 @@ export default function MapScreen() {
       </Pressable>
 
       {selectedSpot && !showList && (
-        <View style={[styles.spotCard, { bottom: bottomPadding + 16 }]}>
-          <Pressable style={styles.spotCardClose} onPress={() => setSelectedSpot(null)}>
-            <Ionicons name="close" size={18} color="#666" />
+        <View style={[styles.spotCard, { bottom: bottomPadding + 16, backgroundColor: theme.surface + "F5" }]}>
+          <Pressable style={[styles.spotCardClose, { backgroundColor: theme.surface + "CC" }]} onPress={() => setSelectedSpot(null)}>
+            <Ionicons name="close" size={18} color={theme.textSecondary} />
           </Pressable>
           {selectedSpot.image && (
             <Image
@@ -256,21 +257,21 @@ export default function MapScreen() {
           <View style={styles.spotCardHeader}>
             <Text style={styles.spotCardEmoji}>{getTypeEmoji(selectedSpot.type)}</Text>
             <View style={styles.spotCardInfo}>
-              <Text style={styles.spotCardName}>{selectedSpot.name}</Text>
+              <Text style={[styles.spotCardName, { color: theme.text }]}>{selectedSpot.name}</Text>
               <View style={styles.spotCardMeta}>
                 <Text style={[styles.spotCardType, { color: getTypeColor(selectedSpot.type) }]}>
                   {selectedSpot.type}
                 </Text>
                 {selectedSpot.difficulty && (
-                  <Text style={styles.spotCardDiff}>• {selectedSpot.difficulty}</Text>
+                  <Text style={[styles.spotCardDiff, { color: theme.textSecondary }]}>• {selectedSpot.difficulty}</Text>
                 )}
                 {selectedSpot.elevation && (
-                  <Text style={styles.spotCardDiff}>• {selectedSpot.elevation}</Text>
+                  <Text style={[styles.spotCardDiff, { color: theme.textSecondary }]}>• {selectedSpot.elevation}</Text>
                 )}
               </View>
             </View>
           </View>
-          <Text style={styles.spotCardDesc}>{selectedSpot.description}</Text>
+          <Text style={[styles.spotCardDesc, { color: theme.textSecondary }]}>{selectedSpot.description}</Text>
           {selectedSpot.note && (
             <View style={styles.spotCardNote}>
               <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
@@ -320,33 +321,33 @@ export default function MapScreen() {
         onRequestClose={() => setShowDirections(false)}
       >
         <Pressable style={styles.modalOverlay} onPress={() => setShowDirections(false)}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Open Directions In</Text>
-            <Text style={styles.modalSubtitle}>
+          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+            <Text style={[styles.modalTitle, { color: theme.text }]}>Open Directions In</Text>
+            <Text style={[styles.modalSubtitle, { color: theme.textSecondary }]}>
               {selectedSpot?.name}
             </Text>
             {availableMapsApps.map((app) => (
               <Pressable
                 key={app.name}
-                style={styles.mapAppRow}
+                style={[styles.mapAppRow, { backgroundColor: theme.background }]}
                 onPress={() => openDirections(app)}
                 testID={`directions-${app.name.toLowerCase().replace(' ', '-')}`}
               >
                 <View style={[styles.mapAppIcon, { backgroundColor: app.color + "18" }]}>
                   <Ionicons name={app.icon} size={22} color={app.color} />
                 </View>
-                <Text style={styles.mapAppName}>{app.name}</Text>
-                <Ionicons name="open-outline" size={18} color="#999" />
+                <Text style={[styles.mapAppName, { color: theme.text }]}>{app.name}</Text>
+                <Ionicons name="open-outline" size={18} color={theme.textSecondary} />
               </Pressable>
             ))}
-            <Text style={styles.modalHint}>
+            <Text style={[styles.modalHint, { color: theme.textSecondary }]}>
               Live traffic, accidents & road closures available in each app
             </Text>
             <Pressable
               style={styles.modalCancel}
               onPress={() => setShowDirections(false)}
             >
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={[styles.modalCancelText, { color: theme.textSecondary }]}>Cancel</Text>
             </Pressable>
           </View>
         </Pressable>
@@ -385,7 +386,7 @@ export default function MapScreen() {
                     )}
                   </View>
                 </View>
-                <MaterialIcons name="chevron-right" size={20} color="#999" />
+                <MaterialIcons name="chevron-right" size={20} color="rgba(255,255,255,0.5)" />
               </Pressable>
             ))}
           </ScrollView>
@@ -412,7 +413,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: "rgba(255,255,255,0.92)",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -422,7 +422,6 @@ const styles = StyleSheet.create({
   weatherPillText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
-    color: "#1A1A1A",
   },
   weatherPillWave: {
     fontSize: 11,
@@ -436,7 +435,6 @@ const styles = StyleSheet.create({
   categoryPill: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.92)",
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
@@ -448,7 +446,6 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
-    color: "#333333",
   },
   categoryTextActive: {
     color: "#FFFFFF",
@@ -465,7 +462,6 @@ const styles = StyleSheet.create({
   countText: {
     fontSize: 11,
     fontFamily: "Inter_600SemiBold",
-    color: "#666",
   },
   countTextActive: {
     color: "#FFFFFF",
@@ -503,7 +499,6 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 16,
     right: 72,
-    backgroundColor: "rgba(255,255,255,0.96)",
     borderRadius: 18,
     overflow: "hidden",
     zIndex: 10,
@@ -519,7 +514,6 @@ const styles = StyleSheet.create({
     right: 10,
     zIndex: 2,
     padding: 4,
-    backgroundColor: "rgba(255,255,255,0.8)",
     borderRadius: 12,
   },
   spotCardHeader: {
@@ -539,7 +533,6 @@ const styles = StyleSheet.create({
   spotCardName: {
     fontSize: 16,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
     marginBottom: 2,
   },
   spotCardMeta: {
@@ -554,12 +547,10 @@ const styles = StyleSheet.create({
   spotCardDiff: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
-    color: "#666",
   },
   spotCardDesc: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "#4A4A4A",
     lineHeight: 18,
     paddingHorizontal: 16,
     marginTop: 6,
@@ -656,7 +647,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   modalContent: {
-    backgroundColor: "#FFFFFF",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     padding: 24,
@@ -666,14 +656,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
     textAlign: "center",
     marginBottom: 2,
   },
   modalSubtitle: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-    color: "#888",
     textAlign: "center",
     marginBottom: 12,
   },
@@ -684,7 +672,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 8,
     borderRadius: 14,
-    backgroundColor: "#F8F8F8",
     marginBottom: 6,
   },
   mapAppIcon: {
@@ -698,12 +685,10 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontFamily: "Inter_600SemiBold",
-    color: "#1A1A1A",
   },
   modalHint: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
-    color: "#AAA",
     textAlign: "center",
     marginTop: 8,
     marginBottom: 4,
@@ -716,7 +701,6 @@ const styles = StyleSheet.create({
   modalCancelText: {
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
-    color: "#888",
   },
   listOverlay: {
     ...StyleSheet.absoluteFillObject,

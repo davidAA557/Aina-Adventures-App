@@ -18,6 +18,7 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import Colors from "@/constants/colors";
+import { useTheme } from "@/constants/theme";
 import { spots } from "@/constants/spots";
 import { getApiUrl } from "@/lib/query-client";
 
@@ -63,6 +64,7 @@ export default function SpotDetailScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
+  const colors = useTheme();
   const [uploading, setUploading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<SpotPost | null>(null);
   const [caption, setCaption] = useState("");
@@ -171,8 +173,8 @@ export default function SpotDetailScreen() {
 
   if (!spot) {
     return (
-      <View style={[styles.container, { paddingTop: topPadding }]}>
-        <Text style={styles.errorText}>Spot not found</Text>
+      <View style={[styles.container, { paddingTop: topPadding, backgroundColor: colors.background }]}>
+        <Text style={[styles.errorText, { color: colors.textSecondary }]}>Spot not found</Text>
       </View>
     );
   }
@@ -183,7 +185,7 @@ export default function SpotDetailScreen() {
 
     return (
       <Pressable
-        style={styles.photoThumb}
+        style={[styles.photoThumb, { backgroundColor: colors.border }]}
         onPress={() => setSelectedImage(item)}
       >
         <Image source={{ uri: imageUri }} style={styles.photoImage} />
@@ -222,11 +224,11 @@ export default function SpotDetailScreen() {
           <View style={styles.spotHeader}>
             <Text style={styles.spotEmoji}>{getTypeEmoji(spot.type)}</Text>
             <View style={styles.spotInfo}>
-              <Text style={styles.spotName}>{spot.name}</Text>
+              <Text style={[styles.spotName, { color: colors.text }]}>{spot.name}</Text>
               <View style={styles.spotMeta}>
                 <Text style={[styles.spotType, { color: getTypeColor(spot.type) }]}>{spot.type}</Text>
-                {spot.difficulty && <Text style={styles.spotDetail}>• {spot.difficulty}</Text>}
-                {spot.elevation && <Text style={styles.spotDetail}>• {spot.elevation}</Text>}
+                {spot.difficulty && <Text style={[styles.spotDetail, { color: colors.textSecondary }]}>• {spot.difficulty}</Text>}
+                {spot.elevation && <Text style={[styles.spotDetail, { color: colors.textSecondary }]}>• {spot.elevation}</Text>}
               </View>
             </View>
           </View>
@@ -234,15 +236,15 @@ export default function SpotDetailScreen() {
 
         {heroUri && (
           <View>
-            <Text style={styles.spotName}>{spot.name}</Text>
+            <Text style={[styles.spotName, { color: colors.text }]}>{spot.name}</Text>
             <View style={[styles.spotMeta, { marginTop: 4 }]}>
-              {spot.difficulty && <Text style={styles.spotDetail}>{spot.difficulty}</Text>}
-              {spot.elevation && <Text style={styles.spotDetail}>• {spot.elevation}</Text>}
+              {spot.difficulty && <Text style={[styles.spotDetail, { color: colors.textSecondary }]}>{spot.difficulty}</Text>}
+              {spot.elevation && <Text style={[styles.spotDetail, { color: colors.textSecondary }]}>• {spot.elevation}</Text>}
             </View>
           </View>
         )}
 
-        <Text style={styles.spotDesc}>{spot.description}</Text>
+        <Text style={[styles.spotDesc, { color: colors.textSecondary }]}>{spot.description}</Text>
 
         {spot.note && (
           <View style={styles.noteRow}>
@@ -252,7 +254,7 @@ export default function SpotDetailScreen() {
         )}
 
         <View style={styles.uploadSection}>
-          <Text style={styles.sectionTitle}>Share Your Experience</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Share Your Experience</Text>
           <View style={styles.uploadButtons}>
             <Pressable style={styles.uploadBtn} onPress={pickMedia} testID="pick-media-btn">
               <Ionicons name="images" size={20} color="#FFF" />
@@ -266,22 +268,22 @@ export default function SpotDetailScreen() {
         </View>
 
         {showCaptionInput && pendingAsset && (
-          <View style={styles.captionSection}>
-            <Image source={{ uri: pendingAsset.uri }} style={styles.captionPreview} />
+          <View style={[styles.captionSection, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Image source={{ uri: pendingAsset.uri }} style={[styles.captionPreview, { backgroundColor: colors.border }]} />
             <TextInput
-              style={styles.captionInput}
+              style={[styles.captionInput, { color: colors.text, borderColor: colors.border }]}
               placeholder="Add a caption (optional)"
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textSecondary}
               value={caption}
               onChangeText={setCaption}
               maxLength={200}
             />
             <View style={styles.captionActions}>
               <Pressable
-                style={styles.cancelBtn}
+                style={[styles.cancelBtn, { backgroundColor: colors.border }]}
                 onPress={() => { setShowCaptionInput(false); setPendingAsset(null); }}
               >
-                <Text style={styles.cancelBtnText}>Cancel</Text>
+                <Text style={[styles.cancelBtnText, { color: colors.textSecondary }]}>Cancel</Text>
               </Pressable>
               <Pressable style={styles.postBtn} onPress={handleSubmitPost}>
                 <Text style={styles.postBtnText}>Post</Text>
@@ -298,7 +300,7 @@ export default function SpotDetailScreen() {
         )}
 
         {communityPosts.length > 0 && (
-          <Text style={styles.sectionTitle}>Community Photos</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Community Photos</Text>
         )}
       </View>
     </View>
@@ -308,9 +310,9 @@ export default function SpotDetailScreen() {
     if (communityPosts.length === 0 && !isLoading) {
       return (
         <View style={styles.emptyState}>
-          <Ionicons name="camera-outline" size={40} color="#CCC" />
-          <Text style={styles.emptyText}>No community photos yet</Text>
-          <Text style={styles.emptySubtext}>Be the first to share your experience!</Text>
+          <Ionicons name="camera-outline" size={40} color={colors.tabIconDefault} />
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No community photos yet</Text>
+          <Text style={[styles.emptySubtext, { color: colors.tabIconDefault }]}>Be the first to share your experience!</Text>
         </View>
       );
     }
@@ -318,12 +320,12 @@ export default function SpotDetailScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.topBar, { paddingTop: topPadding + 8 }]}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()} testID="back-button">
-          <Ionicons name="arrow-back" size={22} color="#1A1A1A" />
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.topBar, { paddingTop: topPadding + 8, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <Pressable style={[styles.backBtn, { backgroundColor: colors.cardShadow }]} onPress={() => router.back()} testID="back-button">
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </Pressable>
-        <Text style={styles.topBarTitle} numberOfLines={1}>{spot.name}</Text>
+        <Text style={[styles.topBarTitle, { color: colors.text }]} numberOfLines={1}>{spot.name}</Text>
         <View style={{ width: 40 }} />
       </View>
 

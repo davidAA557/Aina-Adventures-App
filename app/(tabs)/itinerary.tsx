@@ -50,30 +50,31 @@ function ItemCard({
   onMoveUp: () => void;
   onMoveDown: () => void;
 }) {
+  const colors = useTheme();
   const [editing, setEditing] = useState(false);
   const [noteText, setNoteText] = useState(item.note);
   const imageUri = item.spotImage ? new URL(item.spotImage, getApiUrl()).toString() : null;
 
   return (
-    <View style={styles.itemCard}>
+    <View style={[styles.itemCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.itemCardTop}>
         {imageUri ? (
           <Image source={{ uri: imageUri }} style={styles.itemThumb} />
         ) : (
-          <View style={[styles.itemThumb, styles.itemThumbPlaceholder]}>
+          <View style={[styles.itemThumb, styles.itemThumbPlaceholder, { backgroundColor: colors.tintLight }]}>
             <Text style={{ fontSize: 20 }}>{getTypeEmoji(item.spotType)}</Text>
           </View>
         )}
         <View style={styles.itemInfo}>
-          <Text style={styles.itemName} numberOfLines={1}>{item.spotName}</Text>
-          <Text style={styles.itemType}>{getTypeEmoji(item.spotType)} {item.spotType}</Text>
+          <Text style={[styles.itemName, { color: colors.text }]} numberOfLines={1}>{item.spotName}</Text>
+          <Text style={[styles.itemType, { color: colors.textSecondary }]}>{getTypeEmoji(item.spotType)} {item.spotType}</Text>
         </View>
         <View style={styles.itemActions}>
           <Pressable onPress={onMoveUp} hitSlop={8}>
-            <Ionicons name="chevron-up" size={18} color="#999" />
+            <Ionicons name="chevron-up" size={18} color={colors.textSecondary} />
           </Pressable>
           <Pressable onPress={onMoveDown} hitSlop={8}>
-            <Ionicons name="chevron-down" size={18} color="#999" />
+            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
           </Pressable>
           <Pressable onPress={onRemove} hitSlop={8}>
             <Ionicons name="trash-outline" size={16} color="#CC4444" />
@@ -83,18 +84,18 @@ function ItemCard({
 
       {item.note && !editing ? (
         <Pressable onPress={() => { setEditing(true); setNoteText(item.note); }}>
-          <Text style={styles.itemNote}>{item.note}</Text>
+          <Text style={[styles.itemNote, { color: colors.textSecondary }]}>{item.note}</Text>
         </Pressable>
       ) : null}
 
       {editing ? (
         <View style={styles.noteEditRow}>
           <TextInput
-            style={styles.noteInput}
+            style={[styles.noteInput, { borderColor: colors.border, color: colors.text }]}
             value={noteText}
             onChangeText={setNoteText}
             placeholder="Add a note..."
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textSecondary}
             multiline
             autoFocus
           />
@@ -133,6 +134,7 @@ function AddSpotSheet({
   timeSlot: TimeSlot;
   existingSpotIds: string[];
 }) {
+  const colors = useTheme();
   const [search, setSearch] = useState("");
   const filtered = spots.filter(
     (s) =>
@@ -143,15 +145,15 @@ function AddSpotSheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetOverlay} onPress={onClose}>
-        <Pressable style={styles.sheetContent} onPress={(e) => e.stopPropagation()}>
-          <View style={styles.sheetHandle} />
-          <Text style={styles.sheetTitle}>Add to {TIME_SLOTS.find(t => t.key === timeSlot)?.label}</Text>
+        <Pressable style={[styles.sheetContent, { backgroundColor: colors.surface }]} onPress={(e) => e.stopPropagation()}>
+          <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+          <Text style={[styles.sheetTitle, { color: colors.text }]}>Add to {TIME_SLOTS.find(t => t.key === timeSlot)?.label}</Text>
           <TextInput
-            style={styles.sheetSearch}
+            style={[styles.sheetSearch, { borderColor: colors.border, color: colors.text }]}
             value={search}
             onChangeText={setSearch}
             placeholder="Search spots..."
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textSecondary}
           />
           <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
             {filtered.map((spot) => {
@@ -159,26 +161,26 @@ function AddSpotSheet({
               return (
                 <Pressable
                   key={spot.id}
-                  style={styles.sheetSpotRow}
+                  style={[styles.sheetSpotRow, { borderBottomColor: colors.border }]}
                   onPress={() => { onAdd(spot.id); onClose(); }}
                 >
                   {imageUri ? (
                     <Image source={{ uri: imageUri }} style={styles.sheetSpotThumb} />
                   ) : (
-                    <View style={[styles.sheetSpotThumb, styles.itemThumbPlaceholder]}>
+                    <View style={[styles.sheetSpotThumb, styles.itemThumbPlaceholder, { backgroundColor: colors.tintLight }]}>
                       <Text style={{ fontSize: 18 }}>{getTypeEmoji(spot.type)}</Text>
                     </View>
                   )}
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.sheetSpotName}>{spot.name}</Text>
-                    <Text style={styles.sheetSpotType}>{spot.type}</Text>
+                    <Text style={[styles.sheetSpotName, { color: colors.text }]}>{spot.name}</Text>
+                    <Text style={[styles.sheetSpotType, { color: colors.textSecondary }]}>{spot.type}</Text>
                   </View>
                   <Ionicons name="add-circle" size={24} color={Colors.shared.coral} />
                 </Pressable>
               );
             })}
             {filtered.length === 0 && (
-              <Text style={styles.sheetEmpty}>No matching spots</Text>
+              <Text style={[styles.sheetEmpty, { color: colors.textSecondary }]}>No matching spots</Text>
             )}
           </ScrollView>
         </Pressable>
@@ -188,7 +190,7 @@ function AddSpotSheet({
 }
 
 export default function ItineraryScreen() {
-  const theme = useTheme();
+  const colors = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { items, days, addItem, removeItem, updateNote, reorderItem, addDay, removeDay, clearAll } = useItinerary();
@@ -218,17 +220,17 @@ export default function ItineraryScreen() {
 
   if (items.length === 0) {
     return (
-      <View style={[styles.container, { backgroundColor: "#FAFAF8" }]}>
-        <View style={[styles.header, { paddingTop: topPadding + 12 }]}>
-          <Text style={styles.title}>My Itinerary</Text>
-          <Text style={styles.subtitle}>Plan your island adventure</Text>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.header, { paddingTop: topPadding + 12, borderBottomColor: colors.border }]}>
+          <Text style={[styles.title, { color: colors.text }]}>My Itinerary</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Plan your island adventure</Text>
         </View>
         <View style={styles.emptyState}>
           <View style={styles.emptyIcon}>
             <Ionicons name="calendar-outline" size={48} color={Colors.shared.ocean} />
           </View>
-          <Text style={styles.emptyTitle}>No plans yet</Text>
-          <Text style={styles.emptyText}>
+          <Text style={[styles.emptyTitle, { color: colors.text }]}>No plans yet</Text>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
             Tap the + button on any spot from the map, or ask your guides for recommendations
           </Text>
           <Pressable
@@ -252,12 +254,12 @@ export default function ItineraryScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: "#FAFAF8" }]}>
-      <View style={[styles.header, { paddingTop: topPadding + 12 }]}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={[styles.header, { paddingTop: topPadding + 12, borderBottomColor: colors.border }]}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.title}>My Itinerary</Text>
-            <Text style={styles.subtitle}>{items.length} spot{items.length !== 1 ? "s" : ""} · {days} day{days !== 1 ? "s" : ""}</Text>
+            <Text style={[styles.title, { color: colors.text }]}>My Itinerary</Text>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{items.length} spot{items.length !== 1 ? "s" : ""} · {days} day{days !== 1 ? "s" : ""}</Text>
           </View>
           <View style={styles.headerActions}>
             <Pressable style={styles.headerBtn} onPress={addDay}>
@@ -280,10 +282,10 @@ export default function ItineraryScreen() {
           return (
             <View key={dayIndex} style={styles.daySection}>
               <View style={styles.dayHeader}>
-                <Text style={styles.dayTitle}>Day {dayIndex + 1}</Text>
+                <Text style={[styles.dayTitle, { color: colors.text }]}>Day {dayIndex + 1}</Text>
                 {days > 1 && (
                   <Pressable onPress={() => handleRemoveDay(dayIndex)} hitSlop={8}>
-                    <Ionicons name="close-circle" size={20} color="#CCC" />
+                    <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
                   </Pressable>
                 )}
               </View>
@@ -298,7 +300,7 @@ export default function ItineraryScreen() {
                     <View style={styles.slotHeader}>
                       <Ionicons name={slot.icon as any} size={16} color={slot.color} />
                       <Text style={[styles.slotLabel, { color: slot.color }]}>{slot.label}</Text>
-                      <View style={styles.slotLine} />
+                      <View style={[styles.slotLine, { backgroundColor: colors.border }]} />
                       <Pressable
                         style={styles.slotAddBtn}
                         onPress={() => setAddSheet({ dayIndex, timeSlot: slot.key })}
@@ -321,11 +323,11 @@ export default function ItineraryScreen() {
 
                     {slotItems.length === 0 && (
                       <Pressable
-                        style={styles.emptySlot}
+                        style={[styles.emptySlot, { borderColor: colors.border }]}
                         onPress={() => setAddSheet({ dayIndex, timeSlot: slot.key })}
                       >
-                        <Ionicons name="add" size={16} color="#CCC" />
-                        <Text style={styles.emptySlotText}>Add a spot</Text>
+                        <Ionicons name="add" size={16} color={colors.textSecondary} />
+                        <Text style={[styles.emptySlotText, { color: colors.textSecondary }]}>Add a spot</Text>
                       </Pressable>
                     )}
                   </View>
@@ -356,7 +358,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.06)",
   },
   headerRow: {
     flexDirection: "row",
@@ -366,13 +367,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
     letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    color: "#888",
     marginTop: 2,
   },
   headerActions: {
@@ -415,7 +414,6 @@ const styles = StyleSheet.create({
   dayTitle: {
     fontSize: 18,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
   },
   slotSection: {
     marginBottom: 8,
@@ -433,18 +431,15 @@ const styles = StyleSheet.create({
   slotLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(0,0,0,0.08)",
   },
   slotAddBtn: {
     padding: 2,
   },
   itemCard: {
-    backgroundColor: "#FFF",
     borderRadius: 14,
     padding: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
     gap: 8,
   },
   itemCardTop: {
@@ -458,7 +453,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   itemThumbPlaceholder: {
-    backgroundColor: "#F0F0F0",
     alignItems: "center" as const,
     justifyContent: "center" as const,
   },
@@ -468,12 +462,10 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
-    color: "#1A1A1A",
   },
   itemType: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
-    color: "#888",
     marginTop: 2,
   },
   itemActions: {
@@ -484,7 +476,6 @@ const styles = StyleSheet.create({
   itemNote: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "#666",
     fontStyle: "italic",
     paddingLeft: 54,
   },
@@ -497,13 +488,11 @@ const styles = StyleSheet.create({
   noteInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 8,
     fontSize: 13,
     fontFamily: "Inter_400Regular",
-    color: "#1A1A1A",
     maxHeight: 80,
   },
   noteSaveBtn: {
@@ -534,13 +523,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderStyle: "dashed",
-    borderColor: "rgba(0,0,0,0.12)",
     marginBottom: 8,
   },
   emptySlotText: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-    color: "#CCC",
   },
   emptyState: {
     flex: 1,
@@ -561,7 +548,6 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 20,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
     marginBottom: 10,
   },
   emptyText: {
@@ -569,7 +555,6 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     textAlign: "center",
     lineHeight: 22,
-    color: "#888",
     marginBottom: 20,
   },
   emptyAddBtn: {
@@ -592,7 +577,6 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
   },
   sheetContent: {
-    backgroundColor: "#FFF",
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -602,7 +586,6 @@ const styles = StyleSheet.create({
   sheetHandle: {
     width: 36,
     height: 4,
-    backgroundColor: "#DDD",
     borderRadius: 2,
     alignSelf: "center",
     marginVertical: 12,
@@ -610,18 +593,15 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 18,
     fontFamily: "Inter_700Bold",
-    color: "#1A1A1A",
     marginBottom: 12,
   },
   sheetSearch: {
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
     borderRadius: 12,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    color: "#1A1A1A",
     marginBottom: 12,
   },
   sheetList: {
@@ -633,7 +613,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.05)",
   },
   sheetSpotThumb: {
     width: 44,
@@ -643,18 +622,15 @@ const styles = StyleSheet.create({
   sheetSpotName: {
     fontSize: 14,
     fontFamily: "Inter_600SemiBold",
-    color: "#1A1A1A",
   },
   sheetSpotType: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
-    color: "#888",
   },
   sheetEmpty: {
     textAlign: "center",
     fontSize: 14,
     fontFamily: "Inter_400Regular",
-    color: "#CCC",
     paddingVertical: 30,
   },
 });
