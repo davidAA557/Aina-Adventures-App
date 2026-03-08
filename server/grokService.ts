@@ -64,6 +64,63 @@ export async function sendToGuide(
   }
 }
 
+interface ProximityContext {
+  spotName: string;
+  spotType: string;
+  spotDescription: string;
+  userDistance: number;
+  spotsOnRoute?: string[];
+}
+
+export async function generateProximityComment(
+  guideId: GuideId,
+  context: ProximityContext
+): Promise<string> {
+  const client = getClient();
+  const basePrompt = getGuideSystemPrompt(guideId);
+
+  const distanceStr =
+    context.userDistance < 1000
+      ? `${Math.round(context.userDistance)}m`
+      : `${(context.userDistance / 1000).toFixed(1)}km`;
+
+  const nearbyList =
+    context.spotsOnRoute && context.spotsOnRoute.length > 0
+      ? `\nOther spots nearby on their route: ${context.spotsOnRoute.join(", ")}.`
+      : "";
+
+  const systemPrompt = `${basePrompt}
+
+You are in EN-ROUTE MODE. The user is driving/walking toward ${context.spotName} (${context.spotType}). They are about ${distanceStr} away.
+Spot description: ${context.spotDescription}${nearbyList}
+Give a brief, exciting fun fact or what to look for as they approach. Keep it to 1-2 sentences max — they're on the move!
+Do NOT greet them or ask questions. Just deliver the fun fact or tip directly.`;
+
+  try {
+    const response = await client.chat.completions.create({
+      model: "grok-4-latest",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `I'm approaching ${context.spotName}!` },
+      ],
+      temperature: 0.8,
+      max_tokens: 120,
+      top_p: 0.9,
+    });
+
+    return (
+      response.choices[0]?.message?.content?.trim() ||
+      "Check it out up ahead!"
+    );
+  } catch (err: any) {
+    console.error("Grok proximity API error:", err.message);
+    if (err.status === 429) {
+      throw new Error("Rate limit exceeded - try again in a moment");
+    }
+    throw new Error("AI service temporarily unavailable");
+  }
+}
+
 function getGuideSystemPrompt(guideId: GuideId): string {
   const base = `You are a friendly local AI guide for Aina Adventures app — focused ONLY on Oahu/Honolulu, Hawaii.
 Prioritize real spots: Diamond Head, Lanikai Beach, Manoa Falls, Pearl Harbor, Koko Head, Byodo-In Temple, etc.

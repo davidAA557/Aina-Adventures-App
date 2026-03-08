@@ -21,7 +21,8 @@ import { spots } from "@/constants/spots";
 import { apiRequest } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useItinerary } from "@/contexts/ItineraryContext";
-import { useState, useCallback, useRef, useMemo } from "react";
+import { useProximity } from "@/contexts/ProximityContext";
+import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 
 interface Message {
   id: string;
@@ -167,6 +168,12 @@ export default function ChatScreen() {
   );
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
+
+  const { setActiveGuideId } = useProximity();
+
+  useEffect(() => {
+    if (guideId) setActiveGuideId(guideId);
+  }, [guideId]);
 
   const guide = guides.find((g) => g.id === guideId);
 

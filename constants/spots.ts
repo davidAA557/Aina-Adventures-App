@@ -10,6 +10,7 @@ export interface Spot {
   icon: string;
   note?: string;
   image?: string;
+  enRouteFacts?: string[];
 }
 
 export const spotCategories = [
@@ -32,6 +33,11 @@ export const spots: Spot[] = [
     icon: "local-florist",
     note: "Visitor center parking lot",
     image: "/uploads/hoomaluhia-botanical-owner.jpg",
+    enRouteFacts: [
+      "Ho'omaluhia means 'a place of peace and tranquility' in Hawaiian",
+      "The garden was originally built by the U.S. Army Corps of Engineers as a flood protection project in 1982",
+      "It has over 400 acres with plants from tropical regions around the world including Africa, Sri Lanka, and Malaysia",
+    ],
   },
   {
     id: "waimea-valley",
@@ -42,6 +48,11 @@ export const spots: Spot[] = [
     longitude: -158.0485,
     icon: "local-florist",
     note: "Waimea Valley entrance parking",
+    enRouteFacts: [
+      "Waimea Valley was home to a thriving Hawaiian community for over 700 years before Western contact",
+      "The valley contains over 5,000 species of tropical and subtropical plants",
+      "The 45-foot Waimea Falls is one of the few waterfalls in Hawaii you can swim under",
+    ],
   },
   {
     id: "koko-botanical",
@@ -53,6 +64,11 @@ export const spots: Spot[] = [
     icon: "local-florist",
     note: "Kealahou St parking area",
     image: "/uploads/koko-botanical-owner.jpg",
+    enRouteFacts: [
+      "The garden sits inside a 200,000-year-old volcanic crater that last erupted roughly 30,000 years ago",
+      "It contains one of the largest plumeria groves in Hawaii with over 200 varieties",
+      "The garden is home to a rare collection of dryland plants from Madagascar and Africa",
+    ],
   },
   {
     id: "foster-botanical",
@@ -64,6 +80,11 @@ export const spots: Spot[] = [
     icon: "local-florist",
     note: "Vineyard Blvd parking lot",
     image: "/uploads/foster-botanical-owner.jpg",
+    enRouteFacts: [
+      "Foster is the oldest botanical garden in Hawaii, founded in 1853 by Queen Kalama",
+      "It has a massive Bo tree, the same species under which the Buddha achieved enlightenment",
+      "Some of the trees in the garden were planted by royalty and are over 170 years old",
+    ],
   },
   {
     id: "wahiawa-botanical",
@@ -74,6 +95,11 @@ export const spots: Spot[] = [
     longitude: -158.0230,
     icon: "local-florist",
     note: "California Ave entrance parking",
+    enRouteFacts: [
+      "Wahiawa sits at 1,000 feet elevation, making it noticeably cooler than the coast",
+      "The garden specializes in tropical rainforest plants that thrive in its unique cool, wet microclimate",
+      "The area was once a sacred site where Hawaiian ali'i (chiefs) would come to give birth",
+    ],
   },
   {
     id: "h3-freeway",
@@ -84,6 +110,11 @@ export const spots: Spot[] = [
     longitude: -157.8395208906708,
     icon: "route",
     note: "Start from Halawa interchange",
+    enRouteFacts: [
+      "H-3 took 37 years from planning to completion (1960-1997), making it one of the longest highway projects in U.S. history",
+      "Construction was delayed by discovery of Hawaiian cultural sites and environmental concerns",
+      "The twin tunnels through the Ko'olau Mountains are each over half a mile long",
+    ],
   },
   {
     id: "kamehameha-hwy",
@@ -95,6 +126,11 @@ export const spots: Spot[] = [
     icon: "route",
     note: "Start at Windward Mall parking, Kaneohe",
     image: "/uploads/kamehameha-hwy-owner.jpg",
+    enRouteFacts: [
+      "Named after King Kamehameha I, the warrior king who unified the Hawaiian Islands in 1810",
+      "The North Shore stretch passes through Haleiwa, a former sugar plantation town turned surf mecca",
+      "Giovanni's shrimp truck in Kahuku has been serving garlic shrimp since 1993 and is now a legendary roadside stop",
+    ],
   },
   {
     id: "pali-highway",
@@ -106,6 +142,11 @@ export const spots: Spot[] = [
     icon: "route",
     note: "Nu'uanu Pali Lookout parking lot",
     image: "/uploads/pali-highway-owner.jpg",
+    enRouteFacts: [
+      "The old Pali road was originally a footpath used by ancient Hawaiians to cross the Ko'olau range",
+      "Winds at the Pali Lookout can exceed 60 mph, strong enough to blow objects upward",
+      "In 1795, Kamehameha's warriors drove hundreds of O'ahu defenders off the 1,000-foot cliffs here",
+    ],
   },
   {
     id: "southeast-coast",
@@ -117,6 +158,11 @@ export const spots: Spot[] = [
     icon: "route",
     note: "Start at Hanauma Bay parking lot",
     image: "/uploads/southeast-coast-owner.jpg",
+    enRouteFacts: [
+      "The Halona Blowhole along this route can shoot water 30 feet in the air when surf is high",
+      "The cove next to the Blowhole was used as a filming location for 'From Here to Eternity'",
+      "This coastline was formed by volcanic eruptions from the Ko'olau range roughly 2.6 million years ago",
+    ],
   },
   {
     id: "tantalus-drive",
@@ -127,6 +173,11 @@ export const spots: Spot[] = [
     longitude: -157.8228686843613,
     icon: "route",
     note: "Pu'u Ualaka'a State Wayside parking",
+    enRouteFacts: [
+      "Tantalus was named after the Greek myth figure who was forever tantalized by unreachable fruit and water",
+      "The winding road passes through a tropical forest with over 300 species of introduced and native plants",
+      "Pu'u Ualaka'a lookout at the top offers one of the best panoramic views of Honolulu and Diamond Head",
+    ],
   },
   {
     id: "kahekili-hwy",
@@ -137,6 +188,11 @@ export const spots: Spot[] = [
     longitude: -157.8765,
     icon: "route",
     note: "Kahana Bay Beach Park parking",
+    enRouteFacts: [
+      "Kahekili Highway is named after the last independent king of Maui, known as the 'Thunderer'",
+      "Parts of the road are so narrow that only one car can pass at a time",
+      "The area features some of the most undeveloped coastline left on O'ahu",
+    ],
   },
   {
     id: "lanikai-beach",
@@ -148,6 +204,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Street parking on Mokulua Dr",
     image: "/uploads/lanikai-beach-owner.jpg",
+    enRouteFacts: [
+      "Lanikai means 'heavenly sea' in Hawaiian",
+      "The two offshore islands, Na Mokulua, are seabird sanctuaries where you can kayak to but must stay below the vegetation line",
+      "Lanikai consistently ranks among the top beaches in the world by travel publications",
+    ],
   },
   {
     id: "hanauma-bay",
@@ -159,6 +220,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Reservation required",
     image: "/uploads/hanauma-bay-owner.jpg",
+    enRouteFacts: [
+      "Hanauma Bay formed within the cone of an extinct volcanic crater over 32,000 years ago",
+      "The bay is home to over 400 species of fish, many found nowhere else on Earth",
+      "It was designated a Marine Life Conservation District in 1967 and visitors must watch an educational video before entering",
+    ],
   },
   {
     id: "waimea-bay-beach",
@@ -169,6 +235,11 @@ export const spots: Spot[] = [
     longitude: -158.0622432480226,
     icon: "beach-access",
     note: "Parking lot across Kamehameha Hwy",
+    enRouteFacts: [
+      "In winter, waves at Waimea Bay can reach 30+ feet, attracting the world's best big wave surfers",
+      "The famous jumping rock at Waimea is about 25 feet high and has been a local rite of passage for generations",
+      "In summer, the bay transforms into a calm, crystal-clear swimming lagoon",
+    ],
   },
   {
     id: "sunset-beach",
@@ -179,6 +250,11 @@ export const spots: Spot[] = [
     longitude: -158.0390050533904,
     icon: "beach-access",
     note: "Roadside parking along Kamehameha Hwy",
+    enRouteFacts: [
+      "Sunset Beach hosts the Billabong Pipe Masters, the final event of the World Surf League's Championship Tour",
+      "The beach stretches for about two miles and is one of the longest sandy beaches on the North Shore",
+      "Winter swells here originate from storms near Alaska and Japan, traveling thousands of miles across the Pacific",
+    ],
   },
   {
     id: "sharks-cove",
@@ -189,6 +265,11 @@ export const spots: Spot[] = [
     longitude: -158.06282996112515,
     icon: "beach-access",
     note: "Parking lot across Kamehameha Hwy",
+    enRouteFacts: [
+      "Despite its name, there are no sharks typically seen here; the name comes from the sharp rocks resembling shark teeth",
+      "Sharks Cove is considered one of the top 12 shore diving spots in the world",
+      "Underwater lava tubes and caverns create a maze-like environment perfect for advanced snorkelers",
+    ],
   },
   {
     id: "yokohama-bay",
@@ -199,6 +280,11 @@ export const spots: Spot[] = [
     longitude: -158.24148296991805,
     icon: "beach-access",
     note: "End-of-road parking lot",
+    enRouteFacts: [
+      "Named after Japanese immigrant fishermen from Yokohama who fished here in the early 1900s",
+      "It's the westernmost accessible beach on O'ahu, marking the end of the paved road",
+      "Spinner dolphins are frequently spotted offshore in the mornings",
+    ],
   },
   {
     id: "kailua-beach",
@@ -210,6 +296,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Kailua Beach Park parking lot",
     image: "/uploads/kailua-beach-owner.jpg",
+    enRouteFacts: [
+      "Kailua Beach has been named America's Best Beach multiple times by Dr. Beach (Stephen Leatherman)",
+      "The offshore Flat Island (Popoi'a) is a state seabird sanctuary you can kayak to at low tide",
+      "Kailua means 'two seas' or 'two currents' in Hawaiian, referring to the bay's twin currents",
+    ],
   },
   {
     id: "waikiki-beach",
@@ -221,6 +312,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Waikīkī public parking on Kalākaua Ave",
     image: "/uploads/waikiki-beach-owner.jpg",
+    enRouteFacts: [
+      "Duke Kahanamoku, the father of modern surfing, grew up surfing Waikiki's waves in the early 1900s",
+      "Waikiki was once a marshy wetland used for taro and rice farming before being drained and developed in the 1920s",
+      "The beach sand is actually imported from Manhattan Beach, California and Papohaku Beach, Molokai",
+    ],
   },
   {
     id: "electric-beach",
@@ -231,6 +327,11 @@ export const spots: Spot[] = [
     longitude: -158.1304230786533,
     icon: "beach-access",
     note: "Roadside parking on Farrington Hwy",
+    enRouteFacts: [
+      "The warm water outflow from the nearby power plant attracts sea turtles, dolphins, and tropical fish year-round",
+      "The beach gets its name from the adjacent Kahe Power Plant",
+      "It's one of the best spots on O'ahu to swim alongside Hawaiian green sea turtles (honu)",
+    ],
   },
   {
     id: "sandy-beach",
@@ -241,6 +342,11 @@ export const spots: Spot[] = [
     longitude: -157.67120232358886,
     icon: "beach-access",
     note: "Sandy Beach parking lot",
+    enRouteFacts: [
+      "Sandy Beach has the highest number of spinal injuries of any beach in Hawaii due to its powerful shorebreak",
+      "Local bodyboarders call it 'Sandy's' and it's considered a proving ground for the sport",
+      "President Obama bodyboarded here as a teenager growing up in Honolulu",
+    ],
   },
   {
     id: "ala-moana-beach",
@@ -252,6 +358,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Ala Moana Beach Park parking lot",
     image: "/uploads/ala-moana-beach-owner.jpg",
+    enRouteFacts: [
+      "Ala Moana means 'path to the sea' in Hawaiian",
+      "The park was built on a former garbage dump and coral reef that was filled in during the 1930s",
+      "Magic Island, the peninsula at the east end, was created from dredged coral in the 1960s",
+    ],
   },
   {
     id: "diamond-head",
@@ -265,6 +376,11 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Crater interior parking lot",
     image: "/uploads/diamond-head-owner.jpg",
+    enRouteFacts: [
+      "Originally named Le'ahi by Hawaiians, meaning 'brow of the tuna' for its profile resembling a tuna's dorsal fin",
+      "British sailors found calcite crystals they mistook for diamonds in 1825, giving it the English name",
+      "The crater was used as a military fortification starting in 1908, and the trail passes through old military tunnels",
+    ],
   },
   {
     id: "manoa-falls",
@@ -278,6 +394,11 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Trailhead parking at end of Manoa Rd",
     image: "/uploads/manoa-falls-owner.jpg",
+    enRouteFacts: [
+      "Manoa Valley receives over 150 inches of rain per year, making it one of the wettest places in Hawaii",
+      "Scenes from Jurassic Park and Lost were filmed in the rainforest surrounding the trail",
+      "The 150-foot waterfall feeds into Manoa Stream, which was sacred to ancient Hawaiians",
+    ],
   },
   {
     id: "lanikai-pillbox",
@@ -291,6 +412,11 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Street parking on Kaelepulu Dr",
     image: "/uploads/lanikai-pillbox-owner.jpg",
+    enRouteFacts: [
+      "The concrete pillboxes were built during World War II as observation posts to watch for enemy ships",
+      "The hike is only 1.8 miles round trip but gains 600 feet of elevation with some steep scrambles",
+      "The pillboxes are covered in colorful graffiti art that has become an iconic part of the trail",
+    ],
   },
   {
     id: "koko-head",
@@ -304,6 +430,11 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Koko Head District Park parking",
     image: "/uploads/koko-head-owner.jpg",
+    enRouteFacts: [
+      "The 1,048 railroad ties were originally built during WWII to transport supplies to a military bunker at the summit",
+      "There is a section called the 'bridge' where the tracks span a gap over a gulch about halfway up",
+      "The summit sits at 1,208 feet and on clear days you can see Molokai and Lanai from the top",
+    ],
   },
   {
     id: "makapuu",
@@ -317,6 +448,11 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Makapu'u Lookout parking lot",
     image: "/uploads/makapuu-owner.jpg",
+    enRouteFacts: [
+      "The Makapu'u Lighthouse was built in 1909 and houses the largest lighthouse lens in the United States",
+      "Between November and May, humpback whales can be spotted from the trail during their annual migration",
+      "Makapu'u means 'bulging eye' in Hawaiian, possibly referring to the lighthouse or a mythological figure",
+    ],
   },
   {
     id: "crouching-lion",
@@ -329,6 +465,11 @@ export const spots: Spot[] = [
     longitude: -157.86624811025666,
     icon: "terrain",
     note: "Parking near Crouching Lion Inn",
+    enRouteFacts: [
+      "The rock formation is said to resemble a crouching lion, but in Hawaiian legend it represents a demigod turned to stone",
+      "The summit offers 360-degree views of Kahana Valley, the windward coast, and the Ko'olau Mountains",
+      "The nearby Crouching Lion Inn was a popular restaurant for decades before closing, and the rock formation remains a beloved landmark",
+    ],
   },
   {
     id: "judd-trail",
@@ -340,6 +481,11 @@ export const spots: Spot[] = [
     longitude: -157.82085919338704,
     icon: "terrain",
     note: "Nu'uanu Pali Dr roadside parking",
+    enRouteFacts: [
+      "The trail is named after Albert Francis Judd, a Chief Justice of the Hawaiian Kingdom Supreme Court who donated the land",
+      "Jackass Ginger Pool gets its name from the wild ginger plants growing along the stream",
+      "The swimming hole was a popular hangout for Punahou School students, including a young Barack Obama",
+    ],
   },
   {
     id: "iolani-palace",
@@ -351,6 +497,11 @@ export const spots: Spot[] = [
     icon: "account-balance",
     note: "Metered street parking on S King St",
     image: "/uploads/iolani-palace-owner.jpg",
+    enRouteFacts: [
+      "Iolani Palace had electricity before the White House, installed by King Kalakaua in 1887",
+      "It is the only royal palace on United States soil",
+      "Queen Lili'uokalani was imprisoned in an upstairs bedroom for eight months after the 1893 overthrow of the Hawaiian monarchy",
+    ],
   },
   {
     id: "pali-lookout",
@@ -361,6 +512,11 @@ export const spots: Spot[] = [
     longitude: -157.79387410893244,
     icon: "account-balance",
     note: "Nuʻuanu Pali Lookout parking lot",
+    enRouteFacts: [
+      "In 1795, Kamehameha I drove over 400 O'ahu warriors off the 1,000-foot cliffs during the Battle of Nu'uanu",
+      "Skulls of fallen warriors were found at the base of the cliffs during construction of the Old Pali Road in 1898",
+      "The winds at the lookout are so strong that it's said you can lean into them without falling",
+    ],
   },
   {
     id: "pearl-harbor",
@@ -372,5 +528,10 @@ export const spots: Spot[] = [
     icon: "account-balance",
     note: "Pearl Harbor Visitor Center parking",
     image: "/uploads/pearl-harbor-owner.jpg",
+    enRouteFacts: [
+      "The USS Arizona still leaks about 9 quarts of oil per day, often called 'black tears' or 'tears of the Arizona'",
+      "Over 1,177 crew members lost their lives on the USS Arizona alone during the December 7, 1941 attack",
+      "The memorial straddles the sunken battleship without touching it, and you can still see the ship's outline below the water",
+    ],
   },
 ];

@@ -34,12 +34,22 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Delete individual items or clear all
   - Duplicate prevention (same spot can't be added twice)
   - Offline persistence via AsyncStorage
+- Proximity-based en-route guide system
+  - Location watching via expo-location (native) / navigator.geolocation (web)
+  - Haversine distance calculation to all 33 spots
+  - Approach radius (1.5km) and nearby radius (0.5m) triggers
+  - AI-powered en-route commentary via POST /api/chat/proximity
+  - EnRouteOverlay: animated slide-down card with guide avatar, spot info, AI fun fact
+  - Auto-dismisses after 10 seconds; tap opens spot on map
+  - "Guide Mode" pill indicator on map when tracking is active
+  - Remembers active guide (last chatted) and announced spots (no re-triggers)
+  - Each spot has enRouteFacts for context-specific AI commentary
 - Settings screen with sections:
   - Appearance: Dark mode toggle
-  - Units: °F/°C and mi/km toggle (linked imperial/metric switch, live on weather display)
+  - Units: °F/°C and mi/km toggle (independent, live on weather display)
   - Notifications: Weather alerts, safety alerts, proximity guide toggles
   - Privacy: Location access preference (while using / always)
-  - Language: EN/JA toggle (placeholder)
+  - Language: 10 languages (EN, Hawaiian, JA, KO, ZH, ES, TL, DE, FR, PT)
 - Dark/light mode with persistent toggle (AsyncStorage + Appearance.setColorScheme on native)
   - All screens (home, map, itinerary, spot detail, settings, chat) use theme-aware colors
   - Deep navy palette (#0D1B2A, #1B263B) for dark mode surfaces
@@ -71,6 +81,9 @@ app/
 
 components/
   GuideCard.tsx        - Guide card with avatar, name, tagline
+  EnRouteOverlay.tsx   - Proximity-triggered AI commentary overlay
+  MapContainer.tsx     - Native map (react-native-maps)
+  MapContainer.web.tsx - Web map (Leaflet/Esri)
   ErrorBoundary.tsx    - Error boundary wrapper
   ErrorFallback.tsx    - Error fallback UI
 
@@ -83,6 +96,7 @@ constants/
 contexts/
   ItineraryContext.tsx  - Itinerary state management with AsyncStorage persistence
   SettingsContext.tsx   - User preferences (units, notifications, privacy) with AsyncStorage
+  ProximityContext.tsx  - GPS proximity tracking, distance calc, en-route announcements
 
 lib/
   query-client.ts      - React Query client + API helpers
@@ -101,10 +115,15 @@ server/
   - Body: `{ guideId: string, messages: [{role, content}] }`
   - Returns: `{ reply: string }`
   - Validates guide ID, message format, length limits
+- `POST /api/chat/proximity` - Generate en-route AI commentary for approaching spots
+  - Body: `{ guideId, spotName, spotType, spotDescription, userDistance, spotsOnRoute }`
+  - Returns: `{ comment: string }`
 - `POST /api/voice/token` - Mint ephemeral xAI voice session token (300s TTL)
   - Returns: `{ token: string, expiresAt: number }`
 - `GET /api/weather` - Get current O'ahu weather + wave conditions (10min server cache)
 - `GET /api/weather/spot?lat=X&lon=Y` - Get weather for a specific spot
+- `GET /privacy` - Privacy Policy static page
+- `GET /terms` - Terms of Service static page
 
 ## Voice Integration
 
@@ -125,6 +144,7 @@ server/
 
 ## Future Phases
 
-- GPS proximity triggers (expo-location)
-- Multi-language (i18n-js, EN + JA)
+- Background location tracking for "always" mode
+- Multi-language translations (i18n-js)
 - Offline maps
+- Audio narration for en-route commentary

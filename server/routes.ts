@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { sendToGuide, type GuideId } from "./grokService";
+import { sendToGuide, generateProximityComment, type GuideId } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
 import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
@@ -109,6 +109,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Chat API error:", err.message);
       return res.status(500).json({ error: err.message || "Internal server error" });
+    }
+  });
+
+  app.post("/api/chat/proximity", async (req: Request, res: Response) => {
+    try {
+      const { guideId, spotName, spotType, spotDescription, userDistance, spotsOnRoute } = req.body;
+
+      if (!guideId || !VALID_GUIDES.has(guideId)) {
+        return res.status(400).json({ error: "Invalid guide ID" });
+      }
+
+      if (!spotName || typeof spotName !== "string") {
+        return res.status(400).json({ error: "spotName is required" });
+      }
+
+      if (typeof userDistance !== "number" || userDistance < 0) {
+        return res.status(400).json({ error: "Valid userDistance is required" });
+      }
+
+      const comment = await generateProximityComment(guideId as GuideId, {
+        spotName,
+        spotType: spotType || "attraction",
+        spotDescription: spotDescription || spotName,
+        userDistance,
+        spotsOnRoute: Array.isArray(spotsOnRoute) ? spotsOnRoute : [],
+      });
+
+      return res.json({ comment });
+    } catch (err: any) {
+      console.error("Proximity chat error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to generate commentary" });
     }
   });
 

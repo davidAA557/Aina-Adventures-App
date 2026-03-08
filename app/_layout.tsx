@@ -18,6 +18,7 @@ import { queryClient } from "@/lib/query-client";
 import { ThemeProvider } from "@/constants/theme";
 import { ItineraryProvider } from "@/contexts/ItineraryContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
+import { ProximityProvider } from "@/contexts/ProximityContext";
 
 LogBox.ignoreLogs([
   "expo-av",
@@ -66,11 +67,13 @@ export default function RootLayout() {
         <ThemeProvider>
           <SettingsProvider>
             <ItineraryProvider>
-              <GestureHandlerRootView>
-                <KeyboardProvider>
-                  <RootLayoutNav />
-                </KeyboardProvider>
-              </GestureHandlerRootView>
+              <ProximityProvider>
+                <GestureHandlerRootView>
+                  <KeyboardProvider>
+                    <RootLayoutNav />
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </ProximityProvider>
             </ItineraryProvider>
           </SettingsProvider>
         </ThemeProvider>

@@ -11,6 +11,8 @@ import { MapContainer, flyToSpot, resetMapView } from "@/components/MapContainer
 import { getApiUrl } from "@/lib/query-client";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useProximity } from "@/contexts/ProximityContext";
+import EnRouteOverlay from "@/components/EnRouteOverlay";
 
 interface WeatherData {
   temperature: number;
@@ -116,10 +118,13 @@ export default function MapScreen() {
     (app) => app.platforms.includes(Platform.OS)
   );
 
+  const { setNavigationTarget, isTracking: proximityTracking } = useProximity();
+
   const openDirections = async (mapApp: typeof mapsApps[0]) => {
     if (!selectedSpot) return;
     const { latitude, longitude, name } = selectedSpot;
     setShowDirections(false);
+    setNavigationTarget(selectedSpot);
 
     if (Platform.OS === "web") {
       await Linking.openURL(mapApp.webFallback(latitude, longitude, name));
@@ -172,6 +177,22 @@ export default function MapScreen() {
   return (
     <View style={styles.container}>
       <MapContainer filteredSpots={filteredSpots} onSpotSelect={handleSpotSelect} />
+
+      <EnRouteOverlay
+        onSpotPress={(spotId) => {
+          const spot = spots.find((s) => s.id === spotId);
+          if (spot) handleSpotSelect(spot);
+        }}
+      />
+
+      {proximityTracking && (
+        <View style={[styles.guideModeIndicator, { top: topPadding + 8 + 42 }]}>
+          <View style={[styles.guideModePill, { backgroundColor: Colors.shared.palmGreen + "DD" }]}>
+            <Ionicons name="navigate" size={12} color="#fff" />
+            <Text style={styles.guideModeText}>Guide Mode</Text>
+          </View>
+        </View>
+      )}
 
       <View style={[styles.topOverlay, { paddingTop: topPadding + 8 }]}>
         {weather && !weatherLoading && (
@@ -759,5 +780,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_400Regular",
     color: "rgba(255,255,255,0.6)",
+  },
+  guideModeIndicator: {
+    position: "absolute",
+    right: 16,
+    zIndex: 90,
+  },
+  guideModePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  guideModeText: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFFFFF",
   },
 });
