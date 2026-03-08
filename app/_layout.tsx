@@ -17,6 +17,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { queryClient } from "@/lib/query-client";
 import { ThemeProvider } from "@/constants/theme";
 import { ItineraryProvider } from "@/contexts/ItineraryContext";
+import { SettingsProvider } from "@/contexts/SettingsContext";
 
 LogBox.ignoreLogs([
   "expo-av",
@@ -63,13 +64,15 @@ export default function RootLayout() {
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <ItineraryProvider>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
-          </ItineraryProvider>
+          <SettingsProvider>
+            <ItineraryProvider>
+              <GestureHandlerRootView>
+                <KeyboardProvider>
+                  <RootLayoutNav />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </ItineraryProvider>
+          </SettingsProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </ErrorBoundary>

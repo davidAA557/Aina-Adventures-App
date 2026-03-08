@@ -5,25 +5,77 @@ import {
   Platform,
   Pressable,
   Switch,
+  ScrollView,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useTheme, useThemeMode } from "@/constants/theme";
+import { useSettings } from "@/contexts/SettingsContext";
 import Colors from "@/constants/colors";
 import { useState } from "react";
+
+function SettingRow({
+  icon,
+  iconColor,
+  label,
+  description,
+  right,
+  onPress,
+  borderBottom,
+  theme,
+}: {
+  icon: string;
+  iconColor: string;
+  label: string;
+  description?: string;
+  right: React.ReactNode;
+  onPress?: () => void;
+  borderBottom?: boolean;
+  theme: ReturnType<typeof useTheme>;
+}) {
+  const content = (
+    <View
+      style={[
+        styles.settingRow,
+        borderBottom && { borderBottomWidth: 1, borderBottomColor: theme.border },
+      ]}
+    >
+      <View style={[styles.settingIconWrap, { backgroundColor: iconColor + "18" }]}>
+        <Ionicons name={icon as any} size={18} color={iconColor} />
+      </View>
+      <View style={styles.settingContent}>
+        <Text style={[styles.settingLabel, { color: theme.text }]}>{label}</Text>
+        {description && (
+          <Text style={[styles.settingDesc, { color: theme.textSecondary }]}>{description}</Text>
+        )}
+      </View>
+      {right}
+    </View>
+  );
+
+  if (onPress) {
+    return <Pressable onPress={onPress}>{content}</Pressable>;
+  }
+  return content;
+}
 
 export default function SettingsScreen() {
   const theme = useTheme();
   const { isDark, toggleTheme } = useThemeMode();
+  const settings = useSettings();
   const insets = useSafeAreaInsets();
   const [language, setLanguage] = useState("en");
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
+  const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
 
   const languages = [
-    { code: "en", label: "English", flag: "US" },
-    { code: "ja", label: "Japanese", flag: "JP" },
+    { code: "en", label: "English" },
+    { code: "ja", label: "Japanese" },
   ];
+
+  const switchTrack = { false: theme.border, true: Colors.shared.ocean };
+  const switchThumb = (on: boolean) => on ? Colors.shared.golden : (isDark ? "#AAA" : "#FFFFFF");
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -34,35 +86,195 @@ export default function SettingsScreen() {
         </Text>
       </View>
 
-      <View style={styles.content}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: bottomPadding }]}
+      >
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             Appearance
           </Text>
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
-            <View style={styles.langRow}>
-              <View style={styles.langInfo}>
-                <Ionicons
-                  name={isDark ? "moon" : "sunny"}
-                  size={20}
-                  color={isDark ? Colors.shared.golden : Colors.shared.sunset}
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <SettingRow
+              icon={isDark ? "moon" : "sunny"}
+              iconColor={isDark ? Colors.shared.golden : Colors.shared.sunset}
+              label="Dark Mode"
+              description="Switch between light and dark theme"
+              theme={theme}
+              right={
+                <Switch
+                  value={isDark}
+                  onValueChange={toggleTheme}
+                  trackColor={switchTrack}
+                  thumbColor={switchThumb(isDark)}
                 />
-                <Text style={[styles.langLabel, { color: theme.text }]}>
-                  Dark Mode
-                </Text>
-              </View>
-              <Switch
-                value={isDark}
-                onValueChange={toggleTheme}
-                trackColor={{ false: "#E8EEF0", true: Colors.shared.ocean }}
-                thumbColor={isDark ? Colors.shared.golden : "#FFFFFF"}
-              />
-            </View>
+              }
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Units
+          </Text>
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <SettingRow
+              icon="thermometer"
+              iconColor={Colors.shared.coral}
+              label="Temperature"
+              description={settings.units === "imperial" ? "Fahrenheit (°F)" : "Celsius (°C)"}
+              borderBottom
+              theme={theme}
+              right={
+                <View style={styles.segmentedControl}>
+                  <Pressable
+                    style={[
+                      styles.segmentBtn,
+                      settings.units === "imperial" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                    ]}
+                    onPress={() => settings.setUnits("imperial")}
+                  >
+                    <Text style={[styles.segmentText, settings.units === "imperial" && styles.segmentTextActive]}>°F</Text>
+                  </Pressable>
+                  <Pressable
+                    style={[
+                      styles.segmentBtn,
+                      settings.units === "metric" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                    ]}
+                    onPress={() => settings.setUnits("metric")}
+                  >
+                    <Text style={[styles.segmentText, settings.units === "metric" && styles.segmentTextActive]}>°C</Text>
+                  </Pressable>
+                </View>
+              }
+            />
+            <SettingRow
+              icon="speedometer"
+              iconColor={Colors.shared.ocean}
+              label="Distance"
+              description={settings.units === "imperial" ? "Miles (mi)" : "Kilometers (km)"}
+              theme={theme}
+              right={
+                <View style={styles.segmentedControl}>
+                  <Pressable
+                    style={[
+                      styles.segmentBtn,
+                      settings.units === "imperial" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                    ]}
+                    onPress={() => settings.setUnits("imperial")}
+                  >
+                    <Text style={[styles.segmentText, settings.units === "imperial" && styles.segmentTextActive]}>mi</Text>
+                  </Pressable>
+                  <Pressable
+                    style={[
+                      styles.segmentBtn,
+                      settings.units === "metric" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                    ]}
+                    onPress={() => settings.setUnits("metric")}
+                  >
+                    <Text style={[styles.segmentText, settings.units === "metric" && styles.segmentTextActive]}>km</Text>
+                  </Pressable>
+                </View>
+              }
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Notifications
+          </Text>
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <SettingRow
+              icon="cloudy"
+              iconColor={Colors.shared.turquoise}
+              label="Weather Alerts"
+              description="Rain, high surf, and UV warnings"
+              borderBottom
+              theme={theme}
+              right={
+                <Switch
+                  value={settings.weatherAlerts}
+                  onValueChange={settings.setWeatherAlerts}
+                  trackColor={switchTrack}
+                  thumbColor={switchThumb(settings.weatherAlerts)}
+                />
+              }
+            />
+            <SettingRow
+              icon="warning"
+              iconColor={Colors.shared.sunset}
+              label="Safety Alerts"
+              description="Trail closures and hazard notices"
+              borderBottom
+              theme={theme}
+              right={
+                <Switch
+                  value={settings.safetyAlerts}
+                  onValueChange={settings.setSafetyAlerts}
+                  trackColor={switchTrack}
+                  thumbColor={switchThumb(settings.safetyAlerts)}
+                />
+              }
+            />
+            <SettingRow
+              icon="location"
+              iconColor={Colors.shared.palmGreen}
+              label="Proximity Guides"
+              description="Audio tips when near a spot"
+              theme={theme}
+              right={
+                <Switch
+                  value={settings.proximityGuides}
+                  onValueChange={settings.setProximityGuides}
+                  trackColor={switchTrack}
+                  thumbColor={switchThumb(settings.proximityGuides)}
+                />
+              }
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Privacy
+          </Text>
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <SettingRow
+              icon="navigate"
+              iconColor={Colors.shared.koa}
+              label="Location Access"
+              description="Controls when the app can use your location"
+              borderBottom
+              theme={theme}
+              right={null}
+            />
+            {(["while_using", "always"] as const).map((opt, idx) => (
+              <Pressable
+                key={opt}
+                style={[
+                  styles.privacyOption,
+                  idx === 0 && { borderBottomWidth: 1, borderBottomColor: theme.border },
+                ]}
+                onPress={() => settings.setLocationAccess(opt)}
+              >
+                <View style={styles.privacyOptionContent}>
+                  <Text style={[styles.privacyLabel, { color: theme.text }]}>
+                    {opt === "while_using" ? "While Using the App" : "Always"}
+                  </Text>
+                  <Text style={[styles.privacyDesc, { color: theme.textSecondary }]}>
+                    {opt === "while_using"
+                      ? "Location used only when app is open"
+                      : "Enables proximity alerts in background"}
+                  </Text>
+                </View>
+                <Ionicons
+                  name={settings.locationAccess === opt ? "checkmark-circle" : "ellipse-outline"}
+                  size={22}
+                  color={settings.locationAccess === opt ? Colors.shared.ocean : theme.tabIconDefault}
+                />
+              </Pressable>
+            ))}
           </View>
         </View>
 
@@ -70,17 +282,12 @@ export default function SettingsScreen() {
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             Language
           </Text>
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             {languages.map((lang, index) => (
               <Pressable
                 key={lang.code}
                 style={[
-                  styles.langRow,
+                  styles.settingRow,
                   index < languages.length - 1 && {
                     borderBottomWidth: 1,
                     borderBottomColor: theme.border,
@@ -88,22 +295,14 @@ export default function SettingsScreen() {
                 ]}
                 onPress={() => setLanguage(lang.code)}
               >
-                <View style={styles.langInfo}>
-                  <MaterialIcons
-                    name="language"
-                    size={20}
-                    color={theme.textSecondary}
-                  />
-                  <Text style={[styles.langLabel, { color: theme.text }]}>
-                    {lang.label}
-                  </Text>
+                <View style={[styles.settingIconWrap, { backgroundColor: theme.textSecondary + "18" }]}>
+                  <MaterialIcons name="language" size={18} color={theme.textSecondary} />
+                </View>
+                <View style={styles.settingContent}>
+                  <Text style={[styles.settingLabel, { color: theme.text }]}>{lang.label}</Text>
                 </View>
                 {language === lang.code && (
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={22}
-                    color={Colors.shared.ocean}
-                  />
+                  <Ionicons name="checkmark-circle" size={22} color={Colors.shared.ocean} />
                 )}
               </Pressable>
             ))}
@@ -114,35 +313,14 @@ export default function SettingsScreen() {
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             About
           </Text>
-          <View
-            style={[
-              styles.card,
-              { backgroundColor: theme.surface, borderColor: theme.border },
-            ]}
-          >
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.aboutRow}>
-              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>
-                Version
-              </Text>
-              <Text style={[styles.aboutValue, { color: theme.text }]}>
-                1.0.0
-              </Text>
+              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>Version</Text>
+              <Text style={[styles.aboutValue, { color: theme.text }]}>1.0.0</Text>
             </View>
-            <View
-              style={[
-                styles.aboutRow,
-                {
-                  borderTopWidth: 1,
-                  borderTopColor: theme.border,
-                },
-              ]}
-            >
-              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>
-                Location
-              </Text>
-              <Text style={[styles.aboutValue, { color: theme.text }]}>
-                O'ahu, Hawai'i
-              </Text>
+            <View style={[styles.aboutRow, { borderTopWidth: 1, borderTopColor: theme.border }]}>
+              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>Location</Text>
+              <Text style={[styles.aboutValue, { color: theme.text }]}>O'ahu, Hawai'i</Text>
             </View>
           </View>
         </View>
@@ -153,7 +331,7 @@ export default function SettingsScreen() {
             Made with aloha in Hawai'i
           </Text>
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -176,9 +354,8 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     marginTop: 4,
   },
-  content: {
+  scrollContent: {
     paddingHorizontal: 20,
-    flex: 1,
   },
   section: {
     marginBottom: 28,
@@ -196,26 +373,79 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     overflow: "hidden",
   },
-  langRow: {
+  settingRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    padding: 16,
-  },
-  langInfo: {
-    flexDirection: "row",
-    alignItems: "center",
+    padding: 14,
     gap: 12,
   },
-  langLabel: {
-    fontSize: 16,
+  settingIconWrap: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  settingContent: {
+    flex: 1,
+    gap: 2,
+  },
+  settingLabel: {
+    fontSize: 15,
     fontFamily: "Inter_500Medium",
+  },
+  settingDesc: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 16,
+  },
+  segmentedControl: {
+    flexDirection: "row",
+    borderRadius: 10,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.1)",
+  },
+  segmentBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  segmentBtnActive: {
+    borderColor: "transparent",
+  },
+  segmentText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#888",
+  },
+  segmentTextActive: {
+    color: "#FFFFFF",
+  },
+  privacyOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingLeft: 60,
+    gap: 12,
+  },
+  privacyOptionContent: {
+    flex: 1,
+    gap: 2,
+  },
+  privacyLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_500Medium",
+  },
+  privacyDesc: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
   },
   aboutRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    padding: 16,
+    padding: 14,
   },
   aboutLabel: {
     fontSize: 15,
@@ -230,7 +460,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    marginTop: 20,
+    marginTop: 8,
+    marginBottom: 20,
   },
   footerText: {
     fontSize: 14,

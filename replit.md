@@ -34,7 +34,12 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Delete individual items or clear all
   - Duplicate prevention (same spot can't be added twice)
   - Offline persistence via AsyncStorage
-- Settings tab with language toggle (EN/JA placeholder)
+- Settings screen with sections:
+  - Appearance: Dark mode toggle
+  - Units: °F/°C and mi/km toggle (linked imperial/metric switch, live on weather display)
+  - Notifications: Weather alerts, safety alerts, proximity guide toggles
+  - Privacy: Location access preference (while using / always)
+  - Language: EN/JA toggle (placeholder)
 - Dark/light mode with persistent toggle (AsyncStorage + Appearance.setColorScheme on native)
   - All screens (home, map, itinerary, spot detail, settings, chat) use theme-aware colors
   - Deep navy palette (#0D1B2A, #1B263B) for dark mode surfaces
@@ -77,6 +82,7 @@ constants/
 
 contexts/
   ItineraryContext.tsx  - Itinerary state management with AsyncStorage persistence
+  SettingsContext.tsx   - User preferences (units, notifications, privacy) with AsyncStorage
 
 lib/
   query-client.ts      - React Query client + API helpers
