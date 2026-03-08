@@ -266,7 +266,7 @@ export default function MapScreen() {
               </View>
             </View>
           </View>
-          <Text style={styles.spotCardDesc} numberOfLines={2}>{selectedSpot.description}</Text>
+          <Text style={styles.spotCardDesc}>{selectedSpot.description}</Text>
           {selectedSpot.note && (
             <View style={styles.spotCardNote}>
               <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
