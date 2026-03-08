@@ -6,6 +6,8 @@ import {
   Pressable,
   Switch,
   ScrollView,
+  Image,
+  Linking,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
@@ -13,6 +15,8 @@ import { useTheme, useThemeMode } from "@/constants/theme";
 import { useSettings } from "@/contexts/SettingsContext";
 import Colors from "@/constants/colors";
 import { useState } from "react";
+
+const APP_ICON = require("@/assets/images/icon.png");
 
 function SettingRow({
   icon,
@@ -314,13 +318,54 @@ export default function SettingsScreen() {
             About
           </Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.aboutRow}>
-              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>Version</Text>
-              <Text style={[styles.aboutValue, { color: theme.text }]}>1.0.0</Text>
+            <View style={styles.aboutHeader}>
+              <Image source={APP_ICON} style={styles.appIcon} />
+              <View style={styles.aboutHeaderInfo}>
+                <Text style={[styles.appName, { color: theme.text }]}>Aina Adventures</Text>
+                <View style={[styles.versionBadge, { backgroundColor: Colors.shared.ocean + "18" }]}>
+                  <Text style={[styles.versionText, { color: Colors.shared.ocean }]}>v1.0.0</Text>
+                </View>
+              </View>
             </View>
-            <View style={[styles.aboutRow, { borderTopWidth: 1, borderTopColor: theme.border }]}>
-              <Text style={[styles.aboutLabel, { color: theme.textSecondary }]}>Location</Text>
-              <Text style={[styles.aboutValue, { color: theme.text }]}>O'ahu, Hawai'i</Text>
+            <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
+            <Pressable
+              style={styles.aboutLinkRow}
+              onPress={() => Linking.openURL("https://manavoyage.com/privacy")}
+            >
+              <View style={[styles.settingIconWrap, { backgroundColor: Colors.shared.koa + "18" }]}>
+                <Ionicons name="shield-checkmark" size={18} color={Colors.shared.koa} />
+              </View>
+              <Text style={[styles.aboutLinkText, { color: theme.text }]}>Privacy Policy</Text>
+              <Ionicons name="open-outline" size={16} color={theme.textSecondary} />
+            </Pressable>
+            <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
+            <Pressable
+              style={styles.aboutLinkRow}
+              onPress={() => Linking.openURL("https://manavoyage.com/terms")}
+            >
+              <View style={[styles.settingIconWrap, { backgroundColor: Colors.shared.sunset + "18" }]}>
+                <Ionicons name="document-text" size={18} color={Colors.shared.sunset} />
+              </View>
+              <Text style={[styles.aboutLinkText, { color: theme.text }]}>Terms of Service</Text>
+              <Ionicons name="open-outline" size={16} color={theme.textSecondary} />
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.creditRow}>
+              <Ionicons name="flash" size={16} color={Colors.shared.sunset} />
+              <Text style={[styles.creditText, { color: theme.textSecondary }]}>
+                Powered by <Text style={[styles.creditBold, { color: theme.text }]}>Grok xAI</Text>
+              </Text>
+            </View>
+            <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.creditRow}>
+              <Ionicons name="business" size={16} color={Colors.shared.ocean} />
+              <Text style={[styles.creditText, { color: theme.textSecondary }]}>
+                Built by <Text style={[styles.creditBold, { color: theme.text }]}>Mana Voyage LLC</Text>
+              </Text>
             </View>
           </View>
         </View>
@@ -441,19 +486,63 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: "Inter_400Regular",
   },
-  aboutRow: {
+  aboutHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    padding: 16,
+    gap: 14,
+  },
+  appIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 14,
+  },
+  aboutHeaderInfo: {
+    flex: 1,
+    gap: 6,
+  },
+  appName: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: -0.3,
+  },
+  versionBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  versionText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+  },
+  aboutDivider: {
+    height: 1,
+    marginHorizontal: 14,
+  },
+  aboutLinkRow: {
+    flexDirection: "row",
+    alignItems: "center",
     padding: 14,
+    gap: 12,
   },
-  aboutLabel: {
-    fontSize: 15,
-    fontFamily: "Inter_400Regular",
-  },
-  aboutValue: {
+  aboutLinkText: {
+    flex: 1,
     fontSize: 15,
     fontFamily: "Inter_500Medium",
+  },
+  creditRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    gap: 10,
+  },
+  creditText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+  },
+  creditBold: {
+    fontFamily: "Inter_600SemiBold",
   },
   footer: {
     flexDirection: "row",
