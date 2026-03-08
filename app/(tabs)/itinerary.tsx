@@ -9,6 +9,7 @@ import {
   TextInput,
   Image,
   Alert,
+  Modal,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
@@ -133,8 +134,6 @@ function AddSpotSheet({
   existingSpotIds: string[];
 }) {
   const [search, setSearch] = useState("");
-  if (!visible) return null;
-
   const filtered = spots.filter(
     (s) =>
       !existingSpotIds.includes(s.id) &&
@@ -142,47 +141,49 @@ function AddSpotSheet({
   );
 
   return (
-    <Pressable style={styles.sheetOverlay} onPress={onClose}>
-      <Pressable style={styles.sheetContent} onPress={(e) => e.stopPropagation()}>
-        <View style={styles.sheetHandle} />
-        <Text style={styles.sheetTitle}>Add to {TIME_SLOTS.find(t => t.key === timeSlot)?.label}</Text>
-        <TextInput
-          style={styles.sheetSearch}
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search spots..."
-          placeholderTextColor="#999"
-        />
-        <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
-          {filtered.map((spot) => {
-            const imageUri = spot.image ? new URL(spot.image, getApiUrl()).toString() : null;
-            return (
-              <Pressable
-                key={spot.id}
-                style={styles.sheetSpotRow}
-                onPress={() => { onAdd(spot.id); onClose(); }}
-              >
-                {imageUri ? (
-                  <Image source={{ uri: imageUri }} style={styles.sheetSpotThumb} />
-                ) : (
-                  <View style={[styles.sheetSpotThumb, styles.itemThumbPlaceholder]}>
-                    <Text style={{ fontSize: 18 }}>{getTypeEmoji(spot.type)}</Text>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.sheetOverlay} onPress={onClose}>
+        <Pressable style={styles.sheetContent} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.sheetHandle} />
+          <Text style={styles.sheetTitle}>Add to {TIME_SLOTS.find(t => t.key === timeSlot)?.label}</Text>
+          <TextInput
+            style={styles.sheetSearch}
+            value={search}
+            onChangeText={setSearch}
+            placeholder="Search spots..."
+            placeholderTextColor="#999"
+          />
+          <ScrollView style={styles.sheetList} showsVerticalScrollIndicator={false}>
+            {filtered.map((spot) => {
+              const imageUri = spot.image ? new URL(spot.image, getApiUrl()).toString() : null;
+              return (
+                <Pressable
+                  key={spot.id}
+                  style={styles.sheetSpotRow}
+                  onPress={() => { onAdd(spot.id); onClose(); }}
+                >
+                  {imageUri ? (
+                    <Image source={{ uri: imageUri }} style={styles.sheetSpotThumb} />
+                  ) : (
+                    <View style={[styles.sheetSpotThumb, styles.itemThumbPlaceholder]}>
+                      <Text style={{ fontSize: 18 }}>{getTypeEmoji(spot.type)}</Text>
+                    </View>
+                  )}
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.sheetSpotName}>{spot.name}</Text>
+                    <Text style={styles.sheetSpotType}>{spot.type}</Text>
                   </View>
-                )}
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sheetSpotName}>{spot.name}</Text>
-                  <Text style={styles.sheetSpotType}>{spot.type}</Text>
-                </View>
-                <Ionicons name="add-circle" size={24} color={Colors.shared.coral} />
-              </Pressable>
-            );
-          })}
-          {filtered.length === 0 && (
-            <Text style={styles.sheetEmpty}>No matching spots</Text>
-          )}
-        </ScrollView>
+                  <Ionicons name="add-circle" size={24} color={Colors.shared.coral} />
+                </Pressable>
+              );
+            })}
+            {filtered.length === 0 && (
+              <Text style={styles.sheetEmpty}>No matching spots</Text>
+            )}
+          </ScrollView>
+        </Pressable>
       </Pressable>
-    </Pressable>
+    </Modal>
   );
 }
 
@@ -586,10 +587,9 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   sheetOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    flex: 1,
     backgroundColor: "rgba(0,0,0,0.5)",
     justifyContent: "flex-end",
-    zIndex: 100,
   },
   sheetContent: {
     backgroundColor: "#FFF",
