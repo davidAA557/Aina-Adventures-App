@@ -2,7 +2,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface SettingsState {
-  units: "imperial" | "metric";
+  temperatureUnit: "F" | "C";
+  distanceUnit: "mi" | "km";
   weatherAlerts: boolean;
   safetyAlerts: boolean;
   proximityGuides: boolean;
@@ -10,7 +11,8 @@ interface SettingsState {
 }
 
 interface SettingsContextType extends SettingsState {
-  setUnits: (units: "imperial" | "metric") => void;
+  setTemperatureUnit: (unit: "F" | "C") => void;
+  setDistanceUnit: (unit: "mi" | "km") => void;
   setWeatherAlerts: (enabled: boolean) => void;
   setSafetyAlerts: (enabled: boolean) => void;
   setProximityGuides: (enabled: boolean) => void;
@@ -20,7 +22,8 @@ interface SettingsContextType extends SettingsState {
 const SETTINGS_KEY = "@aina_settings";
 
 const defaults: SettingsState = {
-  units: "imperial",
+  temperatureUnit: "F",
+  distanceUnit: "mi",
   weatherAlerts: true,
   safetyAlerts: true,
   proximityGuides: false,
@@ -29,7 +32,8 @@ const defaults: SettingsState = {
 
 const SettingsContext = createContext<SettingsContextType>({
   ...defaults,
-  setUnits: () => {},
+  setTemperatureUnit: () => {},
+  setDistanceUnit: () => {},
   setWeatherAlerts: () => {},
   setSafetyAlerts: () => {},
   setProximityGuides: () => {},
@@ -45,6 +49,11 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
+          if (parsed.units) {
+            parsed.temperatureUnit = parsed.units === "metric" ? "C" : "F";
+            parsed.distanceUnit = parsed.units === "metric" ? "km" : "mi";
+            delete parsed.units;
+          }
           setSettings((prev) => ({ ...prev, ...parsed }));
         } catch {}
       }
@@ -63,7 +72,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
 
   const value: SettingsContextType = {
     ...settings,
-    setUnits: (units) => update({ units }),
+    setTemperatureUnit: (temperatureUnit) => update({ temperatureUnit }),
+    setDistanceUnit: (distanceUnit) => update({ distanceUnit }),
     setWeatherAlerts: (weatherAlerts) => update({ weatherAlerts }),
     setSafetyAlerts: (safetyAlerts) => update({ safetyAlerts }),
     setProximityGuides: (proximityGuides) => update({ proximityGuides }),

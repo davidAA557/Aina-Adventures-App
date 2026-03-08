@@ -81,7 +81,7 @@ export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { addItem, isSpotInItinerary } = useItinerary();
-  const { units } = useSettings();
+  const { temperatureUnit } = useSettings();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
@@ -181,7 +181,7 @@ export default function MapScreen() {
               size={16}
               color={Colors.shared.sunset}
             />
-            <Text style={[styles.weatherPillText, { color: theme.text }]}>{units === "metric" ? Math.round((weather.temperature - 32) * 5 / 9) : weather.temperature}°{units === "metric" ? "C" : "F"}</Text>
+            <Text style={[styles.weatherPillText, { color: theme.text }]}>{temperatureUnit === "C" ? Math.round((weather.temperature - 32) * 5 / 9) : weather.temperature}°{temperatureUnit}</Text>
             <Text style={[styles.weatherPillWave, { color: getWaveColor(weather.waveCondition) }]}>
               {weather.waveCondition}
             </Text>

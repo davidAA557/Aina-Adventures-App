@@ -122,7 +122,7 @@ export default function SettingsScreen() {
               icon="thermometer"
               iconColor={Colors.shared.coral}
               label="Temperature"
-              description={settings.units === "imperial" ? "Fahrenheit (°F)" : "Celsius (°C)"}
+              description={settings.temperatureUnit === "F" ? "Fahrenheit (°F)" : "Celsius (°C)"}
               borderBottom
               theme={theme}
               right={
@@ -130,20 +130,20 @@ export default function SettingsScreen() {
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.units === "imperial" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                      settings.temperatureUnit === "F" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
                     ]}
-                    onPress={() => settings.setUnits("imperial")}
+                    onPress={() => settings.setTemperatureUnit("F")}
                   >
-                    <Text style={[styles.segmentText, settings.units === "imperial" && styles.segmentTextActive]}>°F</Text>
+                    <Text style={[styles.segmentText, settings.temperatureUnit === "F" && styles.segmentTextActive]}>°F</Text>
                   </Pressable>
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.units === "metric" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
+                      settings.temperatureUnit === "C" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.coral }],
                     ]}
-                    onPress={() => settings.setUnits("metric")}
+                    onPress={() => settings.setTemperatureUnit("C")}
                   >
-                    <Text style={[styles.segmentText, settings.units === "metric" && styles.segmentTextActive]}>°C</Text>
+                    <Text style={[styles.segmentText, settings.temperatureUnit === "C" && styles.segmentTextActive]}>°C</Text>
                   </Pressable>
                 </View>
               }
@@ -152,27 +152,27 @@ export default function SettingsScreen() {
               icon="speedometer"
               iconColor={Colors.shared.ocean}
               label="Distance"
-              description={settings.units === "imperial" ? "Miles (mi)" : "Kilometers (km)"}
+              description={settings.distanceUnit === "mi" ? "Miles (mi)" : "Kilometers (km)"}
               theme={theme}
               right={
                 <View style={styles.segmentedControl}>
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.units === "imperial" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                      settings.distanceUnit === "mi" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
                     ]}
-                    onPress={() => settings.setUnits("imperial")}
+                    onPress={() => settings.setDistanceUnit("mi")}
                   >
-                    <Text style={[styles.segmentText, settings.units === "imperial" && styles.segmentTextActive]}>mi</Text>
+                    <Text style={[styles.segmentText, settings.distanceUnit === "mi" && styles.segmentTextActive]}>mi</Text>
                   </Pressable>
                   <Pressable
                     style={[
                       styles.segmentBtn,
-                      settings.units === "metric" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
+                      settings.distanceUnit === "km" && [styles.segmentBtnActive, { backgroundColor: Colors.shared.ocean }],
                     ]}
-                    onPress={() => settings.setUnits("metric")}
+                    onPress={() => settings.setDistanceUnit("km")}
                   >
-                    <Text style={[styles.segmentText, settings.units === "metric" && styles.segmentTextActive]}>km</Text>
+                    <Text style={[styles.segmentText, settings.distanceUnit === "km" && styles.segmentTextActive]}>km</Text>
                   </Pressable>
                 </View>
               }
