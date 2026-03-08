@@ -76,7 +76,15 @@ export default function SettingsScreen() {
 
   const languages = [
     { code: "en", label: "English" },
-    { code: "ja", label: "Japanese" },
+    { code: "haw", label: "ʻŌlelo Hawaiʻi" },
+    { code: "ja", label: "日本語 (Japanese)" },
+    { code: "ko", label: "한국어 (Korean)" },
+    { code: "zh", label: "中文 (Chinese)" },
+    { code: "es", label: "Español (Spanish)" },
+    { code: "tl", label: "Filipino (Tagalog)" },
+    { code: "de", label: "Deutsch (German)" },
+    { code: "fr", label: "Français (French)" },
+    { code: "pt", label: "Português (Portuguese)" },
   ];
 
   const ACCENT = Colors.shared.ocean;
