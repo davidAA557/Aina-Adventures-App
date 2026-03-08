@@ -9,6 +9,7 @@ export interface Spot {
   longitude: number;
   icon: string;
   note?: string;
+  image?: string;
 }
 
 export const spotCategories = [
@@ -30,6 +31,7 @@ export const spots: Spot[] = [
     longitude: -157.8060,
     icon: "local-florist",
     note: "Visitor center parking lot",
+    image: "/uploads/hoomaluhia-botanical-owner.jpg",
   },
   {
     id: "waimea-valley",
@@ -50,6 +52,7 @@ export const spots: Spot[] = [
     longitude: -157.6885,
     icon: "local-florist",
     note: "Kealahou St parking area",
+    image: "/uploads/koko-botanical-owner.jpg",
   },
   {
     id: "foster-botanical",
@@ -60,6 +63,7 @@ export const spots: Spot[] = [
     longitude: -157.8565,
     icon: "local-florist",
     note: "Vineyard Blvd parking lot",
+    image: "/uploads/foster-botanical-owner.jpg",
   },
   {
     id: "wahiawa-botanical",
@@ -90,6 +94,7 @@ export const spots: Spot[] = [
     longitude: -157.80758799067297,
     icon: "route",
     note: "Start at Windward Mall parking, Kaneohe",
+    image: "/uploads/kamehameha-hwy-owner.jpg",
   },
   {
     id: "pali-highway",
@@ -100,6 +105,7 @@ export const spots: Spot[] = [
     longitude: -157.78345791545883,
     icon: "route",
     note: "Nu'uanu Pali Lookout parking lot",
+    image: "/uploads/pali-highway-owner.jpg",
   },
   {
     id: "southeast-coast",
@@ -110,6 +116,7 @@ export const spots: Spot[] = [
     longitude: -157.6893436843215,
     icon: "route",
     note: "Start at Hanauma Bay parking lot",
+    image: "/uploads/southeast-coast-owner.jpg",
   },
   {
     id: "tantalus-drive",
@@ -140,6 +147,7 @@ export const spots: Spot[] = [
     longitude: -157.7155915945239,
     icon: "beach-access",
     note: "Street parking on Mokulua Dr",
+    image: "/uploads/lanikai-beach-owner.jpg",
   },
   {
     id: "hanauma-bay",
@@ -150,6 +158,7 @@ export const spots: Spot[] = [
     longitude: -157.6941566222927,
     icon: "beach-access",
     note: "Reservation required",
+    image: "/uploads/hanauma-bay-owner.jpg",
   },
   {
     id: "waimea-bay-beach",
@@ -200,6 +209,7 @@ export const spots: Spot[] = [
     longitude: -157.72721790400004,
     icon: "beach-access",
     note: "Kailua Beach Park parking lot",
+    image: "/uploads/kailua-beach-owner.jpg",
   },
   {
     id: "waikiki-beach",
@@ -210,6 +220,7 @@ export const spots: Spot[] = [
     longitude: -157.82530720071256,
     icon: "beach-access",
     note: "Waikīkī public parking on Kalākaua Ave",
+    image: "/uploads/waikiki-beach-owner.jpg",
   },
   {
     id: "electric-beach",
@@ -240,6 +251,7 @@ export const spots: Spot[] = [
     longitude: -157.84672647720024,
     icon: "beach-access",
     note: "Ala Moana Beach Park parking lot",
+    image: "/uploads/ala-moana-beach-owner.jpg",
   },
   {
     id: "diamond-head",
@@ -252,6 +264,7 @@ export const spots: Spot[] = [
     longitude: -157.8048,
     icon: "terrain",
     note: "Crater interior parking lot",
+    image: "/uploads/diamond-head-owner.jpg",
   },
   {
     id: "manoa-falls",
@@ -264,6 +277,7 @@ export const spots: Spot[] = [
     longitude: -157.80159037573506,
     icon: "terrain",
     note: "Trailhead parking at end of Manoa Rd",
+    image: "/uploads/manoa-falls-owner.jpg",
   },
   {
     id: "lanikai-pillbox",
@@ -276,6 +290,7 @@ export const spots: Spot[] = [
     longitude: -157.71943766560554,
     icon: "terrain",
     note: "Street parking on Kaelepulu Dr",
+    image: "/uploads/lanikai-pillbox-owner.jpg",
   },
   {
     id: "koko-head",
@@ -288,6 +303,7 @@ export const spots: Spot[] = [
     longitude: -157.69246727235915,
     icon: "terrain",
     note: "Koko Head District Park parking",
+    image: "/uploads/koko-head-owner.jpg",
   },
   {
     id: "makapuu",
@@ -300,6 +316,7 @@ export const spots: Spot[] = [
     longitude: -157.6547679878191,
     icon: "terrain",
     note: "Makapu'u Lookout parking lot",
+    image: "/uploads/makapuu-owner.jpg",
   },
   {
     id: "crouching-lion",
@@ -333,6 +350,7 @@ export const spots: Spot[] = [
     longitude: -157.8587758354621,
     icon: "account-balance",
     note: "Metered street parking on S King St",
+    image: "/uploads/iolani-palace-owner.jpg",
   },
   {
     id: "pali-lookout",
@@ -353,5 +371,6 @@ export const spots: Spot[] = [
     longitude: -157.9388577173854,
     icon: "account-balance",
     note: "Pearl Harbor Visitor Center parking",
+    image: "/uploads/pearl-harbor-owner.jpg",
   },
 ];

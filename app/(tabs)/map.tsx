@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Platform, Pressable, ScrollView, Linking, Modal } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable, ScrollView, Linking, Modal, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -8,6 +8,7 @@ import { spots, spotCategories, Spot } from "@/constants/spots";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, flyToSpot, resetMapView } from "@/components/MapContainer";
+import { getApiUrl } from "@/lib/query-client";
 
 interface WeatherData {
   temperature: number;
@@ -242,6 +243,12 @@ export default function MapScreen() {
           <Pressable style={styles.spotCardClose} onPress={() => setSelectedSpot(null)}>
             <Ionicons name="close" size={18} color="#666" />
           </Pressable>
+          {selectedSpot.image && (
+            <Image
+              source={{ uri: new URL(selectedSpot.image, getApiUrl()).toString() }}
+              style={styles.spotCardImage}
+            />
+          )}
           <View style={styles.spotCardHeader}>
             <Text style={styles.spotCardEmoji}>{getTypeEmoji(selectedSpot.type)}</Text>
             <View style={styles.spotCardInfo}>
@@ -259,7 +266,7 @@ export default function MapScreen() {
               </View>
             </View>
           </View>
-          <Text style={styles.spotCardDesc}>{selectedSpot.description}</Text>
+          <Text style={styles.spotCardDesc} numberOfLines={2}>{selectedSpot.description}</Text>
           {selectedSpot.note && (
             <View style={styles.spotCardNote}>
               <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
@@ -470,21 +477,29 @@ const styles = StyleSheet.create({
     right: 72,
     backgroundColor: "rgba(255,255,255,0.96)",
     borderRadius: 18,
-    padding: 16,
+    overflow: "hidden",
     zIndex: 10,
-    gap: 8,
+    gap: 0,
+  },
+  spotCardImage: {
+    width: "100%",
+    height: 120,
   },
   spotCardClose: {
     position: "absolute",
     top: 10,
     right: 10,
-    zIndex: 1,
+    zIndex: 2,
     padding: 4,
+    backgroundColor: "rgba(255,255,255,0.8)",
+    borderRadius: 12,
   },
   spotCardHeader: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     paddingRight: 24,
   },
   spotCardEmoji: {
@@ -518,6 +533,8 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_400Regular",
     color: "#4A4A4A",
     lineHeight: 18,
+    paddingHorizontal: 16,
+    marginTop: 6,
   },
   spotCardNote: {
     flexDirection: "row",
@@ -527,6 +544,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
+    marginHorizontal: 16,
+    marginTop: 6,
   },
   spotCardNoteText: {
     fontSize: 12,
@@ -536,7 +555,9 @@ const styles = StyleSheet.create({
   spotCardButtons: {
     flexDirection: "row",
     gap: 8,
-    marginTop: 2,
+    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   photosButton: {
     flex: 1,

@@ -22,6 +22,7 @@ import { spots } from "@/constants/spots";
 import { getApiUrl } from "@/lib/query-client";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
+const HERO_HEIGHT = 240;
 const PHOTO_SIZE = (SCREEN_WIDTH - 48 - 8) / 3;
 
 interface SpotPost {
@@ -78,8 +79,7 @@ export default function SpotDetailScreen() {
     enabled: !!spotId,
   });
 
-  const ownerPosts = posts.filter((p) => p.is_owner);
-  const communityPosts = posts.filter((p) => !p.is_owner);
+  const communityPosts = posts;
 
   const uploadPost = useCallback(async (asset: ImagePicker.ImagePickerAsset, postCaption: string) => {
     setUploading(true);
@@ -201,100 +201,121 @@ export default function SpotDetailScreen() {
     );
   };
 
+  const heroUri = spot.image ? new URL(spot.image, getApiUrl()).toString() : null;
+
   const headerComponent = () => (
-    <View style={styles.headerContent}>
-      <View style={styles.spotHeader}>
-        <Text style={styles.spotEmoji}>{getTypeEmoji(spot.type)}</Text>
-        <View style={styles.spotInfo}>
-          <Text style={styles.spotName}>{spot.name}</Text>
-          <View style={styles.spotMeta}>
-            <Text style={[styles.spotType, { color: getTypeColor(spot.type) }]}>{spot.type}</Text>
-            {spot.difficulty && <Text style={styles.spotDetail}>• {spot.difficulty}</Text>}
-            {spot.elevation && <Text style={styles.spotDetail}>• {spot.elevation}</Text>}
-          </View>
-        </View>
-      </View>
-
-      <Text style={styles.spotDesc}>{spot.description}</Text>
-
-      {spot.note && (
-        <View style={styles.noteRow}>
-          <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
-          <Text style={styles.noteText}>{spot.note}</Text>
-        </View>
-      )}
-
-      <View style={styles.uploadSection}>
-        <Text style={styles.sectionTitle}>Share Your Experience</Text>
-        <View style={styles.uploadButtons}>
-          <Pressable style={styles.uploadBtn} onPress={pickMedia} testID="pick-media-btn">
-            <Ionicons name="images" size={20} color="#FFF" />
-            <Text style={styles.uploadBtnText}>Gallery</Text>
-          </Pressable>
-          <Pressable style={styles.uploadBtn} onPress={takePhoto} testID="take-photo-btn">
-            <Ionicons name="camera" size={20} color="#FFF" />
-            <Text style={styles.uploadBtnText}>Camera</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {showCaptionInput && pendingAsset && (
-        <View style={styles.captionSection}>
-          <Image source={{ uri: pendingAsset.uri }} style={styles.captionPreview} />
-          <TextInput
-            style={styles.captionInput}
-            placeholder="Add a caption (optional)"
-            placeholderTextColor="#999"
-            value={caption}
-            onChangeText={setCaption}
-            maxLength={200}
-          />
-          <View style={styles.captionActions}>
-            <Pressable
-              style={styles.cancelBtn}
-              onPress={() => { setShowCaptionInput(false); setPendingAsset(null); }}
-            >
-              <Text style={styles.cancelBtnText}>Cancel</Text>
-            </Pressable>
-            <Pressable style={styles.postBtn} onPress={handleSubmitPost}>
-              <Text style={styles.postBtnText}>Post</Text>
-            </Pressable>
+    <View>
+      {heroUri && (
+        <View style={styles.heroContainer}>
+          <Image source={{ uri: heroUri }} style={styles.heroImage} />
+          <View style={styles.heroOverlay} />
+          <View style={[styles.heroTextContainer, { paddingTop: topPadding + 48 }]}>
+            <View style={[styles.heroTypeBadge, { backgroundColor: getTypeColor(spot.type) }]}>
+              <Text style={styles.heroTypeText}>{getTypeEmoji(spot.type)} {spot.type}</Text>
+            </View>
           </View>
         </View>
       )}
 
-      {uploading && (
-        <View style={styles.uploadingRow}>
-          <ActivityIndicator size="small" color={Colors.shared.coral} />
-          <Text style={styles.uploadingText}>Uploading...</Text>
-        </View>
-      )}
+      <View style={styles.headerContent}>
+        {!heroUri && (
+          <View style={styles.spotHeader}>
+            <Text style={styles.spotEmoji}>{getTypeEmoji(spot.type)}</Text>
+            <View style={styles.spotInfo}>
+              <Text style={styles.spotName}>{spot.name}</Text>
+              <View style={styles.spotMeta}>
+                <Text style={[styles.spotType, { color: getTypeColor(spot.type) }]}>{spot.type}</Text>
+                {spot.difficulty && <Text style={styles.spotDetail}>• {spot.difficulty}</Text>}
+                {spot.elevation && <Text style={styles.spotDetail}>• {spot.elevation}</Text>}
+              </View>
+            </View>
+          </View>
+        )}
 
-      {ownerPosts.length > 0 && (
-        <Text style={styles.sectionTitle}>
-          <Ionicons name="star" size={14} color={Colors.shared.sunset} /> Featured Photos
-        </Text>
-      )}
+        {heroUri && (
+          <View>
+            <Text style={styles.spotName}>{spot.name}</Text>
+            <View style={[styles.spotMeta, { marginTop: 4 }]}>
+              {spot.difficulty && <Text style={styles.spotDetail}>{spot.difficulty}</Text>}
+              {spot.elevation && <Text style={styles.spotDetail}>• {spot.elevation}</Text>}
+            </View>
+          </View>
+        )}
+
+        <Text style={styles.spotDesc}>{spot.description}</Text>
+
+        {spot.note && (
+          <View style={styles.noteRow}>
+            <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
+            <Text style={styles.noteText}>{spot.note}</Text>
+          </View>
+        )}
+
+        <View style={styles.uploadSection}>
+          <Text style={styles.sectionTitle}>Share Your Experience</Text>
+          <View style={styles.uploadButtons}>
+            <Pressable style={styles.uploadBtn} onPress={pickMedia} testID="pick-media-btn">
+              <Ionicons name="images" size={20} color="#FFF" />
+              <Text style={styles.uploadBtnText}>Gallery</Text>
+            </Pressable>
+            <Pressable style={styles.uploadBtn} onPress={takePhoto} testID="take-photo-btn">
+              <Ionicons name="camera" size={20} color="#FFF" />
+              <Text style={styles.uploadBtnText}>Camera</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        {showCaptionInput && pendingAsset && (
+          <View style={styles.captionSection}>
+            <Image source={{ uri: pendingAsset.uri }} style={styles.captionPreview} />
+            <TextInput
+              style={styles.captionInput}
+              placeholder="Add a caption (optional)"
+              placeholderTextColor="#999"
+              value={caption}
+              onChangeText={setCaption}
+              maxLength={200}
+            />
+            <View style={styles.captionActions}>
+              <Pressable
+                style={styles.cancelBtn}
+                onPress={() => { setShowCaptionInput(false); setPendingAsset(null); }}
+              >
+                <Text style={styles.cancelBtnText}>Cancel</Text>
+              </Pressable>
+              <Pressable style={styles.postBtn} onPress={handleSubmitPost}>
+                <Text style={styles.postBtnText}>Post</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+
+        {uploading && (
+          <View style={styles.uploadingRow}>
+            <ActivityIndicator size="small" color={Colors.shared.coral} />
+            <Text style={styles.uploadingText}>Uploading...</Text>
+          </View>
+        )}
+
+        {communityPosts.length > 0 && (
+          <Text style={styles.sectionTitle}>Community Photos</Text>
+        )}
+      </View>
     </View>
   );
 
-  const communityHeader = () => {
-    if (communityPosts.length === 0 && ownerPosts.length === 0 && !isLoading) {
+  const emptyFooter = () => {
+    if (communityPosts.length === 0 && !isLoading) {
       return (
         <View style={styles.emptyState}>
           <Ionicons name="camera-outline" size={40} color="#CCC" />
-          <Text style={styles.emptyText}>No photos yet</Text>
+          <Text style={styles.emptyText}>No community photos yet</Text>
           <Text style={styles.emptySubtext}>Be the first to share your experience!</Text>
         </View>
       );
     }
-    if (communityPosts.length > 0) {
-      return <Text style={[styles.sectionTitle, { paddingHorizontal: 16 }]}>Community Photos</Text>;
-    }
     return null;
   };
-
-  const allPhotos = [...ownerPosts, ...communityPosts];
 
   return (
     <View style={styles.container}>
@@ -307,14 +328,14 @@ export default function SpotDetailScreen() {
       </View>
 
       <FlatList
-        data={allPhotos}
+        data={communityPosts}
         renderItem={renderPost}
         keyExtractor={(item) => item.id.toString()}
         numColumns={3}
         columnWrapperStyle={styles.photoRow}
         contentContainerStyle={[styles.listContainer, { paddingBottom: bottomPadding + 16 }]}
         ListHeaderComponent={headerComponent}
-        ListFooterComponent={communityHeader}
+        ListFooterComponent={emptyFooter}
         ListEmptyComponent={
           isLoading ? (
             <View style={styles.loadingContainer}>
@@ -322,7 +343,7 @@ export default function SpotDetailScreen() {
             </View>
           ) : null
         }
-        scrollEnabled={!!allPhotos.length || !isLoading}
+        scrollEnabled={!!communityPosts.length || !isLoading}
       />
 
       {selectedImage && (
@@ -387,11 +408,42 @@ const styles = StyleSheet.create({
     color: "#1A1A1A",
     textAlign: "center",
   },
+  heroContainer: {
+    width: "100%",
+    height: HERO_HEIGHT,
+    position: "relative",
+  },
+  heroImage: {
+    width: "100%",
+    height: "100%",
+  },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.2)",
+  },
+  heroTextContainer: {
+    position: "absolute",
+    bottom: 16,
+    left: 16,
+    right: 16,
+  },
+  heroTypeBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  heroTypeText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    color: "#FFF",
+  },
   listContainer: {
-    paddingTop: 16,
+    paddingTop: 0,
   },
   headerContent: {
     paddingHorizontal: 16,
+    paddingTop: 16,
     gap: 12,
     marginBottom: 16,
   },
