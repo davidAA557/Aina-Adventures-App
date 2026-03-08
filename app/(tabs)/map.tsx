@@ -345,7 +345,16 @@ export default function MapScreen() {
                 style={styles.listItem}
                 onPress={() => handleListSpotPress(spot)}
               >
-                <Text style={styles.listEmoji}>{getTypeEmoji(spot.type)}</Text>
+                {spot.image ? (
+                  <Image
+                    source={{ uri: new URL(spot.image, getApiUrl()).toString() }}
+                    style={styles.listItemThumb}
+                  />
+                ) : (
+                  <View style={[styles.listItemThumb, styles.listItemThumbPlaceholder]}>
+                    <Text style={{ fontSize: 22 }}>{getTypeEmoji(spot.type)}</Text>
+                  </View>
+                )}
                 <View style={styles.listItemInfo}>
                   <Text style={styles.listItemName}>{spot.name}</Text>
                   <View style={styles.listItemMeta}>
@@ -682,8 +691,15 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     gap: 12,
   },
-  listEmoji: {
-    fontSize: 22,
+  listItemThumb: {
+    width: 52,
+    height: 52,
+    borderRadius: 10,
+  },
+  listItemThumbPlaceholder: {
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
   },
   listItemInfo: {
     flex: 1,
