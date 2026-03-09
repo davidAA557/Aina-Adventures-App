@@ -7,7 +7,7 @@ import Colors from "@/constants/colors";
 import { spots, spotCategories, Spot } from "@/constants/spots";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapContainer, flyToSpot, resetMapView } from "@/components/MapContainer";
+import { MapContainer, flyToSpot, resetMapView, flyToUserLocation } from "@/components/MapContainer";
 import { getApiUrl } from "@/lib/query-client";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -118,7 +118,7 @@ export default function MapScreen() {
     (app) => app.platforms.includes(Platform.OS)
   );
 
-  const { setNavigationTarget, isTracking: proximityTracking } = useProximity();
+  const { setNavigationTarget, isTracking: proximityTracking, userLocation } = useProximity();
 
   const openDirections = async (mapApp: typeof mapsApps[0]) => {
     if (!selectedSpot) return;
@@ -176,7 +176,7 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      <MapContainer filteredSpots={filteredSpots} onSpotSelect={handleSpotSelect} />
+      <MapContainer filteredSpots={filteredSpots} onSpotSelect={handleSpotSelect} userLocation={userLocation} />
 
       <EnRouteOverlay
         onSpotPress={(spotId) => {
@@ -261,9 +261,15 @@ export default function MapScreen() {
 
       <Pressable
         style={[styles.recenterButton, { bottom: bottomPadding + 76 }]}
-        onPress={handleRecenter}
+        onPress={() => {
+          if (userLocation) {
+            flyToUserLocation(userLocation.latitude, userLocation.longitude);
+          } else {
+            handleRecenter();
+          }
+        }}
       >
-        <MaterialIcons name="my-location" size={20} color="#FFFFFF" />
+        <MaterialIcons name="my-location" size={20} color={userLocation ? "#4285F4" : "#FFFFFF"} />
       </Pressable>
 
       {selectedSpot && !showList && (

@@ -17,6 +17,7 @@ function getTypeColor(type: string) {
 interface Props {
   filteredSpots: Spot[];
   onSpotSelect: (spot: Spot) => void;
+  userLocation?: { latitude: number; longitude: number } | null;
 }
 
 export const MapContainer = ({ filteredSpots, onSpotSelect }: Props) => {
@@ -52,4 +53,7 @@ export function flyToSpot(lat: number, lng: number) {
 }
 
 export function resetMapView() {
+}
+
+export function flyToUserLocation(lat: number, lng: number) {
 }

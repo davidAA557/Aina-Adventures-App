@@ -8,6 +8,7 @@ function getTypeEmoji(type: string) {
     case "Scenic Drive": return "🛣️";
     case "Beach": return "🏖️";
     case "Hike": return "🥾";
+    case "Historical": return "🏛️";
     default: return "📍";
   }
 }
@@ -18,6 +19,7 @@ function getMarkerColor(type: string): string {
     case "Scenic Drive": return "orange";
     case "Beach": return "blue";
     case "Hike": return "red";
+    case "Historical": return "gold";
     default: return "red";
   }
 }
@@ -27,9 +29,10 @@ const OAHU_CENTER = { lat: 21.4389, lng: -157.9561 };
 interface Props {
   filteredSpots: Spot[];
   onSpotSelect: (spot: Spot) => void;
+  userLocation?: { latitude: number; longitude: number } | null;
 }
 
-export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
+export function MapContainer({ filteredSpots, onSpotSelect, userLocation }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
@@ -53,6 +56,10 @@ export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
   html,body{margin:0;padding:0;width:100%;height:100%;}
   #map{width:100%;height:100%;}
   .custom-marker{font-size:24px;text-shadow:0 2px 4px rgba(0,0,0,0.5);}
+  @keyframes pulse-ring{0%{transform:scale(1);opacity:0.6}100%{transform:scale(2.5);opacity:0}}
+  .user-pin{position:relative;width:18px;height:18px;}
+  .user-pin-dot{width:18px;height:18px;background:#4285F4;border:3px solid #fff;border-radius:50%;box-shadow:0 0 6px rgba(66,133,244,0.6);position:relative;z-index:2;}
+  .user-pin-pulse{position:absolute;top:0;left:0;width:18px;height:18px;background:rgba(66,133,244,0.35);border-radius:50%;animation:pulse-ring 2s ease-out infinite;z-index:1;}
 </style>
 </head><body>
 <div id="map"></div>
@@ -64,6 +71,8 @@ export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{
     maxZoom:19,opacity:0.6
   }).addTo(map);
+
+  var userMarker = null;
 
   var markers = ${JSON.stringify(markers)};
   markers.forEach(function(m){
@@ -87,6 +96,23 @@ export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
     if(e.data && e.data.type==='resetView'){
       map.flyTo([${OAHU_CENTER.lat},${OAHU_CENTER.lng}],11,{duration:1.5});
     }
+    if(e.data && e.data.type==='flyToUser'){
+      map.flyTo([e.data.lat,e.data.lng],15,{duration:1.5,easeLinearity:0.25});
+    }
+    if(e.data && e.data.type==='updateUserLocation'){
+      var lat=e.data.lat, lng=e.data.lng;
+      if(userMarker){
+        userMarker.setLatLng([lat,lng]);
+      } else {
+        var icon = L.divIcon({
+          html:'<div class="user-pin"><div class="user-pin-pulse"></div><div class="user-pin-dot"></div></div>',
+          iconSize:[18,18],
+          iconAnchor:[9,9],
+          className:''
+        });
+        userMarker = L.marker([lat,lng],{icon:icon,zIndexOffset:1000}).addTo(map);
+      }
+    }
   });
 <\/script>
 </body></html>`;
@@ -95,6 +121,17 @@ export function MapContainer({ filteredSpots, onSpotSelect }: Props) {
       iframeRef.current.srcdoc = html;
     }
   }, [filteredSpots]);
+
+  useEffect(() => {
+    if (userLocation) {
+      const iframe = document.querySelector("iframe");
+      iframe?.contentWindow?.postMessage({
+        type: "updateUserLocation",
+        lat: userLocation.latitude,
+        lng: userLocation.longitude,
+      }, "*");
+    }
+  }, [userLocation]);
 
   useEffect(() => {
     const handler = (e: MessageEvent) => {
@@ -123,4 +160,9 @@ export function flyToSpot(lat: number, lng: number) {
 export function resetMapView() {
   const iframe = document.querySelector("iframe");
   iframe?.contentWindow?.postMessage({ type: "resetView" }, "*");
+}
+
+export function flyToUserLocation(lat: number, lng: number) {
+  const iframe = document.querySelector("iframe");
+  iframe?.contentWindow?.postMessage({ type: "flyToUser", lat, lng }, "*");
 }
