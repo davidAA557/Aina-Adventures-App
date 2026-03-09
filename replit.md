@@ -58,6 +58,15 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - All screens (home, map, itinerary, spot detail, settings, chat) use theme-aware colors
   - Deep navy palette (#0D1B2A, #1B263B) for dark mode surfaces
   - Tab bar, overlays, modals all respond to theme changes
+- Digital passport / achievement system
+  - Stamps for all 33+ spots, unlocked via proximity detection (0.5km radius)
+  - Category badges: Beach Bum, Trail Blazer, Garden Guru, Road Warrior, History Buff
+  - Milestone badges: First Step (1), Explorer (5), Adventurer (10), Island Hopper (20), Aina Master (all)
+  - Fun badges: Early Bird (before 8 AM), Sunset Chaser (after 5 PM)
+  - Badge unlock celebration overlay with spring animation
+  - Passport progress ring on home screen
+  - Data persisted via AsyncStorage
+- Marketing landing page at /landing with guides showcase, features, pricing, passport preview, partner pitch
 - Custom Inter font family
 
 ## Monetization

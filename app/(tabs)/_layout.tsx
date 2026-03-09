@@ -59,6 +59,10 @@ function NativeTabLayout() {
         <Icon sf={{ default: "calendar", selected: "calendar" }} />
         <Label>ITINERARY</Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="passport">
+        <Icon sf={{ default: "trophy", selected: "trophy.fill" }} />
+        <Label>PASSPORT</Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="index">
         <Icon sf={{ default: "person.2", selected: "person.2.fill" }} />
         <Label>GUIDES</Label>
@@ -138,6 +142,21 @@ function ClassicTabLayout() {
               set="feather"
               name="calendar"
               focusedName="calendar"
+              color={color}
+              focused={focused}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="passport"
+        options={{
+          title: "PASSPORT",
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon
+              set="feather"
+              name="award"
+              focusedName="award"
               color={color}
               focused={focused}
             />

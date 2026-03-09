@@ -3,6 +3,7 @@ import { Platform, AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { spots, Spot } from "@/constants/spots";
 import { useSettings } from "./SettingsContext";
+import { usePassport } from "./PassportContext";
 
 const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 const ANNOUNCED_KEY = "@aina_announced_spots";
@@ -70,6 +71,7 @@ function haversineDistanceKm(
 
 export function ProximityProvider({ children }: { children: React.ReactNode }) {
   const settings = useSettings();
+  const { visitSpot } = usePassport();
   const [isTracking, setIsTracking] = useState(false);
   const [activeGuideId, setActiveGuideIdState] = useState("pono");
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -143,6 +145,10 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
       setNearbySpots(nearby);
       setApproachingSpots(approaching);
 
+      for (const ps of nearby) {
+        visitSpot(ps.spot.id);
+      }
+
       const allClose = [...nearby, ...approaching];
       const unannounced = allClose.find(
         (ps) => !announcedRef.current.has(ps.spot.id)
@@ -152,7 +158,7 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
         setPendingAnnouncement(unannounced);
       }
     },
-    []
+    [visitSpot]
   );
 
   const startTrackingWeb = useCallback(() => {

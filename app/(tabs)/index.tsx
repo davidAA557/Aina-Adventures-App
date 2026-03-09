@@ -5,19 +5,125 @@ import {
   ScrollView,
   Platform,
   Animated,
+  TouchableOpacity,
 } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "@/constants/theme";
+import { Ionicons, MaterialCommunityIcons, Feather } from "@expo/vector-icons";
+import { useTheme, useThemeMode } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { guides } from "@/constants/guides";
+import { spots } from "@/constants/spots";
 import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
 import { useSubscription, isGuideFree } from "@/lib/revenuecat";
 import PaywallModal from "@/components/PaywallModal";
+import { usePassport } from "@/contexts/PassportContext";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
+import Svg, { Circle } from "react-native-svg";
+
+function PassportProgress() {
+  const theme = useTheme();
+  const { isDark } = useThemeMode();
+  const { visitCount, unlockedAchievements } = usePassport();
+  const totalSpots = spots.length;
+  const progress = totalSpots > 0 ? visitCount / totalSpots : 0;
+
+  const size = 44;
+  const strokeWidth = 4;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference * (1 - progress);
+
+  return (
+    <TouchableOpacity
+      onPress={() => router.push("/(tabs)/passport")}
+      activeOpacity={0.7}
+      style={[
+        passportStyles.container,
+        {
+          backgroundColor: isDark ? "#1B263B" : "#FFFFFF",
+          borderColor: isDark ? "#2A3A52" : "#E8EEF0",
+        },
+      ]}
+    >
+      <View style={passportStyles.ringWrap}>
+        <Svg width={size} height={size}>
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke={isDark ? "#2A3A52" : "#E8EEF0"}
+            strokeWidth={strokeWidth}
+            fill="none"
+          />
+          <Circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            stroke={theme.tint}
+            strokeWidth={strokeWidth}
+            fill="none"
+            strokeDasharray={`${circumference}`}
+            strokeDashoffset={strokeDashoffset}
+            strokeLinecap="round"
+            transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          />
+        </Svg>
+        <View style={passportStyles.ringCenter}>
+          <Feather name="award" size={18} color={theme.tint} />
+        </View>
+      </View>
+      <View style={passportStyles.info}>
+        <Text style={[passportStyles.label, { color: theme.text }]}>
+          Island Passport
+        </Text>
+        <Text style={[passportStyles.stats, { color: theme.textSecondary }]}>
+          {visitCount}/{totalSpots} stamps
+          {unlockedAchievements.length > 0
+            ? ` \u00B7 ${unlockedAchievements.length} badge${unlockedAchievements.length !== 1 ? "s" : ""}`
+            : ""}
+        </Text>
+      </View>
+      <Feather name="chevron-right" size={18} color={theme.textSecondary} />
+    </TouchableOpacity>
+  );
+}
+
+const passportStyles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  ringWrap: {
+    width: 44,
+    height: 44,
+    marginRight: 12,
+    position: "relative",
+  },
+  ringCenter: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  info: {
+    flex: 1,
+  },
+  label: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+    marginBottom: 2,
+  },
+  stats: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+  },
+});
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -112,6 +218,8 @@ export default function HomeScreen() {
             Choose your AI Island Guide
           </Text>
         </View>
+
+        <PassportProgress />
 
         <View style={[styles.grid, { gap: GUIDE_GRID_GAP }]}>
           {guides.map((guide) => {

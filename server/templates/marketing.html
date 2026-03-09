@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aina Adventures — Your AI-Powered O'ahu Tour Guide</title>
+  <meta name="description" content="Explore O'ahu with AI-powered local guides. Chat with unique characters, discover 33+ spots, earn digital passport stamps, and experience Hawaii like a local." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ocean: #0D1B2A;
+      --teal: #00A896;
+      --teal-light: #02C7B0;
+      --coral: #E88BA5;
+      --sand: #F5E6D3;
+      --palm: #2EBFA5;
+      --surf: #4A90D9;
+      --earth: #8B6F47;
+      --lava: #D94F30;
+      --white: #FFFFFF;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--gray-800);
+      background: var(--white);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(13, 27, 42, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-logo span {
+      color: var(--teal-light);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cta {
+      background: var(--teal) !important;
+      color: var(--white) !important;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      transition: background 0.2s !important;
+    }
+
+    .nav-cta:hover { background: var(--teal-light) !important; }
+
+    .nav-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--white);
+      margin: 5px 0;
+      border-radius: 2px;
+      transition: 0.3s;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 140px 0 100px;
+      background: linear-gradient(160deg, #0D1B2A 0%, #0A2E3D 30%, #064E3B 60%, #00A896 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0,168,150,0.2) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -30%;
+      left: -10%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(232,139,165,0.15) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+
+    .hero .container {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 40px;
+      padding: 6px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--teal-light);
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 .accent {
+      background: linear-gradient(135deg, var(--teal-light), #7EFFD4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 20px;
+      color: rgba(255,255,255,0.75);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--white);
+      color: var(--ocean);
+    }
+
+    .btn-primary:hover {
+      background: var(--gray-100);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.12);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -1px;
+    }
+
+    .hero-stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    /* SECTIONS */
+    section {
+      padding: 100px 0;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--teal);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--gray-900);
+      letter-spacing: -1.5px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      font-size: 18px;
+      color: var(--gray-500);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .section-header .section-desc {
+      margin: 0 auto;
+    }
+
+    /* GUIDES */
+    .guides-section {
+      background: var(--gray-50);
+    }
+
+    .guides-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .guide-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 32px 24px;
+      text-align: center;
+      border: 1px solid var(--gray-200);
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+
+    .guide-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .guide-card:nth-child(1)::before { background: #2EBFA5; }
+    .guide-card:nth-child(2)::before { background: #8B6F47; }
+    .guide-card:nth-child(3)::before { background: #E88BA5; }
+    .guide-card:nth-child(4)::before { background: #4A90D9; }
+
+    .guide-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 20px;
+      border: 3px solid var(--gray-100);
+    }
+
+    .guide-card:nth-child(1) .guide-avatar { border-color: rgba(46,191,165,0.3); }
+    .guide-card:nth-child(2) .guide-avatar { border-color: rgba(139,111,71,0.3); }
+    .guide-card:nth-child(3) .guide-avatar { border-color: rgba(232,139,165,0.3); }
+    .guide-card:nth-child(4) .guide-avatar { border-color: rgba(74,144,217,0.3); }
+
+    .guide-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+    }
+
+    .guide-tagline {
+      font-size: 14px;
+      color: var(--gray-500);
+      margin-bottom: 12px;
+      font-style: italic;
+    }
+
+    .guide-desc {
+      font-size: 14px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    /* FEATURES */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      padding: 36px 28px;
+      border-radius: 16px;
+      border: 1px solid var(--gray-200);
+      transition: all 0.3s;
+      background: var(--white);
+    }
+
+    .feature-card:hover {
+      border-color: var(--teal);
+      box-shadow: 0 8px 24px rgba(0,168,150,0.08);
+    }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .feature-icon.teal { background: rgba(0,168,150,0.1); color: var(--teal); }
+    .feature-icon.coral { background: rgba(232,139,165,0.1); color: var(--coral); }
+    .feature-icon.surf { background: rgba(74,144,217,0.1); color: var(--surf); }
+    .feature-icon.earth { background: rgba(139,111,71,0.1); color: var(--earth); }
+    .feature-icon.palm { background: rgba(46,191,165,0.1); color: var(--palm); }
+    .feature-icon.lava { background: rgba(217,79,48,0.1); color: var(--lava); }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    /* PASSPORT PREVIEW */
+    .passport-section {
+      background: linear-gradient(160deg, #0D1B2A 0%, #0F2E3D 50%, #0A3D2E 100%);
+      color: var(--white);
+    }
+
+    .passport-section .section-label { color: var(--teal-light); }
+    .passport-section .section-title { color: var(--white); }
+    .passport-section .section-desc { color: rgba(255,255,255,0.6); }
+
+    .passport-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .passport-stamps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stamp {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .stamp.collected {
+      border: 3px solid;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .stamp.locked {
+      background: rgba(255,255,255,0.05);
+      border: 2px dashed rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.2);
+    }
+
+    .stamp.beach { border-color: var(--surf); color: var(--surf); }
+    .stamp.hike { border-color: var(--palm); color: var(--palm); }
+    .stamp.garden { border-color: var(--coral); color: var(--coral); }
+    .stamp.drive { border-color: var(--earth); color: var(--earth); }
+    .stamp.historical { border-color: var(--lava); color: var(--lava); }
+
+    .stamp-check {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 22px;
+      height: 22px;
+      background: var(--teal);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--white);
+      border: 2px solid var(--ocean);
+    }
+
+    .badges-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .badge-preview {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .badge-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      background: rgba(0,168,150,0.15);
+      flex-shrink: 0;
+    }
+
+    .badge-info h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .badge-info p {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* PRICING */
+    .pricing-section {
+      background: var(--gray-50);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .pricing-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px 32px;
+      border: 2px solid var(--gray-200);
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--teal);
+      box-shadow: 0 12px 40px rgba(0,168,150,0.15);
+    }
+
+    .pricing-popular {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--teal);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 16px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .pricing-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 8px;
+    }
+
+    .pricing-price {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--gray-900);
+      letter-spacing: -2px;
+      margin-bottom: 4px;
+    }
+
+    .pricing-price span {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--gray-500);
+      letter-spacing: 0;
+    }
+
+    .pricing-annual {
+      font-size: 14px;
+      color: var(--gray-400);
+      margin-bottom: 28px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 32px;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 15px;
+      color: var(--gray-600);
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .pricing-features li:last-child { border-bottom: none; }
+
+    .check {
+      color: var(--teal);
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .cross {
+      color: var(--gray-400);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .pricing-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .pricing-btn.outline {
+      border: 2px solid var(--gray-200);
+      color: var(--gray-700);
+      background: var(--white);
+    }
+
+    .pricing-btn.outline:hover {
+      border-color: var(--gray-400);
+    }
+
+    .pricing-btn.filled {
+      background: var(--teal);
+      color: var(--white);
+      border: 2px solid var(--teal);
+    }
+
+    .pricing-btn.filled:hover {
+      background: var(--teal-light);
+      border-color: var(--teal-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,168,150,0.25);
+    }
+
+    /* PARTNERS */
+    .partners-section {
+      background: var(--ocean);
+      color: var(--white);
+    }
+
+    .partners-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .partners-section .section-label { color: var(--teal-light); }
+    .partners-section .section-title { color: var(--white); }
+    .partners-section .section-desc { color: rgba(255,255,255,0.6); }
+
+    .partner-benefits {
+      list-style: none;
+      margin-top: 32px;
+    }
+
+    .partner-benefits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .partner-benefit-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(0,168,150,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      color: var(--teal-light);
+    }
+
+    .partner-benefit-text h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .partner-benefit-text p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .partner-cta-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 48px 40px;
+      text-align: center;
+    }
+
+    .partner-price {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--teal-light);
+      letter-spacing: -2px;
+    }
+
+    .partner-price-label {
+      font-size: 16px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 24px;
+    }
+
+    .partner-cta-box .btn {
+      margin-top: 16px;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #070E17;
+      padding: 64px 0 32px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .footer-brand h3 span { color: var(--teal-light); }
+
+    .footer-brand p {
+      font-size: 14px;
+      line-height: 1.7;
+      max-width: 300px;
+    }
+
+    .footer-col h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .footer-col a {
+      display: block;
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: var(--white); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .hero h1 { font-size: 44px; }
+      .section-title { font-size: 34px; }
+      .guides-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .passport-content { grid-template-columns: 1fr; gap: 48px; }
+      .partners-content { grid-template-columns: 1fr; gap: 48px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    }
+
+    @media (max-width: 768px) {
+      nav .container { padding: 0 16px; }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: var(--ocean);
+        flex-direction: column;
+        padding: 16px 24px 24px;
+        gap: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+      }
+
+      .nav-links.active { display: flex; }
+      .nav-toggle { display: block; }
+
+      .hero { padding: 120px 0 72px; }
+      .hero h1 { font-size: 34px; letter-spacing: -1px; }
+      .hero-sub { font-size: 17px; }
+      .hero-stats { gap: 24px; flex-wrap: wrap; }
+      .hero-stat-value { font-size: 24px; }
+
+      section { padding: 72px 0; }
+      .section-title { font-size: 28px; }
+      .section-desc { font-size: 16px; }
+      .section-header { margin-bottom: 40px; }
+
+      .guides-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
+      .guide-card { padding: 24px 16px; }
+      .guide-avatar { width: 72px; height: 72px; }
+      .guide-name { font-size: 18px; }
+
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { padding: 28px 24px; }
+
+      .passport-stamps { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .stamp { width: 60px; height: 60px; font-size: 20px; }
+      .badges-row { flex-direction: column; }
+
+      .pricing-grid { grid-template-columns: 1fr; }
+      .pricing-card { padding: 32px 24px; }
+      .pricing-price { font-size: 40px; }
+
+      .partner-cta-box { padding: 32px 24px; }
+      .partner-price { font-size: 44px; }
+
+      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+      .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 28px; }
+      .hero-buttons { flex-direction: column; align-items: center; }
+      .hero-buttons .btn { width: 100%; justify-content: center; }
+      .guides-grid { grid-template-columns: 1fr; }
+      .passport-stamps { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/landing" class="nav-logo">Aina<span>Adventures</span></a>
+      <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="#guides">Guides</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#passport">Passport</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#partners">Partners</a></li>
+        <li><a href="#download" class="nav-cta">Download</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="download">
+    <div class="container">
+      <div class="hero-badge">AI-Powered Island Exploration</div>
+      <h1>Explore O'ahu with<br><span class="accent">Local AI Guides</span></h1>
+      <p class="hero-sub">Four unique AI characters guide you through hidden gems, iconic beaches, sacred trails, and cultural landmarks across the island.</p>
+      <div class="hero-buttons">
+        <a href="https://apps.apple.com/app/id982107779" class="btn btn-primary" target="_blank">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          App Store
+        </a>
+        <a href="https://play.google.com/store/apps/details?id=host.exp.exponent" class="btn btn-secondary" target="_blank">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3,20.5V3.5C3,2.91 3.34,2.39 3.84,2.15L13.69,12L3.84,21.85C3.34,21.6 3,21.09 3,20.5M16.81,15.12L6.05,21.34L14.54,12.85L16.81,15.12M20.16,10.81C20.5,11.08 20.75,11.5 20.75,12C20.75,12.5 20.53,12.9 20.18,13.18L17.89,14.5L15.39,12L17.89,9.5L20.16,10.81M6.05,2.66L16.81,8.88L14.54,11.15L6.05,2.66Z"/></svg>
+          Google Play
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-value">33+</div>
+          <div class="hero-stat-label">Curated Spots</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">4</div>
+          <div class="hero-stat-label">AI Guides</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">5</div>
+          <div class="hero-stat-label">Categories</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-value">24/7</div>
+          <div class="hero-stat-label">Available</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUIDES -->
+  <section class="guides-section" id="guides">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">Meet Your Guides</div>
+        <h2 class="section-title">Four Characters, Endless Stories</h2>
+        <p class="section-desc">Each guide brings a unique personality, local knowledge, and storytelling style to your adventure.</p>
+      </div>
+      <div class="guides-grid">
+        <div class="guide-card">
+          <img src="/assets/images/pono.png" alt="Pono" class="guide-avatar" />
+          <div class="guide-name">Pono</div>
+          <div class="guide-tagline">Happy lil' honu</div>
+          <p class="guide-desc">Fun and happy little girl turtle who loves discovering hidden gems and sharing island stories.</p>
+        </div>
+        <div class="guide-card">
+          <img src="/assets/images/asahi.png" alt="Asahi" class="guide-avatar" />
+          <div class="guide-name">Asahi</div>
+          <div class="guide-tagline">Mischievous menehune</div>
+          <p class="guide-desc">Playful menehune boy who knows every secret trail and shortcut on the island.</p>
+        </div>
+        <div class="guide-card">
+          <img src="/assets/images/leilani.png" alt="Leilani" class="guide-avatar" />
+          <div class="guide-name">Leilani</div>
+          <div class="guide-tagline">Flirty hula cutie</div>
+          <p class="guide-desc">Cute hula dancer who charms you with island culture, beach vibes, and playful stories.</p>
+        </div>
+        <div class="guide-card">
+          <img src="/assets/images/koa.png" alt="Koa" class="guide-avatar" />
+          <div class="guide-name">Koa</div>
+          <div class="guide-tagline">Confident local surfer</div>
+          <p class="guide-desc">Down-to-earth surfer who knows every wave, snorkel spot, and sunset on the island.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">Powerful Features</div>
+        <h2 class="section-title">Everything You Need to Explore</h2>
+        <p class="section-desc">From AI-powered conversations to real-time proximity alerts, we've built the ultimate island companion.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon teal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3 class="feature-title">AI Chat Guides</h3>
+          <p class="feature-desc">Have real conversations with four unique AI characters. Each one shares local knowledge, history, and personal stories in authentic pidgin.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon surf">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+          </div>
+          <h3 class="feature-title">Satellite Map</h3>
+          <p class="feature-desc">Browse all 33+ spots on a beautiful satellite map. Tap any pin for details, directions, and fun facts about each location.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon coral">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <h3 class="feature-title">Itinerary Planner</h3>
+          <p class="feature-desc">Build your perfect island day. Add spots, reorder them, and get optimized routes between destinations.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon earth">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <h3 class="feature-title">Proximity Guide</h3>
+          <p class="feature-desc">Get automatic alerts when you're near a point of interest. Your guide shares fun facts and stories as you drive or walk by.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon palm">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+          </div>
+          <h3 class="feature-title">Digital Passport</h3>
+          <p class="feature-desc">Collect stamps for every spot you visit. Earn achievement badges for milestones, categories, and special accomplishments.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon lava">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="feature-title">Voice Conversations</h3>
+          <p class="feature-desc">Talk to your guides hands-free while driving. Each character has a distinct voice that matches their personality.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASSPORT PREVIEW -->
+  <section class="passport-section" id="passport">
+    <div class="container">
+      <div class="passport-content">
+        <div>
+          <div class="section-label">Digital Passport</div>
+          <h2 class="section-title">Collect Stamps.<br>Earn Badges.</h2>
+          <p class="section-desc">Every spot you visit adds a stamp to your digital passport. Complete categories, hit milestones, and unlock achievement badges along the way.</p>
+          <div class="badges-row">
+            <div class="badge-preview">
+              <div class="badge-icon-circle">&#9733;</div>
+              <div class="badge-info">
+                <h4>First Steps</h4>
+                <p>Visit your first spot</p>
+              </div>
+            </div>
+            <div class="badge-preview">
+              <div class="badge-icon-circle">&#9775;</div>
+              <div class="badge-info">
+                <h4>Beach Lover</h4>
+                <p>Visit all beaches</p>
+              </div>
+            </div>
+          </div>
+          <div class="badges-row">
+            <div class="badge-preview">
+              <div class="badge-icon-circle">&#9650;</div>
+              <div class="badge-info">
+                <h4>Trail Blazer</h4>
+                <p>Complete all hikes</p>
+              </div>
+            </div>
+            <div class="badge-preview">
+              <div class="badge-icon-circle">&#9670;</div>
+              <div class="badge-info">
+                <h4>Island Master</h4>
+                <p>Visit all 33+ spots</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="passport-stamps">
+            <div class="stamp collected beach">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp collected hike">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l-4 8h6l-4 8"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp collected garden">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V8"/><path d="M5 12a7 7 0 0 1 7-7 7 7 0 0 1 7 7"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp locked">?</div>
+            <div class="stamp collected drive">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18H3a2 2 0 0 1-2-2V8l3-5h12l3 5v8a2 2 0 0 1-2 2h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp locked">?</div>
+            <div class="stamp collected historical">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp locked">?</div>
+            <div class="stamp locked">?</div>
+            <div class="stamp collected beach">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp locked">?</div>
+            <div class="stamp locked">?</div>
+            <div class="stamp collected hike">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l-4 8h6l-4 8"/></svg>
+              <span class="stamp-check">&#10003;</span>
+            </div>
+            <div class="stamp locked">?</div>
+            <div class="stamp locked">?</div>
+            <div class="stamp locked">?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">Simple Pricing</div>
+        <h2 class="section-title">Start Free, Go Premium</h2>
+        <p class="section-desc">Try Aina Adventures for free. Upgrade to Premium for unlimited access to all features and guides.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-name">Explorer</div>
+          <div class="pricing-price">Free</div>
+          <div class="pricing-annual">&nbsp;</div>
+          <ul class="pricing-features">
+            <li><span class="check">&#10003;</span> Satellite map with all spots</li>
+            <li><span class="check">&#10003;</span> Basic itinerary planning</li>
+            <li><span class="check">&#10003;</span> Digital passport stamps</li>
+            <li><span class="check">&#10003;</span> 5 AI chat messages per day</li>
+            <li><span class="cross">&#10005;</span> Voice conversations</li>
+            <li><span class="cross">&#10005;</span> Proximity guide alerts</li>
+            <li><span class="cross">&#10005;</span> Unlimited AI chat</li>
+          </ul>
+          <a href="#download" class="pricing-btn outline">Get Started</a>
+        </div>
+        <div class="pricing-card featured">
+          <div class="pricing-popular">Most Popular</div>
+          <div class="pricing-name">Premium</div>
+          <div class="pricing-price">$6.99 <span>/ month</span></div>
+          <div class="pricing-annual">or $59.99 / year (save 29%)</div>
+          <ul class="pricing-features">
+            <li><span class="check">&#10003;</span> Everything in Explorer</li>
+            <li><span class="check">&#10003;</span> Unlimited AI chat</li>
+            <li><span class="check">&#10003;</span> Voice conversations</li>
+            <li><span class="check">&#10003;</span> Proximity guide alerts</li>
+            <li><span class="check">&#10003;</span> All 4 AI guide characters</li>
+            <li><span class="check">&#10003;</span> Achievement badges</li>
+            <li><span class="check">&#10003;</span> Priority support</li>
+          </ul>
+          <a href="#download" class="pricing-btn filled">Start Free Trial</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="partners-section" id="partners">
+    <div class="container">
+      <div class="partners-content">
+        <div>
+          <div class="section-label">Business Partners</div>
+          <h2 class="section-title">Reach Thousands of Visitors</h2>
+          <p class="section-desc">Get your business featured as a recommended spot in Aina Adventures. Our AI guides will direct tourists right to your door.</p>
+          <ul class="partner-benefits">
+            <li>
+              <div class="partner-benefit-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="partner-benefit-text">
+                <h4>Featured Pin on Map</h4>
+                <p>Stand out with a promoted pin visible to all app users</p>
+              </div>
+            </li>
+            <li>
+              <div class="partner-benefit-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div class="partner-benefit-text">
+                <h4>AI Guide Recommendations</h4>
+                <p>Guides naturally suggest your business in relevant conversations</p>
+              </div>
+            </li>
+            <li>
+              <div class="partner-benefit-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div class="partner-benefit-text">
+                <h4>Analytics Dashboard</h4>
+                <p>Track impressions, clicks, and visitor engagement in real-time</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="partner-cta-box">
+          <div class="partner-price">$20</div>
+          <div class="partner-price-label">per month</div>
+          <p style="color: rgba(255,255,255,0.6); font-size: 15px; margin-bottom: 8px;">Get your business in front of thousands of tourists exploring O'ahu every month.</p>
+          <a href="/partner/login" class="btn btn-primary" style="margin-top: 24px;">
+            Partner Login
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>Aina<span>Adventures</span></h3>
+          <p>Your AI-powered companion for exploring O'ahu. Built with aloha by Mana Voyage LLC.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#passport">Passport</a>
+          <a href="#download">Download</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#partners">Partners</a>
+          <a href="/partner/login">Partner Login</a>
+          <a href="mailto:aloha@ainavoyage.com">Contact</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms">Terms of Service</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Aina Adventures &mdash; Mana Voyage LLC. All rights reserved.</span>
+        <span>Made with aloha in Hawai'i</span>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

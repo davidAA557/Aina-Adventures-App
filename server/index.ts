@@ -174,8 +174,10 @@ function configureExpoAndLanding(app: express.Application) {
 
   const privacyPath = path.resolve(process.cwd(), "server", "templates", "privacy-policy.html");
   const termsPath = path.resolve(process.cwd(), "server", "templates", "terms-of-service.html");
+  const marketingPath = path.resolve(process.cwd(), "server", "templates", "marketing.html");
   const privacyHtml = fs.readFileSync(privacyPath, "utf-8");
   const termsHtml = fs.readFileSync(termsPath, "utf-8");
+  const marketingHtml = fs.readFileSync(marketingPath, "utf-8");
 
   app.get("/privacy", (_req: Request, res: Response) => {
     res.type("html").send(privacyHtml);
@@ -183,6 +185,10 @@ function configureExpoAndLanding(app: express.Application) {
 
   app.get("/terms", (_req: Request, res: Response) => {
     res.type("html").send(termsHtml);
+  });
+
+  app.get("/landing", (_req: Request, res: Response) => {
+    res.type("html").send(marketingHtml);
   });
 
   app.use((req: Request, res: Response, next: NextFunction) => {
