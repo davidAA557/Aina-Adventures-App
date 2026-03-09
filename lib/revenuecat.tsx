@@ -1,8 +1,9 @@
-import React, { createContext, useContext } from "react";
+import React, { createContext, useContext, useEffect } from "react";
 import { Platform } from "react-native";
 import Purchases from "react-native-purchases";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
+import { setSubscriberStatus } from "@/lib/query-client";
 
 const REVENUECAT_TEST_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_TEST_API_KEY;
 const REVENUECAT_IOS_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY;
@@ -77,6 +78,18 @@ function useSubscriptionContext() {
 
   const isSubscribed = customerInfoQuery.data?.entitlements.active?.[REVENUECAT_ENTITLEMENT_IDENTIFIER] !== undefined;
 
+  useEffect(() => {
+    setSubscriberStatus(isSubscribed);
+  }, [isSubscribed]);
+
+  const currentOffering = offeringsQuery.data?.current;
+  const monthlyPackage = currentOffering?.availablePackages?.find(
+    (p: any) => p.identifier === "$rc_monthly" || p.packageType === "MONTHLY"
+  );
+  const annualPackage = currentOffering?.availablePackages?.find(
+    (p: any) => p.identifier === "$rc_annual" || p.packageType === "ANNUAL"
+  );
+
   return {
     customerInfo: customerInfoQuery.data,
     offerings: offeringsQuery.data,
@@ -86,6 +99,8 @@ function useSubscriptionContext() {
     restore: restoreMutation.mutateAsync,
     isPurchasing: purchaseMutation.isPending,
     isRestoring: restoreMutation.isPending,
+    monthlyPackage,
+    annualPackage,
   };
 }
 

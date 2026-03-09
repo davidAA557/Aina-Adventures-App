@@ -26,27 +26,30 @@ interface PaywallModalProps {
 export default function PaywallModal({ visible, onClose, onSuccess }: PaywallModalProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { offerings, purchase, restore, isPurchasing, isRestoring } = useSubscription();
+  const { monthlyPackage, annualPackage, purchase, restore, isPurchasing, isRestoring } = useSubscription();
+  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "annual">("annual");
   const [showConfirm, setShowConfirm] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState<any>(null);
 
-  const currentOffering = offerings?.current;
-  const packageToPurchase = currentOffering?.availablePackages[0];
-  const price = packageToPurchase?.product.priceString || "$9.99";
+  const monthlyPrice = monthlyPackage?.product.priceString || "$6.99";
+  const annualPrice = annualPackage?.product.priceString || "$59.99";
+
+  const monthlyNum = monthlyPackage?.product.price || 6.99;
+  const annualNum = annualPackage?.product.price || 59.99;
+  const annualMonthly = (annualNum / 12).toFixed(2);
+  const savingsPercent = Math.round((1 - annualNum / (monthlyNum * 12)) * 100);
 
   const premiumGuides = guides.filter((g) => g.id !== "pono");
 
-  const handlePurchase = async () => {
-    if (!packageToPurchase) return;
-    setSelectedPackage(packageToPurchase);
+  const handlePurchase = () => {
     setShowConfirm(true);
   };
 
   const confirmPurchase = async () => {
-    if (!selectedPackage) return;
     setShowConfirm(false);
+    const pkg = selectedPlan === "annual" ? annualPackage : monthlyPackage;
+    if (!pkg) return;
     try {
-      await purchase(selectedPackage);
+      await purchase(pkg);
       onSuccess();
     } catch (e: any) {
       if (!e.userCancelled) {
@@ -86,29 +89,78 @@ export default function PaywallModal({ visible, onClose, onSuccess }: PaywallMod
               Unlock All Guides
             </Text>
             <Text style={[styles.heroSubtitle, { color: theme.textSecondary }]}>
-              Get the full Aina Adventures experience
+              Unlimited AI conversations with all 4 guides
             </Text>
           </LinearGradient>
 
+          <View style={styles.planOptions}>
+            <Pressable
+              style={[
+                styles.planCard,
+                {
+                  borderColor: selectedPlan === "annual" ? Colors.shared.ocean : theme.border,
+                  backgroundColor: selectedPlan === "annual" ? Colors.shared.ocean + "10" : "transparent",
+                },
+              ]}
+              onPress={() => setSelectedPlan("annual")}
+            >
+              {savingsPercent > 0 && (
+                <View style={styles.saveBadge}>
+                  <Text style={styles.saveBadgeText}>Save {savingsPercent}%</Text>
+                </View>
+              )}
+              <View style={styles.planRadio}>
+                <View style={[styles.radioOuter, { borderColor: selectedPlan === "annual" ? Colors.shared.ocean : theme.border }]}>
+                  {selectedPlan === "annual" && <View style={[styles.radioInner, { backgroundColor: Colors.shared.ocean }]} />}
+                </View>
+              </View>
+              <View style={styles.planInfo}>
+                <Text style={[styles.planName, { color: theme.text }]}>Annual</Text>
+                <Text style={[styles.planPrice, { color: theme.text }]}>{annualPrice}/year</Text>
+                <Text style={[styles.planSub, { color: theme.textSecondary }]}>${annualMonthly}/mo</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              style={[
+                styles.planCard,
+                {
+                  borderColor: selectedPlan === "monthly" ? Colors.shared.ocean : theme.border,
+                  backgroundColor: selectedPlan === "monthly" ? Colors.shared.ocean + "10" : "transparent",
+                },
+              ]}
+              onPress={() => setSelectedPlan("monthly")}
+            >
+              <View style={styles.planRadio}>
+                <View style={[styles.radioOuter, { borderColor: selectedPlan === "monthly" ? Colors.shared.ocean : theme.border }]}>
+                  {selectedPlan === "monthly" && <View style={[styles.radioInner, { backgroundColor: Colors.shared.ocean }]} />}
+                </View>
+              </View>
+              <View style={styles.planInfo}>
+                <Text style={[styles.planName, { color: theme.text }]}>Monthly</Text>
+                <Text style={[styles.planPrice, { color: theme.text }]}>{monthlyPrice}/month</Text>
+              </View>
+            </Pressable>
+          </View>
+
           <View style={styles.features}>
-            <FeatureRow icon="people" text="3 additional AI guides with unique personalities" color={theme.text} />
-            <FeatureRow icon="chatbubbles" text="Unlimited text & voice conversations" color={theme.text} />
-            <FeatureRow icon="navigate" text="Personalized en-route guide commentary" color={theme.text} />
+            <FeatureRow icon="people" text="All 4 AI guides with unique personalities" color={theme.text} />
+            <FeatureRow icon="chatbubbles" text="Unlimited daily messages" color={theme.text} />
+            <FeatureRow icon="navigate" text="Personalized en-route commentary" color={theme.text} />
             <FeatureRow icon="sparkles" text="AI-powered trip planning" color={theme.text} />
           </View>
 
           <Pressable
-            style={[styles.purchaseBtn, (isPurchasing || isRestoring) && styles.btnDisabled]}
+            style={[styles.purchaseBtn, (isPurchasing || isRestoring || (!monthlyPackage && !annualPackage)) && styles.btnDisabled]}
             onPress={handlePurchase}
-            disabled={isPurchasing || isRestoring}
+            disabled={isPurchasing || isRestoring || (selectedPlan === "annual" ? !annualPackage : !monthlyPackage)}
           >
             {isPurchasing ? (
               <ActivityIndicator color="#FFF" />
             ) : (
-              <>
-                <Text style={styles.purchaseBtnText}>Unlock for {price}</Text>
-                <Text style={styles.purchaseBtnSub}>One-time purchase</Text>
-              </>
+              <Text style={styles.purchaseBtnText}>
+                Subscribe {selectedPlan === "annual" ? annualPrice + "/yr" : monthlyPrice + "/mo"}
+              </Text>
             )}
           </Pressable>
 
@@ -128,10 +180,12 @@ export default function PaywallModal({ visible, onClose, onSuccess }: PaywallMod
         <View style={styles.confirmOverlay}>
           <View style={[styles.confirmBox, { backgroundColor: theme.surface }]}>
             <Text style={[styles.confirmTitle, { color: theme.text }]}>
-              Confirm Purchase
+              Confirm Subscription
             </Text>
             <Text style={[styles.confirmText, { color: theme.textSecondary }]}>
-              Unlock all AI guides for {price}?
+              {selectedPlan === "annual"
+                ? `Subscribe for ${annualPrice}/year?`
+                : `Subscribe for ${monthlyPrice}/month?`}
             </Text>
             <View style={styles.confirmActions}>
               <Pressable
@@ -143,7 +197,7 @@ export default function PaywallModal({ visible, onClose, onSuccess }: PaywallMod
                 </Text>
               </Pressable>
               <Pressable style={styles.confirmBuy} onPress={confirmPurchase}>
-                <Text style={styles.confirmBuyText}>Purchase</Text>
+                <Text style={styles.confirmBuyText}>Subscribe</Text>
               </Pressable>
             </View>
           </View>
@@ -173,7 +227,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     paddingHorizontal: 24,
     paddingBottom: 40,
-    maxHeight: "90%",
+    maxHeight: "92%",
   },
   closeBtn: {
     alignSelf: "flex-end",
@@ -182,34 +236,92 @@ const styles = StyleSheet.create({
   },
   heroSection: {
     alignItems: "center",
-    paddingVertical: 24,
+    paddingVertical: 20,
     borderRadius: 16,
-    marginBottom: 20,
-    gap: 8,
+    marginBottom: 16,
+    gap: 6,
   },
   avatarRow: {
     flexDirection: "row",
-    marginBottom: 8,
+    marginBottom: 6,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     borderWidth: 2,
     borderColor: "#FFF",
     marginHorizontal: -6,
   },
   heroTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
   },
   heroSubtitle: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+  },
+  planOptions: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 16,
+  },
+  planCard: {
+    flex: 1,
+    borderWidth: 2,
+    borderRadius: 14,
+    padding: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  saveBadge: {
+    position: "absolute",
+    top: -10,
+    right: 8,
+    backgroundColor: Colors.shared.coral,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  saveBadgeText: {
+    color: "#FFF",
+    fontSize: 10,
+    fontFamily: "Inter_700Bold",
+  },
+  planRadio: {},
+  radioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  planInfo: {
+    flex: 1,
+  },
+  planName: {
     fontSize: 14,
+    fontFamily: "Inter_700Bold",
+  },
+  planPrice: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    marginTop: 2,
+  },
+  planSub: {
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
   features: {
-    gap: 14,
-    marginBottom: 24,
+    gap: 12,
+    marginBottom: 20,
   },
   featureRow: {
     flexDirection: "row",
@@ -217,7 +329,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   featureText: {
-    fontSize: 15,
+    fontSize: 14,
     fontFamily: "Inter_500Medium",
     flex: 1,
   },
@@ -233,14 +345,8 @@ const styles = StyleSheet.create({
   },
   purchaseBtnText: {
     color: "#FFF",
-    fontSize: 18,
+    fontSize: 17,
     fontFamily: "Inter_700Bold",
-  },
-  purchaseBtnSub: {
-    color: "rgba(255,255,255,0.7)",
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
   },
   restoreBtn: {
     alignItems: "center",

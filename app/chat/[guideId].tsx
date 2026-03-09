@@ -174,6 +174,26 @@ export default function ChatScreen() {
   const { setActiveGuideId } = useProximity();
   const { isSubscribed } = useSubscription();
   const [showPaywall, setShowPaywall] = useState(false);
+  const [dailyLimitReached, setDailyLimitReached] = useState(false);
+
+  useEffect(() => {
+    if (isSubscribed) {
+      setDailyLimitReached(false);
+      return;
+    }
+    const checkUsage = async () => {
+      try {
+        const res = await apiRequest("GET", "/api/usage");
+        const data = await res.json();
+        if (data.remaining > 0) {
+          setDailyLimitReached(false);
+        } else {
+          setDailyLimitReached(true);
+        }
+      } catch {}
+    };
+    checkUsage();
+  }, [isSubscribed]);
 
   useEffect(() => {
     if (guideId) setActiveGuideId(guideId);
@@ -270,8 +290,17 @@ export default function ChatScreen() {
     } catch (err: any) {
       console.error("Chat error:", err.message);
 
-      const fallbackReply =
-        guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
+      let fallbackReply: string;
+      const errMsg = err.message || "";
+
+      if (errMsg.includes("daily_limit") || errMsg.includes("429")) {
+        fallbackReply = `You've reached your daily free message limit (20/day). Subscribe to get unlimited messages with all guides!`;
+        setDailyLimitReached(true);
+      } else if (errMsg.includes("premium_required") || errMsg.includes("403")) {
+        fallbackReply = `${guide.name} is a premium guide. Subscribe to unlock all guides!`;
+      } else {
+        fallbackReply = guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
+      }
 
       conversationRef.current.push({ role: "assistant", content: fallbackReply });
 
@@ -410,32 +439,45 @@ export default function ChatScreen() {
             />
 
             <View style={[styles.inputContainer, { paddingBottom: bottomPadding + 8 }]}>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={`Message ${guide.name}...`}
-                  placeholderTextColor="rgba(255,255,255,0.5)"
-                  value={inputText}
-                  onChangeText={setInputText}
-                  multiline
-                  maxLength={500}
-                  returnKeyType="default"
-                  editable={!isLoading}
-                />
+              {dailyLimitReached && !isSubscribed ? (
                 <Pressable
-                  style={[
-                    styles.sendButton,
-                    {
-                      backgroundColor:
-                        inputText.trim() && !isLoading ? guide.color : guide.color + "40",
-                    },
-                  ]}
-                  onPress={sendMessage}
-                  disabled={!inputText.trim() || isLoading}
+                  style={styles.limitBanner}
+                  onPress={() => setShowPaywall(true)}
                 >
-                  <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+                  <Ionicons name="lock-closed" size={16} color="#FF9800" />
+                  <Text style={styles.limitBannerText}>
+                    Daily limit reached — Upgrade for unlimited
+                  </Text>
+                  <Ionicons name="chevron-forward" size={16} color="#FF9800" />
                 </Pressable>
-              </View>
+              ) : (
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={styles.input}
+                    placeholder={`Message ${guide.name}...`}
+                    placeholderTextColor="rgba(255,255,255,0.5)"
+                    value={inputText}
+                    onChangeText={setInputText}
+                    multiline
+                    maxLength={500}
+                    returnKeyType="default"
+                    editable={!isLoading}
+                  />
+                  <Pressable
+                    style={[
+                      styles.sendButton,
+                      {
+                        backgroundColor:
+                          inputText.trim() && !isLoading ? guide.color : guide.color + "40",
+                      },
+                    ]}
+                    onPress={sendMessage}
+                    disabled={!inputText.trim() || isLoading}
+                  >
+                    <Ionicons name="arrow-up" size={20} color="#FFFFFF" />
+                  </Pressable>
+                </View>
+              )}
             </View>
           </>
         ) : (
@@ -633,6 +675,23 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     color: "rgba(255,255,255,0.7)",
+  },
+  limitBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(255,152,0,0.15)",
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "rgba(255,152,0,0.3)",
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  limitBannerText: {
+    flex: 1,
+    color: "#FF9800",
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
   },
   inputContainer: {
     paddingTop: 8,

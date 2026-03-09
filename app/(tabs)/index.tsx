@@ -16,6 +16,7 @@ import { guides } from "@/constants/guides";
 import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
 import { useSubscription, isGuideFree } from "@/lib/revenuecat";
 import PaywallModal from "@/components/PaywallModal";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 export default function HomeScreen() {
@@ -76,6 +77,9 @@ export default function HomeScreen() {
               <Text style={[styles.title, { color: theme.tint }]}>
                 Aina Adventures
               </Text>
+              {!isSubscribed && (
+                <UsageBadge theme={theme} />
+              )}
             </View>
             <Animated.View
               style={[
@@ -143,6 +147,53 @@ export default function HomeScreen() {
     </LinearGradient>
   );
 }
+
+function UsageBadge({ theme }: { theme: any }) {
+  const usageQuery = useQuery<{ used: number; limit: number; remaining: number }>({
+    queryKey: ["/api/usage"],
+    staleTime: 30 * 1000,
+    refetchInterval: 60 * 1000,
+  });
+
+  const used = usageQuery.data?.used ?? 0;
+  const limit = usageQuery.data?.limit ?? 20;
+  const remaining = usageQuery.data?.remaining ?? 20;
+
+  if (limit < 0) return null;
+
+  const isLow = remaining <= 5;
+  const isOut = remaining <= 0;
+
+  return (
+    <View style={[usageStyles.container, { backgroundColor: isOut ? "#FF525220" : isLow ? "#FF980020" : theme.surface + "80" }]}>
+      <Ionicons
+        name={isOut ? "alert-circle" : "chatbubble-ellipses"}
+        size={13}
+        color={isOut ? "#FF5252" : isLow ? "#FF9800" : Colors.shared.ocean}
+      />
+      <Text style={[usageStyles.text, { color: isOut ? "#FF5252" : isLow ? "#FF9800" : theme.textSecondary }]}>
+        {isOut ? "Daily limit reached" : `${remaining} messages left today`}
+      </Text>
+    </View>
+  );
+}
+
+const usageStyles = StyleSheet.create({
+  container: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 10,
+    alignSelf: "flex-start",
+    marginTop: 6,
+  },
+  text: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
+  },
+});
 
 const styles = StyleSheet.create({
   container: {

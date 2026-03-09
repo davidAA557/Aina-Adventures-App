@@ -1,10 +1,13 @@
 import { fetch } from "expo/fetch";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import { getDeviceId } from "@/lib/deviceId";
 
-/**
- * Gets the base URL for the Express API server (e.g., "http://localhost:3000")
- * @returns {string} The API base URL
- */
+let _isSubscriber = false;
+
+export function setSubscriberStatus(status: boolean) {
+  _isSubscriber = status;
+}
+
 export function getApiUrl(): string {
   let host = process.env.EXPO_PUBLIC_DOMAIN;
 
@@ -15,6 +18,18 @@ export function getApiUrl(): string {
   let url = new URL(`https://${host}`);
 
   return url.href;
+}
+
+async function getExtraHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = {};
+  try {
+    const deviceId = await getDeviceId();
+    headers["x-device-id"] = deviceId;
+    if (_isSubscriber) {
+      headers["x-is-subscriber"] = "true";
+    }
+  } catch {}
+  return headers;
 }
 
 async function throwIfResNotOk(res: Response) {
@@ -31,10 +46,14 @@ export async function apiRequest(
 ): Promise<Response> {
   const baseUrl = getApiUrl();
   const url = new URL(route, baseUrl);
+  const extraHeaders = await getExtraHeaders();
 
   const res = await fetch(url.toString(), {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: {
+      ...(data ? { "Content-Type": "application/json" } : {}),
+      ...extraHeaders,
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -51,9 +70,11 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const baseUrl = getApiUrl();
     const url = new URL(queryKey.join("/") as string, baseUrl);
+    const extraHeaders = await getExtraHeaders();
 
     const res = await fetch(url.toString(), {
       credentials: "include",
+      headers: extraHeaders,
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {

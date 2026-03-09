@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partner Dashboard — Aina Adventures</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0D1B2A; color: #E0E0E0; min-height: 100vh; }
+    .header { background: #1B263B; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A3A52; }
+    .header h1 { font-size: 18px; color: #0891B2; }
+    .header .email { font-size: 13px; color: #8899AA; }
+    .header .logout { background: none; border: 1px solid #2A3A52; color: #8899AA; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .header .logout:hover { border-color: #FF5252; color: #FF5252; }
+    .main { max-width: 800px; margin: 0 auto; padding: 24px; }
+    .section { background: #1B263B; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+    .section h2 { font-size: 18px; color: #FFF; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .section h2 .badge { font-size: 11px; background: #0891B2; color: #FFF; padding: 2px 8px; border-radius: 6px; font-weight: 500; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; color: #8899AA; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #2A3A52; background: #0D1B2A; color: #FFF; font-size: 14px; outline: none; font-family: inherit; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #0891B2; }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .field select { appearance: none; }
+    .actions { display: flex; gap: 12px; margin-top: 20px; }
+    .btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary { background: #0891B2; color: #FFF; }
+    .btn-secondary { background: #2A3A52; color: #E0E0E0; }
+    .btn:hover { opacity: 0.9; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #4CAF50; color: #FFF; padding: 12px 20px; border-radius: 10px; font-size: 14px; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 100; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: #FF5252; }
+    .specials-list { margin-top: 12px; }
+    .special-item { background: #0D1B2A; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .special-item .text { flex: 1; }
+    .special-item .title { font-size: 14px; font-weight: 600; color: #FFF; }
+    .special-item .desc { font-size: 12px; color: #8899AA; margin-top: 2px; }
+    .special-item .remove { background: none; border: none; color: #FF5252; cursor: pointer; font-size: 18px; padding: 4px 8px; }
+    .add-special { display: flex; gap: 8px; margin-top: 12px; }
+    .add-special input { flex: 1; }
+    .loading { text-align: center; padding: 40px; color: #8899AA; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .header { flex-wrap: wrap; gap: 8px; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Aina Adventures Partner Portal</h1>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <span class="email" id="userEmail"></span>
+      <button class="logout" onclick="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="loading" class="loading">Loading your business...</div>
+
+    <div id="content" style="display:none;">
+      <div class="section">
+        <h2>Business Details <span class="badge">PUBLIC LISTING</span></h2>
+        <form id="businessForm" class="form-grid">
+          <div class="field">
+            <label>Business Name</label>
+            <input type="text" id="biz_name" required>
+          </div>
+          <div class="field">
+            <label>Category</label>
+            <select id="biz_category">
+              <option value="food">Food & Dining</option>
+              <option value="tours">Tours & Activities</option>
+              <option value="diving">Diving</option>
+              <option value="snorkel">Snorkeling</option>
+              <option value="fishing">Fishing</option>
+              <option value="surf">Surfing</option>
+              <option value="shopping">Shopping</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>Description</label>
+            <textarea id="biz_description" placeholder="Tell visitors about your business..."></textarea>
+          </div>
+          <div class="field full">
+            <label>Address</label>
+            <input type="text" id="biz_address" placeholder="123 Kalakaua Ave, Honolulu, HI">
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input type="tel" id="biz_phone" placeholder="(808) 555-0123">
+          </div>
+          <div class="field">
+            <label>Website</label>
+            <input type="url" id="biz_website" placeholder="https://yourbusiness.com">
+          </div>
+          <div class="actions full">
+            <button type="submit" class="btn btn-primary" id="saveBtn">Save Changes</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section">
+        <h2>Current Specials & Promotions</h2>
+        <p style="font-size:13px;color:#8899AA;margin-bottom:12px;">Add specials that our AI guides will mention to users when relevant.</p>
+        <div id="specialsList" class="specials-list"></div>
+        <div class="add-special">
+          <input type="text" id="newSpecialTitle" placeholder="Special title (e.g. 20% Off Sunset Tour)">
+          <input type="text" id="newSpecialDesc" placeholder="Details (optional)">
+          <button class="btn btn-secondary" onclick="addSpecial()">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('partner_token');
+    if (!token) { window.location.href = '/partner/login'; }
+
+    let currentBusiness = null;
+    let specials = [];
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isError ? ' error' : '');
+      setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    function logout() {
+      localStorage.removeItem('partner_token');
+      localStorage.removeItem('partner_business_id');
+      window.location.href = '/partner/login';
+    }
+
+    async function loadBusiness() {
+      try {
+        const res = await fetch('/api/partner/business', {
+          headers: { Authorization: 'Bearer ' + token },
+        });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error('Failed to load');
+        currentBusiness = await res.json();
+        document.getElementById('biz_name').value = currentBusiness.name || '';
+        document.getElementById('biz_category').value = currentBusiness.category || 'other';
+        document.getElementById('biz_description').value = currentBusiness.description || '';
+        document.getElementById('biz_address').value = currentBusiness.address || '';
+        document.getElementById('biz_phone').value = currentBusiness.phone || '';
+        document.getElementById('biz_website').value = currentBusiness.website || '';
+        try { specials = JSON.parse(currentBusiness.specials || '[]'); } catch { specials = []; }
+        renderSpecials();
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        document.getElementById('userEmail').textContent = payload.email || '';
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+      } catch (err) {
+        document.getElementById('loading').textContent = 'Error loading your business. Please try again.';
+      }
+    }
+
+    function renderSpecials() {
+      const list = document.getElementById('specialsList');
+      if (specials.length === 0) {
+        list.innerHTML = '<p style="color:#556677;font-size:13px;">No active specials. Add one below.</p>';
+        return;
+      }
+      list.innerHTML = specials.map((s, i) => `
+        <div class="special-item">
+          <div class="text">
+            <div class="title">${escapeHtml(s.title)}</div>
+            ${s.description ? `<div class="desc">${escapeHtml(s.description)}</div>` : ''}
+          </div>
+          <button class="remove" onclick="removeSpecial(${i})">×</button>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function addSpecial() {
+      const title = document.getElementById('newSpecialTitle').value.trim();
+      if (!title) return;
+      const desc = document.getElementById('newSpecialDesc').value.trim();
+      specials.push({ title, description: desc || null });
+      document.getElementById('newSpecialTitle').value = '';
+      document.getElementById('newSpecialDesc').value = '';
+      renderSpecials();
+      saveSpecials();
+    }
+
+    function removeSpecial(idx) {
+      specials.splice(idx, 1);
+      renderSpecials();
+      saveSpecials();
+    }
+
+    async function saveSpecials() {
+      try {
+        await fetch('/api/partner/business', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ specials: JSON.stringify(specials) }),
+        });
+      } catch {}
+    }
+
+    document.getElementById('businessForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/partner/business', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({
+            name: document.getElementById('biz_name').value,
+            category: document.getElementById('biz_category').value,
+            description: document.getElementById('biz_description').value,
+            address: document.getElementById('biz_address').value,
+            phone: document.getElementById('biz_phone').value,
+            website: document.getElementById('biz_website').value,
+          }),
+        });
+        if (!res.ok) throw new Error('Save failed');
+        showToast('Changes saved!');
+      } catch {
+        showToast('Failed to save. Try again.', true);
+      }
+      btn.disabled = false;
+    });
+
+    loadBusiness();
+  </script>
+</body>
+</html>

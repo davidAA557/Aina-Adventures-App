@@ -62,14 +62,21 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 
 ## Monetization
 
-- **Guide Unlock ($9.99 one-time)**: Pono is free; Asahi, Leilani, Koa require premium purchase
-  - RevenueCat entitlement: "premium_guides", product: "guide_unlock" (lifetime)
-  - Lock icons on premium guide cards, paywall modal with purchase/restore
+- **Subscription (Monthly $6.99 / Annual $59.99)**: Pono is free; Asahi, Leilani, Koa require premium subscription
+  - RevenueCat entitlement: "premium_guides", products: "aina_monthly" (P1M), "aina_annual" (P1Y)
+  - Lock icons on premium guide cards, paywall modal with monthly/annual toggle
   - Chat screen guard prevents access to locked guides
   - RevenueCat API keys stored as env vars (REVENUECAT_TEST_API_KEY, REVENUECAT_IOS_API_KEY, REVENUECAT_ANDROID_API_KEY)
-- **Local Business Promotion ($20/mo)**: Partner businesses stored in DB, injected into AI guide system prompts
+- **Free Tier Daily Limit**: 20 messages/day for free users (tracked by device ID)
+  - Usage tracked server-side in `usage_tracking` table
+  - GET /api/usage returns remaining count; POST /api/chat returns 429 when limit hit
+  - Home screen shows remaining messages badge; chat screen shows upgrade banner at limit
+  - Subscribers get unlimited messages (x-is-subscriber header bypasses limit)
+- **Business Partner Portal ($20/mo)**: Self-service portal for local businesses
+  - Partner auth: register/login at /partner/login, JWT-protected dashboard at /partner/dashboard
+  - Partners manage business details (description, category, address, phone, website) and specials
+  - Businesses injected into AI guide system prompts
   - Categories: food, fishing, diving, snorkel, tours, shopping, surf, other
-  - Admin CRUD API + public listing endpoint
 - **UGC Content**: User photos/videos licensed for marketing use per Terms of Service
 
 ## Secrets
@@ -136,7 +143,9 @@ shared/
 ## Database Tables
 
 - `spot_posts` - Community photo/video uploads per spot
-- `partner_businesses` - Local business partners (name, category, location, contact, active status)
+- `partner_businesses` - Local business partners (name, category, location, contact, active status, specials)
+- `partner_accounts` - Business partner login accounts (email, password_hash, business_id FK)
+- `usage_tracking` - Daily message usage per device (device_id, message_count, last_reset)
 - `users` - User accounts
 
 ## API Endpoints
@@ -160,6 +169,13 @@ shared/
 - `POST /api/admin/businesses` - Create partner business
 - `PUT /api/admin/businesses/:id` - Update partner business
 - `DELETE /api/admin/businesses/:id` - Delete partner business
+- `GET /api/usage` - Get daily message usage for device (via x-device-id header)
+- `POST /api/partner/register` - Register business partner account
+- `POST /api/partner/login` - Login and get JWT token
+- `GET /api/partner/business` - Get partner's business details (JWT protected)
+- `PUT /api/partner/business` - Update partner's business details (JWT protected)
+- `GET /partner/login` - Partner portal login page (HTML)
+- `GET /partner/dashboard` - Partner portal dashboard (HTML, JWT protected)
 - `GET /privacy` - Privacy Policy static page
 - `GET /terms` - Terms of Service static page (includes UGC content rights)
 

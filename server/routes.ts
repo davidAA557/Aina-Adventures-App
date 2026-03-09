@@ -8,8 +8,12 @@ import multer from "multer";
 import * as path from "path";
 import * as fs from "fs";
 import pg from "pg";
+import crypto from "crypto";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
+
+const FREE_DAILY_LIMIT = 20;
+const PROXIMITY_DAILY_LIMIT = 100;
 
 let weatherCache: { data: any; timestamp: number } | null = null;
 const CACHE_TTL = 10 * 60 * 1000;
@@ -41,6 +45,70 @@ const upload = multer({
 });
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+
+async function getOrCreateUsage(deviceId: string): Promise<{ message_count: number; last_reset: Date }> {
+  const now = new Date();
+  const todayStart = new Date(now);
+  todayStart.setUTCHours(0, 0, 0, 0);
+
+  const existing = await pool.query(
+    "SELECT id, message_count, last_reset FROM usage_tracking WHERE device_id = $1",
+    [deviceId]
+  );
+
+  if (existing.rows.length === 0) {
+    const result = await pool.query(
+      "INSERT INTO usage_tracking (device_id, message_count, last_reset) VALUES ($1, 0, $2) RETURNING message_count, last_reset",
+      [deviceId, now]
+    );
+    return result.rows[0];
+  }
+
+  const row = existing.rows[0];
+  if (new Date(row.last_reset) < todayStart) {
+    const result = await pool.query(
+      "UPDATE usage_tracking SET message_count = 0, last_reset = $1 WHERE id = $2 RETURNING message_count, last_reset",
+      [now, row.id]
+    );
+    return result.rows[0];
+  }
+
+  return row;
+}
+
+async function incrementUsage(deviceId: string): Promise<number> {
+  const result = await pool.query(
+    "UPDATE usage_tracking SET message_count = message_count + 1 WHERE device_id = $1 RETURNING message_count",
+    [deviceId]
+  );
+  return result.rows[0]?.message_count || 0;
+}
+
+function hashPassword(password: string): string {
+  return crypto.createHash("sha256").update(password + (process.env.SESSION_SECRET || "aina-salt")).digest("hex");
+}
+
+function generateJWT(payload: { partnerId: number; businessId: number; email: string }): string {
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + 24 * 60 * 60 * 1000 })).toString("base64url");
+  const signature = crypto.createHmac("sha256", process.env.SESSION_SECRET || "aina-jwt-secret")
+    .update(`${header}.${body}`).digest("base64url");
+  return `${header}.${body}.${signature}`;
+}
+
+function verifyJWT(token: string): { partnerId: number; businessId: number; email: string } | null {
+  try {
+    const [header, body, signature] = token.split(".");
+    const expectedSig = crypto.createHmac("sha256", process.env.SESSION_SECRET || "aina-jwt-secret")
+      .update(`${header}.${body}`).digest("base64url");
+    if (signature !== expectedSig) return null;
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString());
+    if (payload.exp && payload.exp < Date.now()) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/uploads", express.static(uploadsDir));
@@ -79,12 +147,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const FREE_GUIDE_ID = "pono";
   const PREMIUM_GUIDES = new Set(["asahi", "leilani", "koa"]);
 
+  app.get("/api/usage", async (req: Request, res: Response) => {
+    try {
+      const deviceId = req.headers["x-device-id"] as string;
+      if (!deviceId) {
+        return res.json({ used: 0, limit: FREE_DAILY_LIMIT, remaining: FREE_DAILY_LIMIT, resetsAt: null, isSubscriber: false });
+      }
+      const isSubscriber = req.headers["x-is-subscriber"] === "true";
+      const usage = await getOrCreateUsage(deviceId);
+      const limit = isSubscriber ? Infinity : FREE_DAILY_LIMIT;
+      const remaining = isSubscriber ? Infinity : Math.max(0, FREE_DAILY_LIMIT - usage.message_count);
+      const tomorrow = new Date();
+      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+      tomorrow.setUTCHours(0, 0, 0, 0);
+      return res.json({
+        used: usage.message_count,
+        limit: isSubscriber ? -1 : FREE_DAILY_LIMIT,
+        remaining: isSubscriber ? -1 : remaining,
+        resetsAt: tomorrow.toISOString(),
+        isSubscriber,
+      });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to get usage" });
+    }
+  });
+
   app.post("/api/chat", async (req: Request, res: Response) => {
     try {
       const { guideId, messages } = req.body;
 
       if (!guideId || !VALID_GUIDES.has(guideId)) {
         return res.status(400).json({ error: "Invalid guide ID" });
+      }
+
+      const deviceId = req.headers["x-device-id"] as string;
+      const isSubscriber = req.headers["x-is-subscriber"] === "true";
+
+      if (!isSubscriber && PREMIUM_GUIDES.has(guideId)) {
+        return res.status(403).json({ error: "premium_required", message: "This guide requires a premium subscription" });
+      }
+
+      if (!isSubscriber && deviceId) {
+        const usage = await getOrCreateUsage(deviceId);
+        if (usage.message_count >= FREE_DAILY_LIMIT) {
+          return res.status(429).json({
+            error: "daily_limit",
+            message: `You've used all ${FREE_DAILY_LIMIT} free messages today`,
+            used: usage.message_count,
+            limit: FREE_DAILY_LIMIT,
+            remaining: 0,
+          });
+        }
       }
 
       if (!Array.isArray(messages) || messages.length === 0) {
@@ -108,7 +221,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const reply = await sendToGuide(guideId as GuideId, messages);
-      return res.json({ reply });
+
+      if (deviceId) {
+        await incrementUsage(deviceId);
+      }
+
+      const newCount = deviceId ? (await getOrCreateUsage(deviceId)).message_count : 0;
+
+      return res.json({
+        reply,
+        usage: isSubscriber ? undefined : { used: newCount, limit: FREE_DAILY_LIMIT, remaining: Math.max(0, FREE_DAILY_LIMIT - newCount) },
+      });
     } catch (err: any) {
       console.error("Chat API error:", err.message);
       return res.status(500).json({ error: err.message || "Internal server error" });
@@ -362,6 +485,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Admin delete business error:", err.message);
       return res.status(500).json({ error: "Failed to delete business" });
     }
+  });
+
+  app.post("/api/partner/register", async (req: Request, res: Response) => {
+    try {
+      const { email, password, businessId } = req.body;
+      if (!email || !password || !businessId) {
+        return res.status(400).json({ error: "email, password, and businessId are required" });
+      }
+      const bizCheck = await pool.query("SELECT id FROM partner_businesses WHERE id = $1", [businessId]);
+      if (bizCheck.rows.length === 0) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      const existing = await pool.query("SELECT id FROM partner_accounts WHERE email = $1", [email]);
+      if (existing.rows.length > 0) {
+        return res.status(409).json({ error: "Account already exists" });
+      }
+      const passwordHash = hashPassword(password);
+      const result = await pool.query(
+        "INSERT INTO partner_accounts (email, password_hash, business_id) VALUES ($1, $2, $3) RETURNING id, email, business_id",
+        [email, passwordHash, businessId]
+      );
+      const account = result.rows[0];
+      const token = generateJWT({ partnerId: account.id, businessId: account.business_id, email: account.email });
+      return res.status(201).json({ token, partnerId: account.id, businessId: account.business_id });
+    } catch (err: any) {
+      console.error("Partner register error:", err.message);
+      return res.status(500).json({ error: "Registration failed" });
+    }
+  });
+
+  app.post("/api/partner/login", async (req: Request, res: Response) => {
+    try {
+      const { email, password } = req.body;
+      if (!email || !password) {
+        return res.status(400).json({ error: "email and password are required" });
+      }
+      const passwordHash = hashPassword(password);
+      const result = await pool.query(
+        "SELECT id, email, business_id FROM partner_accounts WHERE email = $1 AND password_hash = $2",
+        [email, passwordHash]
+      );
+      if (result.rows.length === 0) {
+        return res.status(401).json({ error: "Invalid email or password" });
+      }
+      const account = result.rows[0];
+      const token = generateJWT({ partnerId: account.id, businessId: account.business_id, email: account.email });
+      return res.json({ token, partnerId: account.id, businessId: account.business_id });
+    } catch (err: any) {
+      console.error("Partner login error:", err.message);
+      return res.status(500).json({ error: "Login failed" });
+    }
+  });
+
+  app.get("/api/partner/business", async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization?.replace("Bearer ", "");
+      if (!auth) return res.status(401).json({ error: "Unauthorized" });
+      const payload = verifyJWT(auth);
+      if (!payload) return res.status(401).json({ error: "Invalid or expired token" });
+      const result = await pool.query("SELECT * FROM partner_businesses WHERE id = $1", [payload.businessId]);
+      if (result.rows.length === 0) return res.status(404).json({ error: "Business not found" });
+      return res.json(result.rows[0]);
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to fetch business" });
+    }
+  });
+
+  app.put("/api/partner/business", async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization?.replace("Bearer ", "");
+      if (!auth) return res.status(401).json({ error: "Unauthorized" });
+      const payload = verifyJWT(auth);
+      if (!payload) return res.status(401).json({ error: "Invalid or expired token" });
+      const { name, description, category, address, phone, website, specials } = req.body;
+      const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "other"];
+      if (category && !validCategories.includes(category)) {
+        return res.status(400).json({ error: `Invalid category` });
+      }
+      const result = await pool.query(
+        `UPDATE partner_businesses SET
+          name = COALESCE($1, name),
+          description = COALESCE($2, description),
+          category = COALESCE($3, category),
+          address = COALESCE($4, address),
+          phone = COALESCE($5, phone),
+          website = COALESCE($6, website),
+          specials = COALESCE($7, specials)
+        WHERE id = $8
+        RETURNING *`,
+        [name || null, description || null, category || null, address || null, phone || null, website || null, specials ?? null, payload.businessId]
+      );
+      if (result.rows.length === 0) return res.status(404).json({ error: "Business not found" });
+      return res.json(result.rows[0]);
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to update business" });
+    }
+  });
+
+  app.get("/partner/login", (_req: Request, res: Response) => {
+    const html = fs.readFileSync(path.resolve(__dirname, "templates/partner-login.html"), "utf-8");
+    res.send(html);
+  });
+
+  app.get("/partner/dashboard", (_req: Request, res: Response) => {
+    const html = fs.readFileSync(path.resolve(__dirname, "templates/partner-dashboard.html"), "utf-8");
+    res.send(html);
   });
 
   const httpServer = createServer(app);
