@@ -14,12 +14,16 @@ import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { guides } from "@/constants/guides";
 import { GuideGridCard, GUIDE_GRID_GAP } from "@/components/GuideCard";
-import { useEffect, useRef } from "react";
+import { useSubscription, isGuideFree } from "@/lib/revenuecat";
+import PaywallModal from "@/components/PaywallModal";
+import { useEffect, useRef, useState } from "react";
 
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const glowAnim = useRef(new Animated.Value(0)).current;
+  const { isSubscribed } = useSubscription();
+  const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
     Animated.loop(
@@ -106,26 +110,36 @@ export default function HomeScreen() {
         </View>
 
         <View style={[styles.grid, { gap: GUIDE_GRID_GAP }]}>
-          {guides.map((guide) => (
-            <GuideGridCard
-              key={guide.id}
-              guide={guide}
-              onChat={() =>
-                router.push({
-                  pathname: "/chat/[guideId]",
-                  params: { guideId: guide.id, mode: "text" },
-                })
-              }
-              onTalk={() =>
-                router.push({
-                  pathname: "/chat/[guideId]",
-                  params: { guideId: guide.id, mode: "voice" },
-                })
-              }
-            />
-          ))}
+          {guides.map((guide) => {
+            const locked = !isSubscribed && !isGuideFree(guide.id);
+            return (
+              <GuideGridCard
+                key={guide.id}
+                guide={guide}
+                locked={locked}
+                onLockedPress={() => setShowPaywall(true)}
+                onChat={() =>
+                  router.push({
+                    pathname: "/chat/[guideId]",
+                    params: { guideId: guide.id, mode: "text" },
+                  })
+                }
+                onTalk={() =>
+                  router.push({
+                    pathname: "/chat/[guideId]",
+                    params: { guideId: guide.id, mode: "voice" },
+                  })
+                }
+              />
+            );
+          })}
         </View>
       </ScrollView>
+      <PaywallModal
+        visible={showPaywall}
+        onClose={() => setShowPaywall(false)}
+        onSuccess={() => setShowPaywall(false)}
+      />
     </LinearGradient>
   );
 }

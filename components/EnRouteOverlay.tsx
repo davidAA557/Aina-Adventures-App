@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Speech from "expo-speech";
 import { useProximity } from "@/contexts/ProximityContext";
 import { useTheme } from "@/constants/theme";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -19,6 +20,13 @@ import { apiRequest } from "@/lib/query-client";
 import Colors from "@/constants/colors";
 
 const AUTO_DISMISS_MS = 10000;
+
+const GUIDE_VOICE_OPTIONS: Record<string, { language: string; rate: number; pitch: number }> = {
+  pono: { language: "en-US", rate: 1.0, pitch: 1.15 },
+  asahi: { language: "en-US", rate: 1.1, pitch: 1.0 },
+  leilani: { language: "en-US", rate: 0.95, pitch: 1.2 },
+  koa: { language: "en-US", rate: 0.9, pitch: 0.85 },
+};
 
 interface EnRouteOverlayProps {
   onSpotPress?: (spotId: string) => void;
@@ -40,11 +48,23 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [visible, setVisible] = useState(false);
   const [currentSpotId, setCurrentSpotId] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
   const slideAnim = useRef(new Animated.Value(-200)).current;
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const guide = guides.find((g) => g.id === activeGuideId) || guides[0];
   const guideColor = guide.color;
+
+  const speakCommentary = useCallback((text: string) => {
+    if (isMuted) return;
+    const voiceOpts = GUIDE_VOICE_OPTIONS[activeGuideId] || GUIDE_VOICE_OPTIONS.pono;
+    Speech.stop();
+    Speech.speak(text, {
+      language: voiceOpts.language,
+      rate: voiceOpts.rate,
+      pitch: voiceOpts.pitch,
+    });
+  }, [isMuted, activeGuideId]);
 
   const showOverlay = useCallback(() => {
     setVisible(true);
@@ -63,6 +83,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
   const hideOverlay = useCallback(() => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    Speech.stop();
     Animated.timing(slideAnim, {
       toValue: -200,
       duration: 300,
@@ -103,7 +124,9 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     })
       .then(async (res) => {
         const data = await res.json();
-        setCommentary(data.comment || "Check it out up ahead!");
+        const text = data.comment || "Check it out up ahead!";
+        setCommentary(text);
+        speakCommentary(text);
       })
       .catch(() => {
         const fallbackFact =
@@ -111,6 +134,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             ? spot.enRouteFacts[Math.floor(Math.random() * spot.enRouteFacts.length)]
             : `${spot.name} is coming up — ${spot.description.slice(0, 80)}...`;
         setCommentary(fallbackFact);
+        speakCommentary(fallbackFact);
       })
       .finally(() => setIsLoading(false));
   }, [pendingAnnouncement]);
@@ -179,6 +203,22 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
                 {pendingAnnouncement?.spot.name || ""}
               </Text>
             </View>
+            <Pressable
+              onPress={() => {
+                setIsMuted((m) => {
+                  if (!m) Speech.stop();
+                  return !m;
+                });
+              }}
+              hitSlop={12}
+              style={styles.muteBtn}
+            >
+              <Ionicons
+                name={isMuted ? "volume-mute" : "volume-high"}
+                size={18}
+                color={isMuted ? theme.textSecondary : guideColor}
+              />
+            </Pressable>
             <Pressable onPress={hideOverlay} hitSlop={12}>
               <Ionicons name="close-circle" size={22} color={theme.textSecondary} />
             </Pressable>
@@ -312,5 +352,8 @@ const styles = StyleSheet.create({
   tapHint: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
+  },
+  muteBtn: {
+    padding: 4,
   },
 });

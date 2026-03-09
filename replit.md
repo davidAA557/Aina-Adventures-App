@@ -8,6 +8,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 - **Backend**: Express.js (TypeScript) on port 5000
 - **Frontend Port**: 8081 (Expo dev server)
 - **AI**: Grok API (xAI) via OpenAI SDK, routed through backend for security
+- **Payments**: RevenueCat (react-native-purchases) for in-app purchases
 
 ## Key Features
 
@@ -34,11 +35,14 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Delete individual items or clear all
   - Duplicate prevention (same spot can't be added twice)
   - Offline persistence via AsyncStorage
+  - AI-generated itineraries via "Plan My Trip" (Grok-powered, preferences-based)
 - Proximity-based en-route guide system
   - Location watching via expo-location (native) / navigator.geolocation (web)
   - Haversine distance calculation to all 33 spots
   - Approach radius (1.5km) and nearby radius (0.5m) triggers
   - AI-powered en-route commentary via POST /api/chat/proximity
+  - TTS audio commentary via expo-speech with per-guide voice settings
+  - Mute/unmute toggle on overlay
   - EnRouteOverlay: animated slide-down card with guide avatar, spot info, AI fun fact
   - Auto-dismisses after 10 seconds; tap opens spot on map
   - "Guide Mode" pill indicator on map when tracking is active
@@ -56,32 +60,48 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Tab bar, overlays, modals all respond to theme changes
 - Custom Inter font family
 
+## Monetization
+
+- **Guide Unlock ($9.99 one-time)**: Pono is free; Asahi, Leilani, Koa require premium purchase
+  - RevenueCat entitlement: "premium_guides", product: "guide_unlock" (lifetime)
+  - Lock icons on premium guide cards, paywall modal with purchase/restore
+  - Chat screen guard prevents access to locked guides
+  - RevenueCat API keys stored as env vars (REVENUECAT_TEST_API_KEY, REVENUECAT_IOS_API_KEY, REVENUECAT_ANDROID_API_KEY)
+- **Local Business Promotion ($20/mo)**: Partner businesses stored in DB, injected into AI guide system prompts
+  - Categories: food, fishing, diving, snorkel, tours, shopping, surf, other
+  - Admin CRUD API + public listing endpoint
+- **UGC Content**: User photos/videos licensed for marketing use per Terms of Service
+
 ## Secrets
 
 - `XAI_API_KEY` - xAI API key for Grok (server-side only, never exposed to client)
 - `OPENWEATHER_API_KEY` - OpenWeather API key for real-time weather data (server-side only)
+- `REVENUECAT_TEST_API_KEY` - RevenueCat test/sandbox API key
+- `REVENUECAT_IOS_API_KEY` - RevenueCat iOS production API key
+- `REVENUECAT_ANDROID_API_KEY` - RevenueCat Android production API key
 
 ## Project Structure
 
 ```
 app/
-  _layout.tsx          - Root layout with fonts, providers
+  _layout.tsx          - Root layout with fonts, providers, RevenueCat init
   (tabs)/
     _layout.tsx        - Tab navigator (NativeTabs for iOS 26+ / classic Tabs)
-    index.tsx          - Home screen with guide cards
+    index.tsx          - Home screen with guide cards + paywall integration
     map.tsx            - Map/spots explorer
-    itinerary.tsx      - Itinerary planner with day/time-slot structure
+    itinerary.tsx      - Itinerary planner with AI generation
     settings.tsx       - Settings with language toggle
   chat/
     _layout.tsx        - Chat stack layout
-    [guideId].tsx      - Per-guide chat screen with AI integration
+    [guideId].tsx      - Per-guide chat screen with AI + paywall guard
   spot/
     _layout.tsx        - Spot detail stack layout
     [spotId].tsx       - Spot detail with photo gallery + upload
 
 components/
-  GuideCard.tsx        - Guide card with avatar, name, tagline
-  EnRouteOverlay.tsx   - Proximity-triggered AI commentary overlay
+  GuideCard.tsx        - Guide card with avatar, name, tagline, lock badge
+  PaywallModal.tsx     - Premium purchase modal with RevenueCat integration
+  EnRouteOverlay.tsx   - Proximity-triggered AI commentary overlay with TTS
   MapContainer.tsx     - Native map (react-native-maps)
   MapContainer.web.tsx - Web map (Leaflet/Esri)
   ErrorBoundary.tsx    - Error boundary wrapper
@@ -100,14 +120,24 @@ contexts/
 
 lib/
   query-client.ts      - React Query client + API helpers
+  revenuecat.tsx       - RevenueCat provider, useSubscription hook, isGuideFree helper
 
 server/
   index.ts             - Express server setup
-  routes.ts            - API routes (chat, weather)
-  grokService.ts       - Grok API integration with guide system prompts
+  routes.ts            - API routes (chat, weather, businesses, itinerary)
+  grokService.ts       - Grok API integration with guide system prompts + business context
   weatherService.ts    - OpenWeather API integration with wave conditions
   storage.ts           - Storage interface
+
+shared/
+  schema.ts            - Drizzle ORM schema (users, partner_businesses)
 ```
+
+## Database Tables
+
+- `spot_posts` - Community photo/video uploads per spot
+- `partner_businesses` - Local business partners (name, category, location, contact, active status)
+- `users` - User accounts
 
 ## API Endpoints
 
@@ -118,12 +148,20 @@ server/
 - `POST /api/chat/proximity` - Generate en-route AI commentary for approaching spots
   - Body: `{ guideId, spotName, spotType, spotDescription, userDistance, spotsOnRoute }`
   - Returns: `{ comment: string }`
+- `POST /api/itinerary/generate` - AI-generated itinerary from preferences
+  - Body: `{ preferences: { days, interests, pace } }`
+  - Returns: `{ items: [{dayIndex, timeSlot, spotId, spotName, note}] }`
 - `POST /api/voice/token` - Mint ephemeral xAI voice session token (300s TTL)
   - Returns: `{ token: string, expiresAt: number }`
 - `GET /api/weather` - Get current O'ahu weather + wave conditions (10min server cache)
 - `GET /api/weather/spot?lat=X&lon=Y` - Get weather for a specific spot
+- `GET /api/businesses?category=X` - List active partner businesses
+- `GET /api/admin/businesses` - List all businesses (admin)
+- `POST /api/admin/businesses` - Create partner business
+- `PUT /api/admin/businesses/:id` - Update partner business
+- `DELETE /api/admin/businesses/:id` - Delete partner business
 - `GET /privacy` - Privacy Policy static page
-- `GET /terms` - Terms of Service static page
+- `GET /terms` - Terms of Service static page (includes UGC content rights)
 
 ## Voice Integration
 
@@ -138,13 +176,15 @@ server/
 
 - expo-router, @tanstack/react-query, expo-image, expo-haptics
 - expo-linear-gradient, expo-blur, expo-glass-effect, expo-av (video)
+- expo-speech (TTS for proximity commentary)
 - react-native-maps (native only, not used on web)
+- react-native-purchases (RevenueCat)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler
+- drizzle-orm, @neondatabase/serverless (database)
 
-## Future Phases
+## EAS Build
 
-- Background location tracking for "always" mode
-- Multi-language translations (i18n-js)
-- Offline maps
-- Audio narration for en-route commentary
+- Bundle ID: com.manavoyage.ainaadventures (iOS & Android)
+- `.easignore` excludes server/, uploads/, node_modules, etc.
+- EAS_NO_VCS=1 for Windows builds

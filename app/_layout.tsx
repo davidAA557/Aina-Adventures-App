@@ -19,6 +19,9 @@ import { ThemeProvider } from "@/constants/theme";
 import { ItineraryProvider } from "@/contexts/ItineraryContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { ProximityProvider } from "@/contexts/ProximityContext";
+import { SubscriptionProvider, initializeRevenueCat } from "@/lib/revenuecat";
+
+initializeRevenueCat();
 
 LogBox.ignoreLogs([
   "expo-av",
@@ -64,19 +67,21 @@ export default function RootLayout() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <SettingsProvider>
-            <ItineraryProvider>
-              <ProximityProvider>
-                <GestureHandlerRootView>
-                  <KeyboardProvider>
-                    <RootLayoutNav />
-                  </KeyboardProvider>
-                </GestureHandlerRootView>
-              </ProximityProvider>
-            </ItineraryProvider>
-          </SettingsProvider>
-        </ThemeProvider>
+        <SubscriptionProvider>
+          <ThemeProvider>
+            <SettingsProvider>
+              <ItineraryProvider>
+                <ProximityProvider>
+                  <GestureHandlerRootView>
+                    <KeyboardProvider>
+                      <RootLayoutNav />
+                    </KeyboardProvider>
+                  </GestureHandlerRootView>
+                </ProximityProvider>
+              </ItineraryProvider>
+            </SettingsProvider>
+          </ThemeProvider>
+        </SubscriptionProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );

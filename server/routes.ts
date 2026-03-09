@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { sendToGuide, generateProximityComment, type GuideId } from "./grokService";
+import { sendToGuide, generateProximityComment, generateItinerary, type GuideId, type ItineraryPreferences } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
 import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
@@ -75,6 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(500).json({ error: err.message || "Failed to fetch spot weather" });
     }
   });
+
+  const FREE_GUIDE_ID = "pono";
+  const PREMIUM_GUIDES = new Set(["asahi", "leilani", "koa"]);
 
   app.post("/api/chat", async (req: Request, res: Response) => {
     try {
@@ -214,6 +217,150 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Delete post error:", err.message);
       return res.status(500).json({ error: "Failed to delete post" });
+    }
+  });
+
+  app.post("/api/itinerary/generate", async (req: Request, res: Response) => {
+    try {
+      const { preferences } = req.body;
+
+      if (!preferences || typeof preferences !== "object") {
+        return res.status(400).json({ error: "preferences object is required" });
+      }
+
+      const { days, interests, pace } = preferences as ItineraryPreferences;
+
+      if (!days || typeof days !== "number" || days < 1 || days > 7) {
+        return res.status(400).json({ error: "days must be between 1 and 7" });
+      }
+
+      if (!Array.isArray(interests)) {
+        return res.status(400).json({ error: "interests must be an array" });
+      }
+
+      if (!["relaxed", "moderate", "active"].includes(pace)) {
+        return res.status(400).json({ error: "pace must be relaxed, moderate, or active" });
+      }
+
+      const { spots } = await import("../constants/spots");
+      const availableSpots = spots.map((s) => ({
+        id: s.id,
+        name: s.name,
+        type: s.type,
+        description: s.description,
+      }));
+
+      const items = await generateItinerary({ days, interests, pace }, availableSpots);
+      return res.json({ items });
+    } catch (err: any) {
+      console.error("Itinerary generation error:", err.message);
+      return res.status(500).json({ error: err.message || "Failed to generate itinerary" });
+    }
+  });
+
+  app.get("/api/businesses", async (req: Request, res: Response) => {
+    try {
+      const { category } = req.query;
+      let query = `SELECT id, name, category, description, address, latitude, longitude, website, phone, subscription_tier, created_at FROM partner_businesses WHERE is_active = true`;
+      const params: any[] = [];
+      if (category && typeof category === "string") {
+        params.push(category);
+        query += ` AND category = $${params.length}`;
+      }
+      query += ` ORDER BY subscription_tier DESC, name ASC`;
+      const result = await pool.query(query, params);
+      return res.json(result.rows);
+    } catch (err: any) {
+      console.error("Get businesses error:", err.message);
+      return res.status(500).json({ error: "Failed to fetch businesses" });
+    }
+  });
+
+  app.get("/api/admin/businesses", async (_req: Request, res: Response) => {
+    try {
+      const result = await pool.query(
+        `SELECT * FROM partner_businesses ORDER BY created_at DESC`
+      );
+      return res.json(result.rows);
+    } catch (err: any) {
+      console.error("Admin get businesses error:", err.message);
+      return res.status(500).json({ error: "Failed to fetch businesses" });
+    }
+  });
+
+  app.post("/api/admin/businesses", async (req: Request, res: Response) => {
+    try {
+      const { name, category, description, address, latitude, longitude, website, phone, is_active, subscription_tier } = req.body;
+      if (!name || !category) {
+        return res.status(400).json({ error: "name and category are required" });
+      }
+      const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "other"];
+      if (!validCategories.includes(category)) {
+        return res.status(400).json({ error: `Invalid category. Must be one of: ${validCategories.join(", ")}` });
+      }
+      const result = await pool.query(
+        `INSERT INTO partner_businesses (name, category, description, address, latitude, longitude, website, phone, is_active, subscription_tier)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING *`,
+        [name, category, description || null, address || null, latitude || null, longitude || null, website || null, phone || null, is_active !== false, subscription_tier || "basic"]
+      );
+      return res.status(201).json(result.rows[0]);
+    } catch (err: any) {
+      console.error("Admin create business error:", err.message);
+      return res.status(500).json({ error: "Failed to create business" });
+    }
+  });
+
+  app.put("/api/admin/businesses/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const { name, category, description, address, latitude, longitude, website, phone, is_active, subscription_tier } = req.body;
+      if (category) {
+        const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "other"];
+        if (!validCategories.includes(category)) {
+          return res.status(400).json({ error: `Invalid category. Must be one of: ${validCategories.join(", ")}` });
+        }
+      }
+      const result = await pool.query(
+        `UPDATE partner_businesses SET
+          name = COALESCE($1, name),
+          category = COALESCE($2, category),
+          description = COALESCE($3, description),
+          address = COALESCE($4, address),
+          latitude = COALESCE($5, latitude),
+          longitude = COALESCE($6, longitude),
+          website = COALESCE($7, website),
+          phone = COALESCE($8, phone),
+          is_active = COALESCE($9, is_active),
+          subscription_tier = COALESCE($10, subscription_tier)
+        WHERE id = $11
+        RETURNING *`,
+        [name || null, category || null, description || null, address || null, latitude || null, longitude || null, website || null, phone || null, is_active ?? null, subscription_tier || null, id]
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      return res.json(result.rows[0]);
+    } catch (err: any) {
+      console.error("Admin update business error:", err.message);
+      return res.status(500).json({ error: "Failed to update business" });
+    }
+  });
+
+  app.delete("/api/admin/businesses/:id", async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const result = await pool.query(
+        `DELETE FROM partner_businesses WHERE id = $1 RETURNING id`,
+        [id]
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({ error: "Business not found" });
+      }
+      return res.json({ success: true });
+    } catch (err: any) {
+      console.error("Admin delete business error:", err.message);
+      return res.status(500).json({ error: "Failed to delete business" });
     }
   });
 

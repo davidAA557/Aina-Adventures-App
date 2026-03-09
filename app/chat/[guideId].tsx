@@ -22,6 +22,8 @@ import { apiRequest } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useProximity } from "@/contexts/ProximityContext";
+import { useSubscription, isGuideFree } from "@/lib/revenuecat";
+import PaywallModal from "@/components/PaywallModal";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 
 interface Message {
@@ -170,6 +172,8 @@ export default function ChatScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
 
   const { setActiveGuideId } = useProximity();
+  const { isSubscribed } = useSubscription();
+  const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
     if (guideId) setActiveGuideId(guideId);
@@ -181,6 +185,32 @@ export default function ChatScreen() {
     return (
       <View style={styles.container}>
         <Text style={{ color: "#FFF" }}>Guide not found</Text>
+      </View>
+    );
+  }
+
+  const guideLocked = !isSubscribed && !isGuideFree(guide.id);
+
+  if (guideLocked) {
+    return (
+      <View style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 32 }]}>
+        <Ionicons name="lock-closed" size={48} color="#FFF" style={{ marginBottom: 16 }} />
+        <Text style={{ color: "#FFF", fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 8 }}>
+          {guide.name} is a Premium Guide
+        </Text>
+        <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 24 }}>
+          Unlock all AI guides to chat with {guide.name}
+        </Text>
+        <Pressable
+          style={{ backgroundColor: "#0891B2", paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16 }}
+          onPress={() => setShowPaywall(true)}
+        >
+          <Text style={{ color: "#FFF", fontSize: 16, fontFamily: "Inter_700Bold" }}>Unlock Guides</Text>
+        </Pressable>
+        <Pressable style={{ marginTop: 16, padding: 8 }} onPress={() => router.back()}>
+          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, fontFamily: "Inter_500Medium" }}>Go Back</Text>
+        </Pressable>
+        <PaywallModal visible={showPaywall} onClose={() => setShowPaywall(false)} onSuccess={() => setShowPaywall(false)} />
       </View>
     );
   }

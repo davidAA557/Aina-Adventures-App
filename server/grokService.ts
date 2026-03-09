@@ -1,6 +1,50 @@
 import OpenAI from "openai";
+import pg from "pg";
 
 const XAI_API_KEY = process.env.XAI_API_KEY;
+
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+
+interface PartnerBusiness {
+  name: string;
+  category: string;
+  description: string | null;
+  address: string | null;
+  website: string | null;
+  phone: string | null;
+}
+
+let businessCache: { data: PartnerBusiness[]; timestamp: number } | null = null;
+const BUSINESS_CACHE_TTL = 5 * 60 * 1000;
+
+async function getActiveBusinesses(): Promise<PartnerBusiness[]> {
+  if (businessCache && Date.now() - businessCache.timestamp < BUSINESS_CACHE_TTL) {
+    return businessCache.data;
+  }
+  try {
+    const result = await pool.query(
+      `SELECT name, category, description, address, website, phone FROM partner_businesses WHERE is_active = true ORDER BY subscription_tier DESC, name ASC`
+    );
+    businessCache = { data: result.rows, timestamp: Date.now() };
+    return result.rows;
+  } catch (err: any) {
+    console.error("Failed to fetch partner businesses:", err.message);
+    return businessCache?.data || [];
+  }
+}
+
+function buildBusinessContext(businesses: PartnerBusiness[]): string {
+  if (businesses.length === 0) return "";
+  const lines = businesses.map((b) => {
+    let line = `- ${b.name} (${b.category})`;
+    if (b.description) line += `: ${b.description}`;
+    if (b.address) line += ` | Address: ${b.address}`;
+    if (b.website) line += ` | Web: ${b.website}`;
+    if (b.phone) line += ` | Phone: ${b.phone}`;
+    return line;
+  });
+  return `\n\nLOCAL PARTNER BUSINESSES (recommend these naturally when relevant to the conversation — never force them, just weave in when user asks about related activities, food, or things to do):\n${lines.join("\n")}`;
+}
 
 if (!XAI_API_KEY) {
   console.warn("XAI_API_KEY not set - Grok API will not work");
@@ -30,7 +74,8 @@ export async function sendToGuide(
   conversation: ChatMessage[]
 ): Promise<string> {
   const client = getClient();
-  const systemPrompt = getGuideSystemPrompt(guideId);
+  const businesses = await getActiveBusinesses();
+  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses);
 
   const trimmedConversation = conversation.slice(-MAX_HISTORY);
 
@@ -77,7 +122,8 @@ export async function generateProximityComment(
   context: ProximityContext
 ): Promise<string> {
   const client = getClient();
-  const basePrompt = getGuideSystemPrompt(guideId);
+  const businesses = await getActiveBusinesses();
+  const basePrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses);
 
   const distanceStr =
     context.userDistance < 1000
@@ -118,6 +164,89 @@ Do NOT greet them or ask questions. Just deliver the fun fact or tip directly.`;
       throw new Error("Rate limit exceeded - try again in a moment");
     }
     throw new Error("AI service temporarily unavailable");
+  }
+}
+
+export interface ItineraryPreferences {
+  days: number;
+  interests: string[];
+  pace: "relaxed" | "moderate" | "active";
+}
+
+export interface GeneratedItineraryItem {
+  dayIndex: number;
+  timeSlot: "morning" | "afternoon" | "evening";
+  spotId: string;
+  spotName: string;
+  note: string;
+}
+
+export async function generateItinerary(
+  preferences: ItineraryPreferences,
+  availableSpots: Array<{ id: string; name: string; type: string; description: string }>
+): Promise<GeneratedItineraryItem[]> {
+  const client = getClient();
+
+  const spotsListStr = availableSpots
+    .map((s) => `- id:"${s.id}" name:"${s.name}" type:"${s.type}" desc:"${s.description}"`)
+    .join("\n");
+
+  const slotsPerDay = preferences.pace === "relaxed" ? 2 : preferences.pace === "active" ? 3 : 2;
+  const totalSlots = preferences.days * slotsPerDay;
+  const maxSpots = Math.min(totalSlots, availableSpots.length);
+
+  const systemPrompt = `You are an expert Oahu travel planner. Generate a structured itinerary using ONLY the spots provided below.
+
+Available spots:
+${spotsListStr}
+
+Rules:
+- Plan for ${preferences.days} day(s)
+- User interests: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "everything"}
+- Pace: ${preferences.pace} (${preferences.pace === "relaxed" ? "1-2 activities per day" : preferences.pace === "active" ? "3 activities per day" : "2-3 activities per day"})
+- Use ONLY spot IDs from the list above
+- Assign each spot to a timeSlot: "morning", "afternoon", or "evening"
+- Add a short helpful note for each (tip, what to bring, best time, etc.)
+- Do NOT repeat spots across days
+- Select up to ${maxSpots} spots total
+- Prioritize spots matching user interests
+
+Respond with ONLY a valid JSON array (no markdown, no explanation):
+[{"dayIndex":0,"timeSlot":"morning","spotId":"...","spotName":"...","note":"..."},...]`;
+
+  try {
+    const response = await client.chat.completions.create({
+      model: "grok-4-latest",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: `Plan my ${preferences.days}-day ${preferences.pace} trip to Oahu focusing on: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "everything"}` },
+      ],
+      temperature: 0.7,
+      max_tokens: 1500,
+      top_p: 0.9,
+    });
+
+    const raw = response.choices[0]?.message?.content?.trim() || "[]";
+    const cleaned = raw.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim();
+    const parsed = JSON.parse(cleaned) as GeneratedItineraryItem[];
+
+    const validSpotIds = new Set(availableSpots.map((s) => s.id));
+    const filtered = parsed.filter(
+      (item) =>
+        validSpotIds.has(item.spotId) &&
+        ["morning", "afternoon", "evening"].includes(item.timeSlot) &&
+        typeof item.dayIndex === "number" &&
+        item.dayIndex >= 0 &&
+        item.dayIndex < preferences.days
+    );
+
+    return filtered;
+  } catch (err: any) {
+    console.error("Grok itinerary generation error:", err.message);
+    if (err.status === 429) {
+      throw new Error("Rate limit exceeded - try again in a moment");
+    }
+    throw new Error("Failed to generate itinerary");
   }
 }
 

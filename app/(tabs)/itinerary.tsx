@@ -10,15 +10,16 @@ import {
   Image,
   Alert,
   Modal,
+  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
-import { useItinerary, TimeSlot, ItineraryItem } from "@/contexts/ItineraryContext";
+import { useItinerary, TimeSlot, ItineraryItem, AIGeneratedItem } from "@/contexts/ItineraryContext";
 import { spots } from "@/constants/spots";
-import { getApiUrl } from "@/lib/query-client";
+import { getApiUrl, apiRequest } from "@/lib/query-client";
 
 const TIME_SLOTS: { key: TimeSlot; label: string; icon: string; color: string }[] = [
   { key: "morning", label: "Morning", icon: "sunny", color: Colors.shared.sunset },
@@ -189,15 +190,181 @@ function AddSpotSheet({
   );
 }
 
+const INTEREST_OPTIONS = [
+  { key: "Beach", label: "Beaches", icon: "beach-access" },
+  { key: "Hike", label: "Hikes", icon: "terrain" },
+  { key: "Botanical Garden", label: "Gardens", icon: "local-florist" },
+  { key: "Historical", label: "Historical", icon: "account-balance" },
+  { key: "Scenic Drive", label: "Scenic Drives", icon: "route" },
+] as const;
+
+const PACE_OPTIONS = [
+  { key: "relaxed" as const, label: "Relaxed", desc: "1-2 spots/day" },
+  { key: "moderate" as const, label: "Moderate", desc: "2-3 spots/day" },
+  { key: "active" as const, label: "Active", desc: "3 spots/day" },
+];
+
+function PlanTripSheet({
+  visible,
+  onClose,
+  onGenerate,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onGenerate: (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active" }) => void;
+}) {
+  const colors = useTheme();
+  const [tripDays, setTripDays] = useState(1);
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [pace, setPace] = useState<"relaxed" | "moderate" | "active">("moderate");
+
+  const toggleInterest = (key: string) => {
+    setSelectedInterests((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={styles.sheetOverlay} onPress={onClose}>
+        <Pressable style={[styles.sheetContent, { backgroundColor: colors.surface }]} onPress={(e) => e.stopPropagation()}>
+          <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
+          <Text style={[styles.sheetTitle, { color: colors.text }]}>Plan My Trip</Text>
+
+          <Text style={[styles.prefLabel, { color: colors.textSecondary }]}>How many days?</Text>
+          <View style={styles.daysRow}>
+            {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+              <Pressable
+                key={d}
+                style={[
+                  styles.dayChip,
+                  { borderColor: colors.border },
+                  tripDays === d && { backgroundColor: Colors.shared.ocean, borderColor: Colors.shared.ocean },
+                ]}
+                onPress={() => setTripDays(d)}
+              >
+                <Text
+                  style={[
+                    styles.dayChipText,
+                    { color: colors.text },
+                    tripDays === d && { color: "#FFF" },
+                  ]}
+                >
+                  {d}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={[styles.prefLabel, { color: colors.textSecondary }]}>Interests</Text>
+          <View style={styles.interestsGrid}>
+            {INTEREST_OPTIONS.map((opt) => {
+              const selected = selectedInterests.includes(opt.key);
+              return (
+                <Pressable
+                  key={opt.key}
+                  style={[
+                    styles.interestChip,
+                    { borderColor: colors.border },
+                    selected && { backgroundColor: Colors.shared.coral + "20", borderColor: Colors.shared.coral },
+                  ]}
+                  onPress={() => toggleInterest(opt.key)}
+                >
+                  <MaterialIcons
+                    name={opt.icon as any}
+                    size={16}
+                    color={selected ? Colors.shared.coral : colors.textSecondary}
+                  />
+                  <Text
+                    style={[
+                      styles.interestChipText,
+                      { color: colors.text },
+                      selected && { color: Colors.shared.coral },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Text style={[styles.prefLabel, { color: colors.textSecondary }]}>Pace</Text>
+          <View style={styles.paceRow}>
+            {PACE_OPTIONS.map((opt) => {
+              const selected = pace === opt.key;
+              return (
+                <Pressable
+                  key={opt.key}
+                  style={[
+                    styles.paceChip,
+                    { borderColor: colors.border },
+                    selected && { backgroundColor: Colors.shared.ocean + "18", borderColor: Colors.shared.ocean },
+                  ]}
+                  onPress={() => setPace(opt.key)}
+                >
+                  <Text
+                    style={[
+                      styles.paceChipLabel,
+                      { color: colors.text },
+                      selected && { color: Colors.shared.ocean },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                  <Text style={[styles.paceChipDesc, { color: colors.textSecondary }]}>{opt.desc}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <Pressable
+            style={styles.generateBtn}
+            onPress={() => {
+              onGenerate({ days: tripDays, interests: selectedInterests, pace });
+              onClose();
+            }}
+          >
+            <Ionicons name="sparkles" size={18} color="#FFF" />
+            <Text style={styles.generateBtnText}>Generate Itinerary</Text>
+          </Pressable>
+        </Pressable>
+      </Pressable>
+    </Modal>
+  );
+}
+
 export default function ItineraryScreen() {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { items, days, addItem, removeItem, updateNote, reorderItem, addDay, removeDay, clearAll } = useItinerary();
+  const { items, days, addItem, removeItem, updateNote, reorderItem, addDay, removeDay, clearAll, bulkAddFromAI } = useItinerary();
   const [addSheet, setAddSheet] = useState<{ dayIndex: number; timeSlot: TimeSlot } | null>(null);
+  const [planSheet, setPlanSheet] = useState(false);
+  const [generating, setGenerating] = useState(false);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const handleGenerateItinerary = async (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active" }) => {
+    setGenerating(true);
+    try {
+      const res = await apiRequest("POST", "/api/itinerary/generate", { preferences: prefs });
+      const data = await res.json();
+      const generated = data.items as AIGeneratedItem[];
+
+      if (!generated || generated.length === 0) {
+        Alert.alert("No Results", "Could not generate an itinerary. Try different preferences.");
+        return;
+      }
+
+      bulkAddFromAI(generated, prefs.days);
+    } catch (err: any) {
+      Alert.alert("Error", err.message || "Failed to generate itinerary");
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const handleClearAll = () => {
     Alert.alert("Clear Itinerary", "Remove all items from your itinerary?", [
@@ -218,7 +385,7 @@ export default function ItineraryScreen() {
     }
   };
 
-  if (items.length === 0) {
+  if (items.length === 0 && !generating) {
     return (
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={[styles.header, { paddingTop: topPadding + 12, borderBottomColor: colors.border }]}>
@@ -233,13 +400,22 @@ export default function ItineraryScreen() {
           <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
             Tap the + button on any spot from the map, or ask your guides for recommendations
           </Text>
-          <Pressable
-            style={styles.emptyAddBtn}
-            onPress={() => setAddSheet({ dayIndex: 0, timeSlot: "morning" })}
-          >
-            <Ionicons name="add" size={20} color="#FFF" />
-            <Text style={styles.emptyAddText}>Browse Spots</Text>
-          </Pressable>
+          <View style={styles.emptyActions}>
+            <Pressable
+              style={styles.emptyAddBtn}
+              onPress={() => setAddSheet({ dayIndex: 0, timeSlot: "morning" })}
+            >
+              <Ionicons name="add" size={20} color="#FFF" />
+              <Text style={styles.emptyAddText}>Browse Spots</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.emptyAddBtn, { backgroundColor: Colors.shared.ocean }]}
+              onPress={() => setPlanSheet(true)}
+            >
+              <Ionicons name="sparkles" size={18} color="#FFF" />
+              <Text style={styles.emptyAddText}>Plan My Trip</Text>
+            </Pressable>
+          </View>
         </View>
         <AddSpotSheet
           visible={!!addSheet}
@@ -248,6 +424,11 @@ export default function ItineraryScreen() {
           dayIndex={addSheet?.dayIndex ?? 0}
           timeSlot={addSheet?.timeSlot ?? "morning"}
           existingSpotIds={items.map((i) => i.spotId)}
+        />
+        <PlanTripSheet
+          visible={planSheet}
+          onClose={() => setPlanSheet(false)}
+          onGenerate={handleGenerateItinerary}
         />
       </View>
     );
@@ -262,6 +443,10 @@ export default function ItineraryScreen() {
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{items.length} spot{items.length !== 1 ? "s" : ""} · {days} day{days !== 1 ? "s" : ""}</Text>
           </View>
           <View style={styles.headerActions}>
+            <Pressable style={[styles.headerBtn, { backgroundColor: Colors.shared.ocean + "15" }]} onPress={() => setPlanSheet(true)}>
+              <Ionicons name="sparkles" size={16} color={Colors.shared.ocean} />
+              <Text style={[styles.headerBtnText, { color: Colors.shared.ocean }]}>AI Plan</Text>
+            </Pressable>
             <Pressable style={styles.headerBtn} onPress={addDay}>
               <Ionicons name="add" size={18} color={Colors.shared.coral} />
               <Text style={styles.headerBtnText}>Day</Text>
@@ -346,6 +531,22 @@ export default function ItineraryScreen() {
         timeSlot={addSheet?.timeSlot ?? "morning"}
         existingSpotIds={items.map((i) => i.spotId)}
       />
+
+      <PlanTripSheet
+        visible={planSheet}
+        onClose={() => setPlanSheet(false)}
+        onGenerate={handleGenerateItinerary}
+      />
+
+      {generating && (
+        <View style={styles.generatingOverlay}>
+          <View style={styles.generatingBox}>
+            <ActivityIndicator size="large" color={Colors.shared.ocean} />
+            <Text style={styles.generatingText}>Creating your itinerary...</Text>
+            <Text style={styles.generatingSubtext}>Our AI is planning the perfect trip</Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 }
@@ -632,5 +833,114 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: "Inter_400Regular",
     paddingVertical: 30,
+  },
+  emptyActions: {
+    flexDirection: "column",
+    gap: 12,
+    alignItems: "center",
+  },
+  prefLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+    marginBottom: 10,
+    marginTop: 16,
+  },
+  daysRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  dayChip: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1.5,
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  dayChipText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+  },
+  interestsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  interestChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1.5,
+  },
+  interestChipText: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+  },
+  paceRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  paceChip: {
+    flex: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    alignItems: "center" as const,
+  },
+  paceChipLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  paceChipDesc: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
+  },
+  generateBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: Colors.shared.ocean,
+    paddingVertical: 14,
+    borderRadius: 24,
+    marginTop: 24,
+  },
+  generateBtnText: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "#FFF",
+  },
+  generatingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    alignItems: "center" as const,
+    justifyContent: "center" as const,
+  },
+  generatingBox: {
+    backgroundColor: "#FFF",
+    borderRadius: 20,
+    padding: 32,
+    alignItems: "center" as const,
+    gap: 12,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  generatingText: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    color: "#1A1A1A",
+  },
+  generatingSubtext: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    color: "#666",
   },
 });
