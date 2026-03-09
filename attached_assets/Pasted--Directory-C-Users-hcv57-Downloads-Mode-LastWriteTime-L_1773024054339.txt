@@ -1,0 +1,51 @@
+    Directory: C:\Users\hcv57\Downloads
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----         2/17/2026  12:59 AM          54274 2025 August Monthly Summary.pdf
+-a----         2/17/2026   1:00 AM          54408 2025 December Monthly Summary.pdf
+-a----         2/17/2026  12:59 AM          54153 2025 July Monthly Summary.pdf
+-a----         2/17/2026   1:00 AM          54671 2025 November Monthly Summary.pdf
+-a----         2/17/2026   1:00 AM          54664 2025 October Monthly Summary.pdf
+-a----         2/17/2026  12:59 AM          54608 2025 September Monthly Summary.pdf
+-a----          2/1/2026   3:51 PM          20212 2026-02-02_9c760b219a332592-PDX_T887927415_invoice.pdf
+-a----          2/1/2026   3:56 PM          18513 2026-02-02_9c7612a37bdbc423-HNL_T885685548_invoice.pdf
+-a----          2/1/2026   3:56 PM          18506 2026-02-02_9c7613350aefc423-HNL_T885743480_invoice.pdf
+-a----          2/1/2026   3:58 PM          18160 2026-02-02_9c7615469902c423-HNL_T887927874_invoice.pdf
+-a----         2/17/2026   7:33 PM         204522 ADMIN0177 Transfer of ownership - Change of Beneficiary (1).pdf
+-a----          2/1/2026   3:48 PM       37321540 Avashi 1080x1920 Updated.zip
+-a----         1/31/2026   1:28 PM       33294482 Avashi 1080x1920_1.zip
+-a----         2/22/2026  11:14 PM        1276768 BraveBrowserSetup-BRV010.exe
+-a----          2/5/2026   1:36 PM       10752440 ChromeSetup (1).exe
+-a----         1/31/2026   9:05 AM       10752440 ChromeSetup.exe
+-a----         2/12/2026   7:19 PM         905626 document (1).pdf
+-a----         2/12/2026   7:22 PM         905626 document (2).pdf
+-a----         2/12/2026   7:19 PM         905626 document.pdf
+-a----         2/17/2026   1:32 AM         466468 dxweb (1).pdf
+-a----         2/17/2026   1:33 AM         466468 dxweb (2).pdf
+-a----         2/17/2026   1:31 AM         464000 dxweb.pdf
+-a----         2/18/2026  11:41 PM      979734607 Family Pack.zip
+-a----         1/31/2026   2:27 PM        1650033 grok-video-b173bd30-7ba9-4657-8130-54b784cc58bc.mp4
+-a----         2/13/2026  11:16 AM         195157 ID card Feb 13, 2026.pdf
+-a----         2/12/2026   7:26 PM        3647326 IMG_4074.jpeg
+-a----         2/12/2026   7:35 PM        5032599 IMG_4075.jpeg
+-a----          2/1/2026   4:03 PM         166353 Invoice-JAKDCGJO-0001.pdf
+-a----          2/2/2026   7:16 PM        1705094 koa_avatar1.png
+-a----          2/2/2026   6:41 PM        1455699 Leilani_avatar3.png
+-a----         2/24/2026   6:59 AM        7377528 OfficeSetup (1).exe
+-a----          2/1/2026   3:29 PM        7356024 OfficeSetup.exe
+-a----         2/12/2026   8:08 PM          17004 Place_Freeze_Success_PDF (1).pdf
+-a----         2/12/2026   8:07 PM          17004 Place_Freeze_Success_PDF.pdf
+-a----          2/1/2026   4:12 PM          26433 Receipt-2419-4975-0501.pdf
+-a----          2/1/2026   4:14 PM          25737 Receipt-2860-4552.pdf
+-a----          2/1/2026   4:04 PM         166093 Receipt-2912-6150.pdf
+-a----          2/1/2026   4:07 PM          23793 Receipt-AQHMKO-00001.pdf
+-a----          2/1/2026   4:07 PM          26948 Receipt-AQHMKO-00002.pdf
+-a----          2/1/2026   4:07 PM          28614 Receipt-AQHMKO-00003.pdf
+-a----          2/1/2026   4:08 PM          28772 Receipt-AQHMKO-00004.pdf
+-a----         2/13/2026   8:56 AM         372715 Scan Feb 13, 2026 (1).pdf
+-a----         2/13/2026   8:55 AM         372715 Scan Feb 13, 2026.pdf
+-a----          2/2/2026   4:31 PM          52706 Statement for Jan 23, 2026.pdf
+-a----         2/18/2026  11:45 PM        5154257 The-Tuttle-Rebuttals-ylseer.pdf
+-a----          2/1/2026   3:47 PM        3074719 Turtle Animation updated 2.zip
