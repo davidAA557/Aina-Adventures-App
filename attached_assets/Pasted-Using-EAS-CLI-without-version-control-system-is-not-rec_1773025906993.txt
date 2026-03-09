@@ -1,0 +1,44 @@
+Using EAS CLI without version control system is not recommended, use this mode only if you know what you are doing.
+Failed to get Git root path with `git rev-parse --show-toplevel`. Error: spawn git ENOENT
+Falling back to using current working directory as project root.
+You can set `EAS_PROJECT_ROOT` environment variable to let eas-cli know where your project is located.
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+Resolved "production" environment for the build. Learn more: https://docs.expo.dev/eas/environment-variables/#setting-the-environment-for-your-builds
+No environment variables with visibility "Plain text" and "Sensitive" found for the "production" environment on EAS.
+
+
+
+🤖 Android build
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+√ Using remote Android credentials (Expo server)
+√ Using Keystore from configuration: Build Credentials rzZhO5PZl7 (default)
+
+Compressing project files and uploading to EAS Build. Learn more: https://expo.fyi/eas-build-archive
+√ Compressed project files 3s (156 MB)
+Your project archive is 156 MB. You can reduce its size and the time it takes to upload by excluding files that are unnecessary for the build process in .easignore file. Learn more: https://expo.fyi/eas-build-archive
+√ Uploaded to EAS 9s
+√ Computed project fingerprint
+Resolved "production" environment for the build. Learn more: https://docs.expo.dev/eas/environment-variables/#setting-the-environment-for-your-builds
+No environment variables with visibility "Plain text" and "Sensitive" found for the "production" environment on EAS.
+
+
+🍏 iOS build
+The field "cli.appVersionSource" is not set, but it will be required in the future. Learn more: https://docs.expo.dev/build-reference/app-versions/
+
+Compressing project files and uploading to EAS Build. Learn more: https://expo.fyi/eas-build-archive
+√ Compressed project files 3s (156 MB)
+Your project archive is 156 MB. You can reduce its size and the time it takes to upload by excluding files that are unnecessary for the build process in .easignore file. Learn more: https://expo.fyi/eas-build-archive
+√ Uploaded to EAS 7s
+√ Computed project fingerprint
+
+See 🤖 Android logs: https://expo.dev/accounts/hcv.577/projects/aina-adventures/builds/4f0949dd-ca8d-413c-918b-591fe2794119
+See 🍏 iOS logs: https://expo.dev/accounts/hcv.577/projects/aina-adventures/builds/e0bfd40c-dc2d-4666-8af4-671e50842aff
+
+× 🤖 Android build - status: failed
+  🍏 iOS build - status: failed
+🤖 Android build failed:
+Unknown error. See logs of the Prepare project build phase for more information.
+
+🍏 iOS build failed:
+Unknown error. See logs of the Prebuild build phase for more information.
