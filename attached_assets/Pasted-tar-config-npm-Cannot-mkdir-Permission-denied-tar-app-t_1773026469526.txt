@@ -1,0 +1,321 @@
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/+native-intent.tsx: Cannot open: Permission denied
+tar: app/+not-found.tsx: Cannot open: Permission denied
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/_layout.tsx: Cannot open: Permission denied
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: components/EnRouteOverlay.tsx: Cannot open: Permission denied
+tar: components/ErrorBoundary.tsx: Cannot open: Permission denied
+tar: components/ErrorFallback.tsx: Cannot open: Permission denied
+tar: components/GuideCard.tsx: Cannot open: Permission denied
+tar: components/KeyboardAwareScrollViewCompat.tsx: Cannot open: Permission denied
+tar: components/MapContainer.tsx: Cannot open: Permission denied
+tar: components/MapContainer.web.tsx: Cannot open: Permission denied
+tar: constants/colors.ts: Cannot open: Permission denied
+tar: constants/guides.ts: Cannot open: Permission denied
+tar: constants/spots.ts: Cannot open: Permission denied
+tar: constants/theme.ts: Cannot open: Permission denied
+tar: contexts/ItineraryContext.tsx: Cannot open: Permission denied
+tar: contexts/ProximityContext.tsx: Cannot open: Permission denied
+tar: contexts/SettingsContext.tsx: Cannot open: Permission denied
+tar: lib/query-client.ts: Cannot open: Permission denied
+tar: lib/useVoiceAgent.ts: Cannot open: Permission denied
+tar: public/pcm-processor-worklet.js: Cannot open: Permission denied
+tar: shared/schema.ts: Cannot open: Permission denied
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/index.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/itinerary.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/map.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/settings.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/_layout.tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/[guideId].tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/_layout.tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/[spotId].tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/_layout.tsx: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-background.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-foreground.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-monochrome.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/asahi.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/favicon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/icon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+
+tar: assets/images/koa.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/leilani.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/pono.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/splash-icon.png: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/asahi-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/koa-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir
+: Permission denied
+tar: assets/videos/leilani-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+
+tar: assets/videos/pono-loop.mp4: Cannot open: No such file or directory
+tar: .config/npm/node_global: Cannot mkdir
+: No such file or directory
+tar: .config/npm/node_global/lib: Cannot mkdir: No such file or directory
+tar:
+Exiting with failure status due to previous errors
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/+native-intent.tsx: Cannot open: Permission denied
+tar: app/+not-found.tsx: Cannot open: Permission denied
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/_layout.tsx: Cannot open: Permission denied
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: components/EnRouteOverlay.tsx: Cannot open: Permission denied
+tar: components/ErrorBoundary.tsx: Cannot open: Permission denied
+tar: components/ErrorFallback.tsx: Cannot open: Permission denied
+tar: components/GuideCard.tsx: Cannot open: Permission denied
+tar: components/KeyboardAwareScrollViewCompat.tsx: Cannot open: Permission denied
+tar: components/MapContainer.tsx: Cannot open: Permission denied
+tar: components/MapContainer.web.tsx: Cannot open: Permission denied
+tar: constants/colors.ts: Cannot open: Permission denied
+tar: constants/guides.ts: Cannot open: Permission denied
+tar: constants/spots.ts: Cannot open: Permission denied
+tar: constants/theme.ts: Cannot open: Permission denied
+tar: contexts/ItineraryContext.tsx: Cannot open: Permission denied
+tar: contexts/ProximityContext.tsx: Cannot open: Permission denied
+tar: contexts/SettingsContext.tsx: Cannot open: Permission denied
+tar: lib/query-client.ts: Cannot open: Permission denied
+tar: lib/useVoiceAgent.ts: Cannot open: Permission denied
+tar: public/pcm-processor-worklet.js: Cannot open: Permission denied
+tar: shared/schema.ts: Cannot open: Permission denied
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/index.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/itinerary.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/map.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/settings.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/_layout.tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/[guideId].tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/_layout.tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/[spotId].tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/_layout.tsx: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-background.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-foreground.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-monochrome.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/asahi.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/favicon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/icon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/koa.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/leilani.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/pono.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/splash-icon.png: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/asahi-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/koa-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/leilani-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/pono-loop.mp4: Cannot open: No such file or directory
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: .config/npm/node_global/lib: Cannot mkdir: No such file or directory
+tar: Exiting with failure status due to previous errors
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/+native-intent.tsx: Cannot open: Permission denied
+tar: app/+not-found.tsx: Cannot open: Permission denied
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/spot: Cannot mkdir
+: Permission denied
+tar: app/_layout.tsx: Cannot open: Permission denied
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: components/EnRouteOverlay.tsx: Cannot open: Permission denied
+tar: components/ErrorBoundary.tsx: Cannot open: Permission denied
+tar: components/ErrorFallback.tsx: Cannot open: Permission denied
+tar: components/GuideCard.tsx: Cannot open: Permission denied
+tar: components/KeyboardAwareScrollViewCompat.tsx: Cannot open: Permission denied
+tar: components/MapContainer.tsx: Cannot open: Permission denied
+tar: components/MapContainer.web.tsx: Cannot open: Permission denied
+tar: constants/colors.ts: Cannot open: Permission denied
+tar: constants/guides.ts: Cannot open: Permission denied
+tar: constants/spots.ts: Cannot open: Permission denied
+tar: constants/theme.ts: Cannot open: Permission denied
+tar: contexts/ItineraryContext.tsx: Cannot open: Permission denied
+tar: contexts/ProximityContext.tsx: Cannot open: Permission denied
+tar: contexts/SettingsContext.tsx: Cannot open: Permission denied
+tar: lib/query-client.ts: Cannot open: Permission denied
+tar: lib/useVoiceAgent.ts: Cannot open: Permission denied
+tar: public/pcm-processor-worklet.js: Cannot open: Permission denied
+tar: shared/schema.ts: Cannot open: Permission denied
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/index.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/itinerary.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/map.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/settings.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/_layout.tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/[guideId].tsx: Cannot open
+: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/_layout.tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/[spotId].tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/_layout.tsx: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-background.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-foreground.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-monochrome.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/asahi.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/favicon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/icon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/koa.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/leilani.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/pono.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/splash-icon.png: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/asahi-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/koa-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/leilani-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/pono-loop.mp4: Cannot open: No such file or directory
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: .config/npm/node_global/lib: Cannot mkdir: No such file or directory
+tar: Exiting with failure status due to previous errors
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/+native-intent.tsx: Cannot open: Permission denied
+tar: app/+not-found.tsx: Cannot open: Permission denied
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/spot: Cannot mkdir: Permission denied
+tar:
+app/_layout.tsx: Cannot open: Permission denied
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: components/EnRouteOverlay.tsx: Cannot open: Permission denied
+tar: components/ErrorBoundary.tsx: Cannot open: Permission denied
+tar: components/ErrorFallback.tsx: Cannot open: Permission denied
+tar: components/GuideCard.tsx: Cannot open: Permission denied
+tar: components/KeyboardAwareScrollViewCompat.tsx: Cannot open: Permission denied
+tar: components/MapContainer.tsx: Cannot open: Permission denied
+tar: components/MapContainer.web.tsx: Cannot open: Permission denied
+tar: constants/colors.ts: Cannot open: Permission denied
+tar: constants/guides.ts: Cannot open: Permission denied
+tar: constants/spots.ts: Cannot open: Permission denied
+tar: constants/theme.ts: Cannot open: Permission denied
+tar: contexts/ItineraryContext.tsx: Cannot open: Permission denied
+tar: contexts/ProximityContext.tsx: Cannot open: Permission denied
+tar: contexts/SettingsContext.tsx: Cannot open: Permission denied
+tar: lib/query-client.ts: Cannot open: Permission denied
+tar: lib/useVoiceAgent.ts: Cannot open: Permission denied
+tar: public/pcm-processor-worklet.js: Cannot open: Permission denied
+tar: shared/schema.ts: Cannot open: Permission denied
+tar: .config/npm: Cannot mkdir: Permission denied
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/index.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/itinerary.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/map.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/settings.tsx: Cannot open: No such file or directory
+tar: app/(tabs): Cannot mkdir: Permission denied
+tar: app/(tabs)/_layout.tsx: Cannot open: No such file or directory
+tar:
+app/chat: Cannot mkdir: Permission denied
+tar: app/chat/[guideId].tsx: Cannot open: No such file or directory
+tar: app/chat: Cannot mkdir: Permission denied
+tar: app/chat/_layout.tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/[spotId].tsx: Cannot open: No such file or directory
+tar: app/spot: Cannot mkdir: Permission denied
+tar: app/spot/_layout.tsx: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-background.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-foreground.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/android-icon-monochrome.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/asahi.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/favicon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/icon.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/koa.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/leilani.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/pono.png: Cannot open: No such file or directory
+tar: assets/images: Cannot mkdir: Permission denied
+tar: assets/images/splash-icon.png: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/asahi-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/koa-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/leilani-loop.mp4: Cannot open: No such file or directory
+tar: assets/videos: Cannot mkdir: Permission denied
+tar: assets/videos/pono-loop.mp4: Cannot open: No such file or directory
+tar: .config/npm/node_global: Cannot mkdir: No such file or directory
+tar: .config/npm/node_global/lib: Cannot mkdir: No such file or directory
+tar: Exiting with failure status due to previous errors
