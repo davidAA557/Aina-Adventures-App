@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { spots, spotCategories, Spot } from "@/constants/spots";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, flyToSpot, resetMapView, flyToUserLocation } from "@/components/MapContainer";
 import { getApiUrl } from "@/lib/query-client";
@@ -118,7 +118,11 @@ export default function MapScreen() {
     (app) => app.platforms.includes(Platform.OS)
   );
 
-  const { setNavigationTarget, isTracking: proximityTracking, userLocation } = useProximity();
+  const { setNavigationTarget, isTracking: proximityTracking, userLocation, startTracking } = useProximity();
+
+  useEffect(() => {
+    startTracking();
+  }, []);
 
   const openDirections = async (mapApp: typeof mapsApps[0]) => {
     if (!selectedSpot) return;

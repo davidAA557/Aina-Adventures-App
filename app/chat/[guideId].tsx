@@ -245,9 +245,110 @@ export default function ChatScreen() {
   });
 
   const [isSpeakingTTS, setIsSpeakingTTS] = useState(false);
+  const [ttsMuted, setTtsMuted] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [showVoiceWebView, setShowVoiceWebView] = useState(false);
   const recordingRef = useRef<any>(null);
+
+  const speakReply = useCallback((text: string) => {
+    if (Platform.OS === "web" || ttsMuted) return;
+    Speech.stop();
+    setIsSpeakingTTS(true);
+    Speech.speak(text, {
+      language: "en-US",
+      pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
+      rate: 0.9,
+      onDone: () => setIsSpeakingTTS(false),
+      onStopped: () => setIsSpeakingTTS(false),
+      onError: () => setIsSpeakingTTS(false),
+    });
+  }, [guide.id, ttsMuted]);
+
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
+  const topPadding = Platform.OS === "web" ? 67 : insets.top;
+  const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
+
+  const sendText = useCallback(async (text: string) => {
+    if (!text || isLoading) return;
+
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
+    const msgId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+    const userMsg: Message = {
+      id: msgId + "-u",
+      text,
+      sender: "user",
+      timestamp: Date.now(),
+    };
+
+    setMessages((prev) => [userMsg, ...prev]);
+    setInputText("");
+    setIsLoading(true);
+
+    conversationRef.current.push({ role: "user", content: text });
+
+    try {
+      const response = await apiRequest("POST", "/api/chat", {
+        guideId: guide.id,
+        messages: conversationRef.current,
+      });
+
+      const data = await response.json();
+      const replyText = data.reply || "Hmm, try ask me again yeah?";
+
+      conversationRef.current.push({ role: "assistant", content: replyText });
+
+      const guideMsg: Message = {
+        id: msgId + "-g",
+        text: replyText,
+        sender: "guide",
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [guideMsg, ...prev]);
+      speakReply(replyText);
+    } catch (err: any) {
+      console.error("Chat error:", err.message);
+
+      let fallbackReply: string;
+      const errMsg = err.message || "";
+
+      if (errMsg.includes("daily_limit") || errMsg.includes("429")) {
+        fallbackReply = `You've reached your daily free message limit (20/day). Subscribe to get unlimited messages with all guides!`;
+        setDailyLimitReached(true);
+      } else if (errMsg.includes("premium_required") || errMsg.includes("403")) {
+        fallbackReply = `${guide.name} is a premium guide. Subscribe to unlock all guides!`;
+      } else {
+        fallbackReply = guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
+      }
+
+      conversationRef.current.push({ role: "assistant", content: fallbackReply });
+
+      const guideMsg: Message = {
+        id: msgId + "-g",
+        text: fallbackReply,
+        sender: "guide",
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [guideMsg, ...prev]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [guide, isLoading, speakReply]);
+
+  const sendMessage = useCallback(async () => {
+    const text = inputText.trim();
+    if (text) await sendText(text);
+  }, [inputText, sendText]);
 
   const startRecording = useCallback(async () => {
     if (Platform.OS === "web") return;
@@ -321,109 +422,13 @@ export default function ChatScreen() {
       if (response.ok) {
         const data = await response.json();
         if (data.text && data.text.trim()) {
-          setInputText(data.text.trim());
+          sendText(data.text.trim());
         }
       }
     } catch (e) {
       console.error("Transcription error:", e);
     }
-  }, []);
-
-  const speakReply = useCallback((text: string) => {
-    if (Platform.OS === "web") return;
-    Speech.stop();
-    setIsSpeakingTTS(true);
-    Speech.speak(text, {
-      language: "en-US",
-      pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
-      rate: 0.9,
-      onDone: () => setIsSpeakingTTS(false),
-      onStopped: () => setIsSpeakingTTS(false),
-      onError: () => setIsSpeakingTTS(false),
-    });
-  }, [guide.id]);
-
-  useEffect(() => {
-    return () => {
-      Speech.stop();
-    };
-  }, []);
-
-  const topPadding = Platform.OS === "web" ? 67 : insets.top;
-  const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
-
-  const sendMessage = useCallback(async () => {
-    const text = inputText.trim();
-    if (!text || isLoading) return;
-
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    }
-
-    const msgId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-
-    const userMsg: Message = {
-      id: msgId + "-u",
-      text,
-      sender: "user",
-      timestamp: Date.now(),
-    };
-
-    setMessages((prev) => [userMsg, ...prev]);
-    setInputText("");
-    setIsLoading(true);
-
-    conversationRef.current.push({ role: "user", content: text });
-
-    try {
-      const response = await apiRequest("POST", "/api/chat", {
-        guideId: guide.id,
-        messages: conversationRef.current,
-      });
-
-      const data = await response.json();
-      const replyText = data.reply || "Hmm, try ask me again yeah?";
-
-      conversationRef.current.push({ role: "assistant", content: replyText });
-
-      const guideMsg: Message = {
-        id: msgId + "-g",
-        text: replyText,
-        sender: "guide",
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => [guideMsg, ...prev]);
-      speakReply(replyText);
-    } catch (err: any) {
-      console.error("Chat error:", err.message);
-
-      let fallbackReply: string;
-      const errMsg = err.message || "";
-
-      if (errMsg.includes("daily_limit") || errMsg.includes("429")) {
-        fallbackReply = `You've reached your daily free message limit (20/day). Subscribe to get unlimited messages with all guides!`;
-        setDailyLimitReached(true);
-      } else if (errMsg.includes("premium_required") || errMsg.includes("403")) {
-        fallbackReply = `${guide.name} is a premium guide. Subscribe to unlock all guides!`;
-      } else {
-        fallbackReply = guide.echoReplies[Math.floor(Math.random() * guide.echoReplies.length)];
-      }
-
-      conversationRef.current.push({ role: "assistant", content: fallbackReply });
-
-      const guideMsg: Message = {
-        id: msgId + "-g",
-        text: fallbackReply,
-        sender: "guide",
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => [guideMsg, ...prev]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [inputText, guide, isLoading, speakReply]);
+  }, [sendText]);
 
   const renderListHeader = useCallback(() => {
     if (!isLoading) return null;
@@ -439,11 +444,6 @@ export default function ChatScreen() {
   }, [voiceAgent]);
 
   const toggleMode = useCallback(() => {
-    if (Platform.OS !== "web") {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      setShowVoiceWebView(true);
-      return;
-    }
     if (chatMode === "voice" && voiceAgent.status === "active") {
       voiceAgent.disconnect();
     }
@@ -522,15 +522,24 @@ export default function ChatScreen() {
             <Pressable
               style={[
                 styles.modeToggle,
-                { backgroundColor: "rgba(255,255,255,0.1)" },
+                {
+                  backgroundColor: ttsMuted
+                    ? "rgba(255,255,255,0.05)"
+                    : guide.color + "30",
+                },
               ]}
               onPress={() => {
-                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                setShowVoiceWebView(true);
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (!ttsMuted) Speech.stop();
+                setTtsMuted((m) => !m);
               }}
               hitSlop={8}
             >
-              <Ionicons name="call" size={18} color="#FFFFFF" />
+              <Ionicons
+                name={ttsMuted ? "volume-mute" : "volume-high"}
+                size={18}
+                color={ttsMuted ? "rgba(255,255,255,0.3)" : "#FFFFFF"}
+              />
             </Pressable>
           )}
         </View>
