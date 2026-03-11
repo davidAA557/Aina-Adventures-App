@@ -18,6 +18,20 @@ const PROXIMITY_DAILY_LIMIT = 100;
 let weatherCache: { data: any; timestamp: number } | null = null;
 const CACHE_TTL = 10 * 60 * 1000;
 
+const TTS_VOICE_MAP: Record<string, string> = {
+  pono: "Ara",
+  asahi: "Eve",
+  leilani: "Sal",
+  koa: "Leo",
+};
+const ttsAudioCache = new Map<string, { buffer: Buffer; expires: number }>();
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, entry] of ttsAudioCache) {
+    if (now > entry.expires) ttsAudioCache.delete(id);
+  }
+}, 60_000);
+
 const uploadsDir = path.resolve(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -142,6 +156,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Spot weather API error:", err.message);
       return res.status(500).json({ error: err.message || "Failed to fetch spot weather" });
     }
+  });
+
+  app.post("/api/tts", async (req: Request, res: Response) => {
+    try {
+      const { text, guideId } = req.body;
+      if (!text || typeof text !== "string") return res.status(400).json({ error: "text required" });
+
+      const voiceId = TTS_VOICE_MAP[guideId as string] || "Ara";
+      const cleanText = text.replace(/\*\*(.*?)\*\*/g, "$1").slice(0, 4096);
+
+      const xaiRes = await fetch("https://api.x.ai/v1/audio/speech", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "grok-tts-audio-preview",
+          input: cleanText,
+          voice: voiceId,
+          response_format: "mp3",
+          speed: 1.0,
+        }),
+      });
+
+      if (!xaiRes.ok) {
+        const errText2 = await xaiRes.text();
+        console.error("xAI TTS v1 error:", xaiRes.status, errText2);
+        const xaiRes2 = await fetch("https://api.x.ai/v1/tts", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            text: cleanText,
+            voice_id: voiceId,
+            output_format: { codec: "mp3", sample_rate: 44100, bit_rate: 128000 },
+          }),
+        });
+        if (!xaiRes2.ok) {
+          const errText3 = await xaiRes2.text();
+          console.error("xAI TTS v2 error:", xaiRes2.status, errText3);
+          return res.status(502).json({ error: "TTS service unavailable" });
+        }
+        const audioBuffer2 = Buffer.from(await xaiRes2.arrayBuffer());
+        const id2 = crypto.randomBytes(16).toString("hex");
+        ttsAudioCache.set(id2, { buffer: audioBuffer2, expires: Date.now() + 5 * 60 * 1000 });
+        return res.json({ audioUrl: `/api/tts/audio/${id2}` });
+      }
+
+      const audioBuffer = Buffer.from(await xaiRes.arrayBuffer());
+      const id = crypto.randomBytes(16).toString("hex");
+      ttsAudioCache.set(id, { buffer: audioBuffer, expires: Date.now() + 5 * 60 * 1000 });
+      return res.json({ audioUrl: `/api/tts/audio/${id}` });
+    } catch (err: any) {
+      console.error("TTS route error:", err.message);
+      return res.status(500).json({ error: "TTS failed" });
+    }
+  });
+
+  app.get("/api/tts/audio/:id", (req: Request, res: Response) => {
+    const entry = ttsAudioCache.get(req.params.id);
+    if (!entry || Date.now() > entry.expires) {
+      return res.status(404).json({ error: "Audio not found or expired" });
+    }
+    res.set("Content-Type", "audio/mpeg");
+    res.set("Cache-Control", "no-store");
+    res.send(entry.buffer);
   });
 
   const FREE_GUIDE_ID = "pono";

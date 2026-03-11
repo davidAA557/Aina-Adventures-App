@@ -54,6 +54,14 @@ function findMentionedSpots(text: string) {
   });
 }
 
+function stripSpeechTags(text: string): string {
+  return text
+    .replace(/\[[\w-]+\]/g, "")
+    .replace(/<\/?[\w-]+>/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function MessageBubble({
   message,
   guide,
@@ -67,6 +75,7 @@ function MessageBubble({
 }) {
   const isUser = message.sender === "user";
   const mentioned = !isUser ? findMentionedSpots(message.text) : [];
+  const displayText = isUser ? message.text : stripSpeechTags(message.text);
 
   return (
     <View style={[styles.bubbleRow, isUser ? styles.bubbleRowUser : styles.bubbleRowGuide]}>
@@ -81,7 +90,7 @@ function MessageBubble({
         {!isUser && (
           <Text style={[styles.bubbleName, { color: guide.color }]}>{guide.name}</Text>
         )}
-        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{message.text}</Text>
+        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{displayText}</Text>
         {mentioned.length > 0 && onAddToItinerary && (
           <View style={styles.spotChips}>
             {mentioned.map((spot) => {
@@ -249,26 +258,59 @@ export default function ChatScreen() {
   const [isRecording, setIsRecording] = useState(false);
   const [showVoiceWebView, setShowVoiceWebView] = useState(false);
   const recordingRef = useRef<any>(null);
+  const soundRef = useRef<any>(null);
 
-  const speakReply = useCallback((text: string) => {
-    if (Platform.OS === "web" || ttsMuted) return;
+  const stopCurrentSound = useCallback(async () => {
+    if (soundRef.current) {
+      try {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+      } catch {}
+      soundRef.current = null;
+    }
     Speech.stop();
+  }, []);
+
+  const speakReply = useCallback(async (text: string) => {
+    if (Platform.OS === "web" || ttsMuted) return;
+    await stopCurrentSound();
     setIsSpeakingTTS(true);
-    Speech.speak(text, {
-      language: "en-US",
-      pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
-      rate: 0.9,
-      onDone: () => setIsSpeakingTTS(false),
-      onStopped: () => setIsSpeakingTTS(false),
-      onError: () => setIsSpeakingTTS(false),
-    });
-  }, [guide.id, ttsMuted]);
+
+    try {
+      const ttsUrl = new URL("/api/tts", getApiUrl()).toString();
+      const ttsRes = await apiRequest("POST", ttsUrl, { text, guideId: guide.id });
+      const { audioUrl } = await ttsRes.json();
+
+      const { Audio } = await import("expo-av");
+      await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, allowsRecordingIOS: false });
+      const fullAudioUrl = new URL(audioUrl, getApiUrl()).toString();
+      const { sound } = await Audio.Sound.createAsync({ uri: fullAudioUrl }, { shouldPlay: true });
+      soundRef.current = sound;
+      sound.setOnPlaybackStatusUpdate((status: any) => {
+        if (status.isLoaded && status.didJustFinish) {
+          setIsSpeakingTTS(false);
+          sound.unloadAsync().catch(() => {});
+          soundRef.current = null;
+        }
+      });
+    } catch (e) {
+      console.warn("xAI TTS failed, using device TTS:", e);
+      Speech.speak(stripSpeechTags(text), {
+        language: "en-US",
+        pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
+        rate: 0.9,
+        onDone: () => setIsSpeakingTTS(false),
+        onStopped: () => setIsSpeakingTTS(false),
+        onError: () => setIsSpeakingTTS(false),
+      });
+    }
+  }, [guide.id, ttsMuted, stopCurrentSound]);
 
   useEffect(() => {
     return () => {
-      Speech.stop();
+      stopCurrentSound();
     };
-  }, []);
+  }, [stopCurrentSound]);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
@@ -531,7 +573,7 @@ export default function ChatScreen() {
               ]}
               onPress={() => {
                 Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                if (!ttsMuted) Speech.stop();
+                if (!ttsMuted) stopCurrentSound();
                 setTtsMuted((m) => !m);
               }}
               hitSlop={8}
