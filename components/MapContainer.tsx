@@ -1,8 +1,10 @@
-import { StyleSheet } from "react-native";
-import MapView, { Marker } from "react-native-maps";
-import { forwardRef, useImperativeHandle, useRef } from "react";
+import { StyleSheet, View, Platform } from "react-native";
+import MapView, { Marker, PROVIDER_DEFAULT } from "react-native-maps";
+import { useRef, useEffect } from "react";
 import Colors from "@/constants/colors";
 import { Spot } from "@/constants/spots";
+
+let mapRef: MapView | null = null;
 
 function getTypeColor(type: string) {
   switch (type) {
@@ -20,10 +22,19 @@ interface Props {
   userLocation?: { latitude: number; longitude: number } | null;
 }
 
-export const MapContainer = ({ filteredSpots, onSpotSelect }: Props) => {
+export const MapContainer = ({ filteredSpots, onSpotSelect, userLocation }: Props) => {
+  const ref = useRef<MapView>(null);
+
+  useEffect(() => {
+    mapRef = ref.current;
+    return () => { mapRef = null; };
+  }, []);
+
   return (
     <MapView
+      ref={ref}
       style={StyleSheet.absoluteFillObject}
+      provider={PROVIDER_DEFAULT}
       initialRegion={{
         latitude: 21.4389,
         longitude: -157.9561,
@@ -50,10 +61,28 @@ export const MapContainer = ({ filteredSpots, onSpotSelect }: Props) => {
 };
 
 export function flyToSpot(lat: number, lng: number) {
+  mapRef?.animateToRegion({
+    latitude: lat,
+    longitude: lng,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+  }, 800);
 }
 
 export function resetMapView() {
+  mapRef?.animateToRegion({
+    latitude: 21.4389,
+    longitude: -157.9561,
+    latitudeDelta: 0.55,
+    longitudeDelta: 0.55,
+  }, 800);
 }
 
 export function flyToUserLocation(lat: number, lng: number) {
+  mapRef?.animateToRegion({
+    latitude: lat,
+    longitude: lng,
+    latitudeDelta: 0.015,
+    longitudeDelta: 0.015,
+  }, 800);
 }

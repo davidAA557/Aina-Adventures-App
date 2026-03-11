@@ -172,6 +172,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  const audioUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 5 * 1024 * 1024 },
+  });
+
+  app.post("/api/transcribe", audioUpload.single("audio"), async (req: Request, res: Response) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No audio file provided" });
+      }
+
+      const XAI_API_KEY = process.env.XAI_API_KEY;
+      if (!XAI_API_KEY) {
+        return res.status(500).json({ error: "API key not configured" });
+      }
+
+      const base64Audio = req.file.buffer.toString("base64");
+      const mimeType = req.file.mimetype || "audio/mp4";
+
+      const response = await fetch("https://api.x.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${XAI_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "grok-4-latest",
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "audio_url",
+                  audio_url: {
+                    url: `data:${mimeType};base64,${base64Audio}`,
+                  },
+                },
+                {
+                  type: "text",
+                  text: "Transcribe exactly what is said in this audio. Return ONLY the transcribed text, nothing else. No quotes, no explanations. If you cannot understand the audio, return an empty string.",
+                },
+              ],
+            },
+          ],
+          temperature: 0,
+        }),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        console.error("Transcription API error:", errText);
+        return res.status(500).json({ error: "Transcription failed" });
+      }
+
+      const data = await response.json() as any;
+      const text = data.choices?.[0]?.message?.content?.trim() || "";
+
+      return res.json({ text });
+    } catch (err: any) {
+      console.error("Transcription error:", err.message);
+      return res.status(500).json({ error: "Transcription failed" });
+    }
+  });
+
   app.post("/api/chat", async (req: Request, res: Response) => {
     try {
       const { guideId, messages } = req.body;

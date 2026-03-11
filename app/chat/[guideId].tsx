@@ -18,7 +18,7 @@ import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
-import { apiRequest } from "@/lib/query-client";
+import { apiRequest, getApiUrl } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useProximity } from "@/contexts/ProximityContext";
@@ -244,6 +244,88 @@ export default function ChatScreen() {
   });
 
   const [isSpeakingTTS, setIsSpeakingTTS] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const recordingRef = useRef<any>(null);
+
+  const startRecording = useCallback(async () => {
+    if (Platform.OS === "web") return;
+    try {
+      Speech.stop();
+      const { Audio } = await import("expo-av");
+      const permission = await Audio.requestPermissionsAsync();
+      if (!permission.granted) return;
+
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      const { recording } = await Audio.Recording.createAsync({
+        android: {
+          extension: ".m4a",
+          outputFormat: 2,
+          audioEncoder: 3,
+          sampleRate: 16000,
+          numberOfChannels: 1,
+          bitRate: 64000,
+        },
+        ios: {
+          extension: ".m4a",
+          outputFormat: "aac",
+          audioQuality: 96,
+          sampleRate: 16000,
+          numberOfChannels: 1,
+          bitRate: 64000,
+        },
+        web: {},
+      } as any);
+
+      recordingRef.current = recording;
+      setIsRecording(true);
+    } catch (e) {
+      console.error("Recording error:", e);
+    }
+  }, []);
+
+  const stopRecordingAndTranscribe = useCallback(async () => {
+    if (!recordingRef.current) return;
+    try {
+      setIsRecording(false);
+      await recordingRef.current.stopAndUnloadAsync();
+      const uri = recordingRef.current.getURI();
+      recordingRef.current = null;
+
+      if (!uri) return;
+
+      const { Audio } = await import("expo-av");
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+      });
+
+      const formData = new FormData();
+      formData.append("audio", {
+        uri,
+        type: "audio/m4a",
+        name: "recording.m4a",
+      } as any);
+
+      const baseUrl = getApiUrl();
+      const response = await fetch(new URL("/api/transcribe", baseUrl).toString(), {
+        method: "POST",
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.text && data.text.trim()) {
+          setInputText(data.text.trim());
+        }
+      }
+    } catch (e) {
+      console.error("Transcription error:", e);
+    }
+  }, []);
 
   const speakReply = useCallback((text: string) => {
     if (Platform.OS === "web") return;
@@ -474,16 +556,34 @@ export default function ChatScreen() {
                 </Pressable>
               ) : (
                 <View style={styles.inputWrapper}>
+                  {Platform.OS !== "web" && (
+                    <Pressable
+                      style={[
+                        styles.micInputButton,
+                        {
+                          backgroundColor: isRecording ? "#FF4444" : "rgba(255,255,255,0.1)",
+                        },
+                      ]}
+                      onPress={isRecording ? stopRecordingAndTranscribe : startRecording}
+                      hitSlop={6}
+                    >
+                      <Ionicons
+                        name={isRecording ? "stop" : "mic"}
+                        size={20}
+                        color={isRecording ? "#FFFFFF" : "rgba(255,255,255,0.7)"}
+                      />
+                    </Pressable>
+                  )}
                   <TextInput
                     style={styles.input}
-                    placeholder={`Message ${guide.name}...`}
+                    placeholder={isRecording ? "Listening..." : `Message ${guide.name}...`}
                     placeholderTextColor="rgba(255,255,255,0.5)"
                     value={inputText}
                     onChangeText={setInputText}
                     multiline
                     maxLength={500}
                     returnKeyType="default"
-                    editable={!isLoading}
+                    editable={!isLoading && !isRecording}
                   />
                   <Pressable
                     style={[
@@ -731,6 +831,14 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     maxHeight: 100,
     paddingVertical: Platform.OS === "web" ? 8 : 6,
+  },
+  micInputButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 6,
   },
   sendButton: {
     width: 34,
