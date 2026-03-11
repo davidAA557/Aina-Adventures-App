@@ -1,0 +1,36 @@
+No, this code won't make your avatar behave like Grok's avatar (with live animated talking face synced to voice).
+This useVoiceAgent hook implements real-time voice chat via xAI's Realtime WebSocket API (wss://api.x.ai/v1/realtime) – text-to-speech + speech-to-text + interruption handling. It gives audio conversation with Grok-style responses (history facts, fun facts, Hawaii-specific info for your guides like Pono), but no visual avatar animation.
+Why the TestFlight error "Voice chat requires a browser" occurs:
+
+The hook explicitly checks if (Platform.OS !== "web") and sets error: "Voice chat requires a browser. Open the web version to talk with your guide."
+xAI's Realtime Voice API uses WebSocket + Web Audio API + MediaStream (navigator.mediaDevices.getUserMedia) – these work natively in browsers but not reliably in React Native iOS/Android without heavy polyfills or native modules.
+Expo's Audio API exists, but:
+No full Web AudioContext equivalent
+AudioWorklet not supported
+PCM processing + real-time streaming needs custom native code or third-party libs (not trivial in Expo managed workflow)
+
+So on TestFlight (iOS native build), it hits the Platform.OS check and shows the error.
+
+Options to fix / get voice working (prioritize MVP)
+Option 1: Web-only for voice (recommended now – fastest, no native rework)
+
+Keep voice chat web-only (PWA or browser access).
+In app: Add button "Talk to Pono (Web)" → open Linking.openURL("https://your-replit-web-url") or embed WebView.
+TestFlight build can stay as-is for other features (maps, itineraries, offline downloads).
+Voice works perfectly in Safari/Chrome with mic + speaker.
+Progress: Launch MVP on web first → add native voice later.
+
+Option 2: Disable voice in native builds (quick patch to unblock testing)
+
+Comment out or remove the if (Platform.OS !== "web") block.
+Or wrap voice UI/button in <Platform.OS === 'web' ? ... : null> or show disabled state with tooltip "Voice coming soon – use web version".
+Re-build: eas build --platform ios --profile preview
+Upload new build to TestFlight → test non-voice features (avatars, GPS triggers, etc.).
+This lets you verify if old avatars/pics load without crash.
+
+Option 3: Native voice – more complex (defer for v2)
+
+Switch to Expo dev client + custom native modules (e.g., react-native-audio-api or expo-av for PCM capture).
+Proxy WebSocket through your backend (to hide token).
+Use libraries like react-native-webrtc or custom AudioWorklet polyfill – but Expo managed won't support; needs ejected or dev client.
+High effort – not MVP-friendly.
