@@ -1,7 +1,7 @@
 import { StyleSheet, View, Platform } from "react-native";
 import { Image } from "expo-image";
 import { Video, ResizeMode } from "expo-av";
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Guide } from "@/constants/guides";
 
 interface AnimatedGuideAvatarProps {
@@ -16,16 +16,19 @@ export default function AnimatedGuideAvatar({
   isListening,
 }: AnimatedGuideAvatarProps) {
   const videoRef = useRef<Video>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   useEffect(() => {
     if (videoRef.current) {
-      videoRef.current.playAsync();
+      videoRef.current.playAsync().catch(() => setVideoFailed(true));
     }
   }, []);
 
+  const showImage = Platform.OS === "web" || videoFailed || !guide.video;
+
   return (
     <View style={styles.container}>
-      {Platform.OS === "web" ? (
+      {showImage ? (
         <Image
           source={guide.avatar}
           style={styles.avatar}
@@ -41,6 +44,7 @@ export default function AnimatedGuideAvatar({
           shouldPlay
           isLooping
           isMuted
+          onError={() => setVideoFailed(true)}
         />
       )}
     </View>
