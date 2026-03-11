@@ -386,7 +386,8 @@ export default function ChatScreen() {
       recordingRef.current = recording;
       setIsRecording(true);
     } catch (e) {
-      console.error("Recording error:", e);
+      console.warn("Recording not available:", e);
+      setIsRecording(false);
     }
   }, []);
 
