@@ -169,7 +169,7 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [chatMode, setChatMode] = useState<"text" | "voice">(
-    initialMode === "voice" ? "voice" : "text"
+    Platform.OS === "web" && initialMode === "voice" ? "voice" : "text"
   );
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -440,6 +440,11 @@ export default function ChatScreen() {
   }, [voiceAgent]);
 
   const toggleMode = useCallback(() => {
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setShowVoiceWebView(true);
+      return;
+    }
     if (chatMode === "voice" && voiceAgent.status === "active") {
       voiceAgent.disconnect();
     }
