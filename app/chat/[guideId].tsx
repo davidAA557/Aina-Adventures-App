@@ -387,23 +387,25 @@ export default function ChatScreen() {
               </Text>
             )}
           </View>
-          <Pressable
-            style={[
-              styles.modeToggle,
-              {
-                backgroundColor:
-                  chatMode === "voice" ? guide.color + "30" : "rgba(255,255,255,0.1)",
-              },
-            ]}
-            onPress={toggleMode}
-            hitSlop={8}
-          >
-            <Ionicons
-              name={chatMode === "voice" ? "chatbubble" : "mic"}
-              size={18}
-              color={chatMode === "voice" ? guide.color : "#FFFFFF"}
-            />
-          </Pressable>
+          {Platform.OS === "web" && (
+            <Pressable
+              style={[
+                styles.modeToggle,
+                {
+                  backgroundColor:
+                    chatMode === "voice" ? guide.color + "30" : "rgba(255,255,255,0.1)",
+                },
+              ]}
+              onPress={toggleMode}
+              hitSlop={8}
+            >
+              <Ionicons
+                name={chatMode === "voice" ? "chatbubble" : "mic"}
+                size={18}
+                color={chatMode === "voice" ? guide.color : "#FFFFFF"}
+              />
+            </Pressable>
+          )}
         </View>
 
         {chatMode === "text" ? (
