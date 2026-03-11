@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   ActivityIndicator,
   ScrollView,
-  Modal,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,7 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
-import { WebView } from "react-native-webview";
+import VoiceChatWebView from "@/components/VoiceChatWebView";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
 import { apiRequest, getApiUrl } from "@/lib/query-client";
@@ -690,31 +689,11 @@ export default function ChatScreen() {
         )}
       </KeyboardAvoidingView>
 
-      {Platform.OS !== "web" && (
-        <Modal
-          visible={showVoiceWebView}
-          animationType="slide"
-          presentationStyle="fullScreen"
-          onRequestClose={() => setShowVoiceWebView(false)}
-        >
-          <View style={{ flex: 1, backgroundColor: "#000" }}>
-            <WebView
-              source={{
-                uri: `${getApiUrl()}voice-chat?guideId=${encodeURIComponent(guide.id)}&guideName=${encodeURIComponent(guide.name)}&guideColor=${encodeURIComponent(guide.color)}&voice=${encodeURIComponent(guide.voice)}&systemPrompt=${encodeURIComponent(getGuideSystemPrompt(guide))}`,
-              }}
-              style={{ flex: 1, backgroundColor: "#000" }}
-              mediaPlaybackRequiresUserAction={false}
-              allowsInlineMediaPlayback={true}
-              mediaCapturePermissionGrantType="grant"
-              onMessage={(event) => {
-                if (event.nativeEvent.data === "close") {
-                  setShowVoiceWebView(false);
-                }
-              }}
-            />
-          </View>
-        </Modal>
-      )}
+      <VoiceChatWebView
+        visible={showVoiceWebView}
+        uri={`${getApiUrl()}voice-chat?guideId=${encodeURIComponent(guide.id)}&guideName=${encodeURIComponent(guide.name)}&guideColor=${encodeURIComponent(guide.color)}&voice=${encodeURIComponent(guide.voice)}&systemPrompt=${encodeURIComponent(getGuideSystemPrompt(guide))}`}
+        onClose={() => setShowVoiceWebView(false)}
+      />
     </View>
   );
 }
