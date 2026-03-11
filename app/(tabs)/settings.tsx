@@ -17,7 +17,7 @@ import Colors from "@/constants/colors";
 import { getApiUrl } from "@/lib/query-client";
 import { useState } from "react";
 
-const APP_ICON = require("@/assets/images/icon.png");
+const APP_ICON = require("@/assets/icon.png");
 
 function SettingRow({
   icon,
