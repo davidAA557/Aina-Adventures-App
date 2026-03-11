@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as Speech from "expo-speech";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
 import { apiRequest } from "@/lib/query-client";
@@ -242,6 +243,28 @@ export default function ChatScreen() {
     systemPrompt: getGuideSystemPrompt(guide),
   });
 
+  const [isSpeakingTTS, setIsSpeakingTTS] = useState(false);
+
+  const speakReply = useCallback((text: string) => {
+    if (Platform.OS === "web") return;
+    Speech.stop();
+    setIsSpeakingTTS(true);
+    Speech.speak(text, {
+      language: "en-US",
+      pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
+      rate: 0.9,
+      onDone: () => setIsSpeakingTTS(false),
+      onStopped: () => setIsSpeakingTTS(false),
+      onError: () => setIsSpeakingTTS(false),
+    });
+  }, [guide.id]);
+
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -287,6 +310,7 @@ export default function ChatScreen() {
       };
 
       setMessages((prev) => [guideMsg, ...prev]);
+      speakReply(replyText);
     } catch (err: any) {
       console.error("Chat error:", err.message);
 
@@ -315,7 +339,7 @@ export default function ChatScreen() {
     } finally {
       setIsLoading(false);
     }
-  }, [inputText, guide, isLoading]);
+  }, [inputText, guide, isLoading, speakReply]);
 
   const renderListHeader = useCallback(() => {
     if (!isLoading) return null;
@@ -343,7 +367,7 @@ export default function ChatScreen() {
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
       <AnimatedGuideAvatar
         guide={guide}
-        isSpeaking={isLoading || (chatMode === "voice" && isVoiceActive)}
+        isSpeaking={isLoading || isSpeakingTTS || (chatMode === "voice" && isVoiceActive)}
         isListening={chatMode === "voice" && !isVoiceActive}
       />
 
