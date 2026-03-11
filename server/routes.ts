@@ -647,6 +647,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/voice-chat", (_req: Request, res: Response) => {
+    const html = fs.readFileSync(path.resolve(__dirname, "templates/voice-chat.html"), "utf-8");
+    res.send(html);
+  });
+
   app.get("/partner/login", (_req: Request, res: Response) => {
     const html = fs.readFileSync(path.resolve(__dirname, "templates/partner-login.html"), "utf-8");
     res.send(html);

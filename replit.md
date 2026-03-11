@@ -195,7 +195,15 @@ shared/
 - Server mints ephemeral tokens (keeps XAI_API_KEY safe)
 - Client uses AudioWorklet for mic capture (24kHz PCM) + AudioContext for playback
 - Handles: VAD, interruption, transcript streaming, mic level monitoring
-- Web-only for now (AudioWorklet/MediaStream APIs); native support future phase
+- **Web**: Inline voice mode toggle in chat header (uses browser AudioContext/MediaStream directly)
+- **Native (iOS/Android)**: WebView-based voice chat — tap call icon in chat header → opens full-screen Modal with WebView loading `/voice-chat` page, which runs the same xAI Realtime API in the WebView's browser engine
+  - WebView page: `server/templates/voice-chat.html`
+  - Route: GET `/voice-chat` (server/routes.ts)
+  - WebView sends "close" message via `window.ReactNativeWebView.postMessage('close')` to dismiss modal
+  - `react-native-webview` package used for the WebView component
+  - `mediaCapturePermissionGrantType="grant"` auto-grants mic permission in WebView
+- **Native text-based voice**: Mic button in text input records audio → `/api/transcribe` → fills text; `expo-speech` reads replies aloud
+- PCM audio worklet: `public/pcm-processor-worklet.js` (served via Express static)
 
 ## Dependencies
 
@@ -204,6 +212,7 @@ shared/
 - expo-speech (TTS for proximity commentary)
 - react-native-maps (native only, not used on web)
 - react-native-purchases (RevenueCat)
+- react-native-webview (WebView for native voice chat)
 - @expo-google-fonts/inter, openai (server-side)
 - react-native-reanimated, react-native-gesture-handler
 - drizzle-orm, @neondatabase/serverless (database)
