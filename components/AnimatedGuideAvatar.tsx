@@ -27,9 +27,12 @@ export default function AnimatedGuideAvatar({
 }: AnimatedGuideAvatarProps) {
   const breathe = useSharedValue(0);
   const sway = useSharedValue(0);
-  const speakPulse = useSharedValue(0);
-  const glowOpacity = useSharedValue(0);
   const floatY = useSharedValue(0);
+
+  const talkBob = useSharedValue(0);
+  const talkTilt = useSharedValue(0);
+  const talkJaw = useSharedValue(0);
+  const glowOpacity = useSharedValue(0);
 
   useEffect(() => {
     breathe.value = withRepeat(
@@ -59,51 +62,95 @@ export default function AnimatedGuideAvatar({
 
   useEffect(() => {
     if (isSpeaking) {
-      speakPulse.value = withRepeat(
+      talkBob.value = withRepeat(
         withSequence(
-          withTiming(1, { duration: 400, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0.3, { duration: 300, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0.8, { duration: 350, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0.1, { duration: 350, easing: Easing.inOut(Easing.sin) })
+          withTiming(-1, { duration: 180, easing: Easing.inOut(Easing.quad) }),
+          withTiming(0.6, { duration: 140, easing: Easing.inOut(Easing.quad) }),
+          withTiming(-0.8, { duration: 200, easing: Easing.inOut(Easing.quad) }),
+          withTiming(0.3, { duration: 160, easing: Easing.inOut(Easing.quad) }),
+          withTiming(-0.5, { duration: 220, easing: Easing.inOut(Easing.quad) }),
+          withTiming(0, { duration: 180, easing: Easing.inOut(Easing.quad) })
         ),
         -1,
         false
       );
-      glowOpacity.value = withTiming(0.6, { duration: 500 });
+
+      talkTilt.value = withRepeat(
+        withSequence(
+          withTiming(1, { duration: 600, easing: Easing.inOut(Easing.sin) }),
+          withTiming(-0.7, { duration: 500, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0.4, { duration: 700, easing: Easing.inOut(Easing.sin) }),
+          withTiming(-1, { duration: 550, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        false
+      );
+
+      talkJaw.value = withRepeat(
+        withSequence(
+          withTiming(1, { duration: 120, easing: Easing.out(Easing.quad) }),
+          withTiming(0, { duration: 100, easing: Easing.in(Easing.quad) }),
+          withTiming(0.7, { duration: 150, easing: Easing.out(Easing.quad) }),
+          withTiming(0.2, { duration: 110, easing: Easing.in(Easing.quad) }),
+          withTiming(1, { duration: 130, easing: Easing.out(Easing.quad) }),
+          withTiming(0, { duration: 160, easing: Easing.in(Easing.quad) }),
+          withTiming(0, { duration: 200 })
+        ),
+        -1,
+        false
+      );
+
+      glowOpacity.value = withTiming(0.5, { duration: 400 });
     } else if (isListening) {
-      speakPulse.value = withRepeat(
+      talkBob.value = withRepeat(
         withSequence(
-          withTiming(0.4, { duration: 800, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0, { duration: 800, easing: Easing.inOut(Easing.sin) })
+          withTiming(-0.3, { duration: 600, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0.3, { duration: 600, easing: Easing.inOut(Easing.sin) })
         ),
         -1,
         false
       );
+      talkTilt.value = withRepeat(
+        withSequence(
+          withTiming(0.3, { duration: 1200, easing: Easing.inOut(Easing.sin) }),
+          withTiming(-0.3, { duration: 1200, easing: Easing.inOut(Easing.sin) })
+        ),
+        -1,
+        false
+      );
+      talkJaw.value = withTiming(0, { duration: 300 });
       glowOpacity.value = withRepeat(
         withSequence(
-          withTiming(0.4, { duration: 1200, easing: Easing.inOut(Easing.sin) }),
-          withTiming(0.15, { duration: 1200, easing: Easing.inOut(Easing.sin) })
+          withTiming(0.35, { duration: 1000, easing: Easing.inOut(Easing.sin) }),
+          withTiming(0.1, { duration: 1000, easing: Easing.inOut(Easing.sin) })
         ),
         -1,
         false
       );
     } else {
-      speakPulse.value = withTiming(0, { duration: 600 });
-      glowOpacity.value = withTiming(0, { duration: 800 });
+      talkBob.value = withTiming(0, { duration: 400 });
+      talkTilt.value = withTiming(0, { duration: 400 });
+      talkJaw.value = withTiming(0, { duration: 200 });
+      glowOpacity.value = withTiming(0, { duration: 600 });
     }
   }, [isSpeaking, isListening]);
 
   const avatarStyle = useAnimatedStyle(() => {
-    const scale = interpolate(breathe.value, [0, 1], [1, 1.02]);
-    const speakScale = interpolate(speakPulse.value, [0, 1], [1, 1.04]);
-    const translateX = interpolate(sway.value, [-1, 1], [-3, 3]);
-    const translateY = interpolate(floatY.value, [-1, 1], [-6, 6]);
+    const idleScale = interpolate(breathe.value, [0, 1], [1, 1.015]);
+    const idleX = interpolate(sway.value, [-1, 1], [-2, 2]);
+    const idleY = interpolate(floatY.value, [-1, 1], [-4, 4]);
+
+    const bobY = interpolate(talkBob.value, [-1, 1], [-8, 5]);
+    const tilt = interpolate(talkTilt.value, [-1, 1], [-2.5, 2.5]);
+    const jawStretch = interpolate(talkJaw.value, [0, 1], [1, 1.025]);
 
     return {
       transform: [
-        { scale: scale * speakScale },
-        { translateX },
-        { translateY },
+        { scale: idleScale },
+        { translateX: idleX },
+        { translateY: idleY + bobY },
+        { rotate: `${tilt}deg` },
+        { scaleY: jawStretch },
       ],
     };
   });
@@ -112,18 +159,20 @@ export default function AnimatedGuideAvatar({
     opacity: glowOpacity.value,
   }));
 
-  const speakRingStyle = useAnimatedStyle(() => {
-    const ringScale = interpolate(speakPulse.value, [0, 1], [1, 1.15]);
-    const ringOpacity = interpolate(speakPulse.value, [0, 0.5, 1], [0, 0.5, 0.2]);
+  const ringStyle = useAnimatedStyle(() => {
+    const jawVal = talkJaw.value;
+    const ringScale = interpolate(jawVal, [0, 1], [1, 1.08]);
+    const ringOpacity = interpolate(jawVal, [0, 0.5, 1], [0.1, 0.4, 0.2]);
     return {
       transform: [{ scale: ringScale }],
       opacity: ringOpacity,
     };
   });
 
-  const speakRingOuterStyle = useAnimatedStyle(() => {
-    const s = interpolate(speakPulse.value, [0, 1], [1.05, 1.25]);
-    const o = interpolate(speakPulse.value, [0, 0.5, 1], [0, 0.3, 0.05]);
+  const ringOuterStyle = useAnimatedStyle(() => {
+    const bobVal = talkBob.value;
+    const s = interpolate(bobVal, [-1, 1], [1.02, 1.12]);
+    const o = interpolate(bobVal, [-1, 0, 1], [0.15, 0.05, 0.15]);
     return { transform: [{ scale: s }], opacity: o };
   });
 
@@ -139,14 +188,14 @@ export default function AnimatedGuideAvatar({
         style={[
           styles.speakRing,
           { borderColor: guide.color, display: isActive ? "flex" : "none" },
-          speakRingStyle,
+          ringStyle,
         ]}
       />
       <Animated.View
         style={[
           styles.speakRingOuter,
           { borderColor: guide.color, display: isActive ? "flex" : "none" },
-          speakRingOuterStyle,
+          ringOuterStyle,
         ]}
       />
 
