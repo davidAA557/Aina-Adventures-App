@@ -212,6 +212,10 @@ function configureExpoAndLanding(app: express.Application) {
     }
 
     if (req.path === "/") {
+      const host = req.hostname || "";
+      if (host.includes("mana-voyage") || host.includes("manavoyage")) {
+        return res.type("html").send(manaVoyageHtml);
+      }
       if (process.env.NODE_ENV === "production") {
         return res.type("html").send(marketingHtml);
       }
