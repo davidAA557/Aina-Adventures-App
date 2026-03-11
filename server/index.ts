@@ -206,6 +206,9 @@ function configureExpoAndLanding(app: express.Application) {
     }
 
     if (req.path === "/") {
+      if (process.env.NODE_ENV === "production") {
+        return res.type("html").send(marketingHtml);
+      }
       return serveLandingPage({
         req,
         res,
