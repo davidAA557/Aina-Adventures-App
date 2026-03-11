@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mana Voyage — AI-Powered Travel Experiences</title>
+  <meta name="description" content="Mana Voyage builds AI-powered travel apps that connect explorers with local culture. Our first product, Aina Adventures, brings O'ahu to life with AI guide characters." />
+  <meta name="keywords" content="Mana Voyage, AI travel, travel technology, Hawaii app, smart tourism, AI tour guide company" />
+  <meta name="author" content="Mana Voyage LLC" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://manavoyage.com" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Mana Voyage — AI-Powered Travel Experiences" />
+  <meta property="og:description" content="Building the future of travel with AI characters that bring destinations to life." />
+  <meta property="og:url" content="https://manavoyage.com" />
+  <meta property="og:site_name" content="Mana Voyage" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mana Voyage — AI-Powered Travel Experiences" />
+  <meta name="twitter:description" content="Building the future of travel with AI characters that bring destinations to life." />
+  <meta name="theme-color" content="#0A0F1E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0A0F1E;
+      --bg-card: #111827;
+      --bg-card-hover: #1A2332;
+      --accent: #6366F1;
+      --accent-light: #818CF8;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      --teal: #2DD4BF;
+      --teal-glow: rgba(45, 212, 191, 0.15);
+      --coral: #FB7185;
+      --amber: #FBBF24;
+      --white: #FFFFFF;
+      --gray-100: #F3F4F6;
+      --gray-300: #D1D5DB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --border: rgba(255, 255, 255, 0.06);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--gray-300);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px 0;
+      background: rgba(10, 15, 30, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--white);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--accent-light); }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--gray-400);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--accent) !important;
+      color: var(--white) !important;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600 !important;
+      transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--accent-light) !important; }
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--white);
+      border-radius: 2px;
+    }
+
+    .hero {
+      padding: 180px 0 120px;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-light);
+      margin-bottom: 28px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, var(--accent-light) 0%, var(--teal) 50%, var(--coral) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 19px;
+      color: var(--gray-400);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.7;
+      font-weight: 400;
+    }
+
+    .section {
+      padding: 100px 0;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent-light);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .section-desc {
+      font-size: 17px;
+      color: var(--gray-400);
+      max-width: 560px;
+      line-height: 1.7;
+    }
+    .section-header {
+      margin-bottom: 60px;
+    }
+    .section-header.center {
+      text-align: center;
+    }
+    .section-header.center .section-desc {
+      margin: 0 auto;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .mission-text .section-title {
+      font-size: 36px;
+    }
+    .mission-values {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .value-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .value-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .value-item h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .value-item p {
+      font-size: 14px;
+      color: var(--gray-400);
+      line-height: 1.6;
+    }
+
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+    .product-card-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .product-info {
+      padding: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .product-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.2);
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal);
+      margin-bottom: 20px;
+      width: fit-content;
+    }
+    .product-badge .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--teal);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .product-info h3 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .product-info p {
+      font-size: 15px;
+      color: var(--gray-400);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .product-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .product-feature-tag {
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-400);
+    }
+    .product-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-light);
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: gap 0.2s;
+    }
+    .product-link:hover { gap: 12px; }
+    .product-link svg {
+      width: 16px;
+      height: 16px;
+    }
+    .product-visual {
+      background: linear-gradient(135deg, #0D2B3E 0%, #1A3A4A 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      position: relative;
+      min-height: 360px;
+    }
+    .product-visual .guides-preview {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 280px;
+    }
+    .guide-mini {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .guide-mini img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 8px;
+    }
+    .guide-mini .name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .guide-mini .role {
+      font-size: 11px;
+      color: var(--gray-400);
+    }
+
+    .coming-soon-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 40px;
+    }
+    .coming-soon-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .coming-soon-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.4;
+    }
+    .coming-soon-card .emoji {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+    .coming-soon-card h4 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .coming-soon-card p {
+      font-size: 13px;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+    .coming-soon-tag {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 4px 10px;
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tech-section {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 32px;
+    }
+    .tech-item {
+      text-align: center;
+      padding: 24px;
+    }
+    .tech-item .icon {
+      font-size: 32px;
+      margin-bottom: 14px;
+    }
+    .tech-item h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 6px;
+    }
+    .tech-item p {
+      font-size: 13px;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    .team-section {
+      text-align: center;
+    }
+    .team-info {
+      max-width: 650px;
+      margin: 0 auto;
+    }
+    .team-info p {
+      font-size: 17px;
+      color: var(--gray-400);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+    .team-location {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 14px;
+      color: var(--gray-400);
+      margin-top: 16px;
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: 100px 0;
+      position: relative;
+    }
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--teal-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-section h2 {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+    .cta-section p {
+      font-size: 17px;
+      color: var(--gray-400);
+      max-width: 500px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+    }
+    .btn-primary:hover { background: var(--accent-light); }
+    .btn-outline {
+      background: transparent;
+      color: var(--gray-300);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-outline:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: var(--white);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 0 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+    .footer-brand .nav-logo {
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+    .footer-brand p {
+      font-size: 14px;
+      color: var(--gray-500);
+      line-height: 1.7;
+      max-width: 280px;
+    }
+    .footer-col h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+    .footer-col a {
+      display: block;
+      font-size: 14px;
+      color: var(--gray-500);
+      text-decoration: none;
+      margin-bottom: 10px;
+      transition: color 0.2s;
+    }
+    .footer-col a:hover { color: var(--gray-300); }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-bottom p {
+      font-size: 13px;
+      color: var(--gray-500);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: rgba(10, 15, 30, 0.97); padding: 20px 24px; gap: 16px; border-bottom: 1px solid var(--border); }
+      .nav-links.active { display: flex; }
+      .nav-toggle { display: flex; }
+      .hero { padding: 140px 0 80px; }
+      .hero h1 { font-size: 36px; letter-spacing: -1px; }
+      .hero-sub { font-size: 16px; }
+      .section { padding: 60px 0; }
+      .section-title { font-size: 28px; }
+      .mission-grid { grid-template-columns: 1fr; gap: 40px; }
+      .product-card-inner { grid-template-columns: 1fr; }
+      .product-visual { min-height: 260px; }
+      .coming-soon-grid { grid-template-columns: 1fr; }
+      .tech-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+      .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+      .cta-section h2 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container">
+      <a href="/" class="nav-logo">mana<span>voyage</span></a>
+      <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('active')" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="#mission">Mission</a></li>
+        <li><a href="#products">Products</a></li>
+        <li><a href="#roadmap">Roadmap</a></li>
+        <li><a href="#technology">Technology</a></li>
+        <li><a href="https://aina-adventures.com" class="nav-cta" target="_blank">Try Aina Adventures</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">Honolulu, Hawai'i</div>
+      <h1>The Future of Travel<br>is <span class="gradient-text">Personal</span></h1>
+      <p class="hero-sub">Mana Voyage builds AI-powered travel experiences that connect explorers with local culture, history, and hidden gems through intelligent character guides.</p>
+    </div>
+  </section>
+
+  <section class="section" id="mission">
+    <div class="container">
+      <div class="mission-grid">
+        <div class="mission-text">
+          <div class="section-label">Our Mission</div>
+          <h2 class="section-title">Travel Should Feel<br>Like Having a Friend<br>Who Lives There</h2>
+          <p class="section-desc" style="margin-top: 16px;">We're building AI companions that know every hidden beach, every local plate lunch spot, and every story behind the places you visit. Not generic recommendations — real, personal guidance shaped by local knowledge.</p>
+        </div>
+        <div class="mission-values">
+          <div class="value-item">
+            <div class="value-icon" style="background: var(--teal-glow);">&#127758;</div>
+            <div>
+              <h4>Culturally Grounded</h4>
+              <p>Every guide is rooted in local culture, language, and values. We work with communities to ensure authentic representation.</p>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon" style="background: var(--accent-glow);">&#129302;</div>
+            <div>
+              <h4>AI With Personality</h4>
+              <p>Our guides aren't chatbots. They're characters with distinct voices, backstories, and perspectives that make exploring feel like an adventure.</p>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon" style="background: rgba(251, 113, 133, 0.1);">&#128205;</div>
+            <div>
+              <h4>Hyper-Local Knowledge</h4>
+              <p>From secret surf spots to the best poke bowls — our AI knows what only locals know, updated and learning continuously.</p>
+            </div>
+          </div>
+          <div class="value-item">
+            <div class="value-icon" style="background: rgba(251, 191, 36, 0.1);">&#127793;</div>
+            <div>
+              <h4>Sustainable Tourism</h4>
+              <p>We promote responsible exploration by distributing visitors beyond crowded hotspots and supporting local businesses.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="products" style="background: rgba(255,255,255,0.01);">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-label">Our Products</div>
+        <h2 class="section-title">AI Guides for Every Destination</h2>
+        <p class="section-desc">Starting with Hawai'i and expanding globally. Each destination gets its own cast of AI characters built with local expertise.</p>
+      </div>
+
+      <div class="product-card">
+        <div class="product-card-inner">
+          <div class="product-info">
+            <div class="product-badge"><span class="dot"></span> Live Now</div>
+            <h3>Aina Adventures</h3>
+            <p>Explore O'ahu with four unique AI guide characters. Discover 33+ curated spots, earn digital passport stamps, get real-time proximity alerts, and experience the island through voice and text conversations with local personalities.</p>
+            <div class="product-features">
+              <span class="product-feature-tag">4 AI Guides</span>
+              <span class="product-feature-tag">33+ Spots</span>
+              <span class="product-feature-tag">Voice Chat</span>
+              <span class="product-feature-tag">Digital Passport</span>
+              <span class="product-feature-tag">Satellite Map</span>
+              <span class="product-feature-tag">Proximity Alerts</span>
+            </div>
+            <a href="https://aina-adventures.com" class="product-link" target="_blank">
+              Visit aina-adventures.com
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+            </a>
+          </div>
+          <div class="product-visual">
+            <div class="guides-preview">
+              <div class="guide-mini">
+                <img src="/assets/images/pono.png" alt="Pono" />
+                <div class="name">Pono</div>
+                <div class="role">Island Explorer</div>
+              </div>
+              <div class="guide-mini">
+                <img src="/assets/images/asahi.png" alt="Asahi" />
+                <div class="name">Asahi</div>
+                <div class="role">Trail Finder</div>
+              </div>
+              <div class="guide-mini">
+                <img src="/assets/images/leilani.png" alt="Leilani" />
+                <div class="name">Leilani</div>
+                <div class="role">Culture Guide</div>
+              </div>
+              <div class="guide-mini">
+                <img src="/assets/images/koa.png" alt="Koa" />
+                <div class="name">Koa</div>
+                <div class="role">Wave Expert</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="roadmap">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-label">Roadmap</div>
+        <h2 class="section-title">Where We're Headed</h2>
+        <p class="section-desc">Hawai'i is just the beginning. We're building AI travel guides for destinations around the world.</p>
+      </div>
+      <div class="coming-soon-grid">
+        <div class="coming-soon-card">
+          <div class="emoji">&#127471;&#127477;</div>
+          <h4>Japan</h4>
+          <p>Tokyo, Kyoto, Osaka, and beyond. AI guides steeped in Japanese culture, cuisine, and hidden neighborhood gems.</p>
+          <div class="coming-soon-tag">Coming 2027</div>
+        </div>
+        <div class="coming-soon-card">
+          <div class="emoji">&#127796;</div>
+          <h4>Maui & Big Island</h4>
+          <p>Expanding across the Hawaiian Islands with new guides, spots, and adventures unique to each island.</p>
+          <div class="coming-soon-tag">Coming 2026</div>
+        </div>
+        <div class="coming-soon-card">
+          <div class="emoji">&#127758;</div>
+          <h4>Global Destinations</h4>
+          <p>Southeast Asia, Europe, South America, and more. Every destination gets its own character-driven experience.</p>
+          <div class="coming-soon-tag">Coming 2028</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section tech-section" id="technology">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-label">Our Technology</div>
+        <h2 class="section-title">Built Different</h2>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="icon">&#129504;</div>
+          <h4>AI Characters</h4>
+          <p>Custom personalities with deep local knowledge, distinct voices, and culturally-aware conversations.</p>
+        </div>
+        <div class="tech-item">
+          <div class="icon">&#127908;</div>
+          <h4>Voice & Text</h4>
+          <p>Talk or type — our guides understand natural conversation in multiple languages and local dialects.</p>
+        </div>
+        <div class="tech-item">
+          <div class="icon">&#128225;</div>
+          <h4>Proximity AI</h4>
+          <p>Location-aware commentary that activates as you approach points of interest. Your guide knows where you are.</p>
+        </div>
+        <div class="tech-item">
+          <div class="icon">&#128640;</div>
+          <h4>Real-Time</h4>
+          <p>Live weather, wave conditions, crowd levels, and seasonal events integrated into every recommendation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section team-section">
+    <div class="container">
+      <div class="section-header center">
+        <div class="section-label">About Us</div>
+        <h2 class="section-title">Born in Hawai'i</h2>
+      </div>
+      <div class="team-info">
+        <p>Mana Voyage is a technology company based in Honolulu, Hawai'i. We believe the best travel experiences come from genuine local connection — the kind you can't get from a guidebook or a review site. Our AI guides are built to bridge that gap, giving every traveler access to the kind of knowledge that used to require knowing someone who lives there.</p>
+        <div class="team-location">&#127796; Honolulu, HI</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <h2>Ready to Explore?</h2>
+      <p>Download Aina Adventures and meet your AI island guides. Available now on iOS and Android.</p>
+      <div class="cta-buttons">
+        <a href="https://aina-adventures.com" class="btn btn-primary" target="_blank">Visit Aina Adventures</a>
+        <a href="mailto:hello@manavoyage.com" class="btn btn-outline">Get In Touch</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="nav-logo">mana<span>voyage</span></a>
+          <p>AI-powered travel experiences that connect explorers with local culture and hidden gems.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Products</h4>
+          <a href="https://aina-adventures.com" target="_blank">Aina Adventures</a>
+          <a href="https://aina-adventures.com/privacy" target="_blank">Privacy Policy</a>
+          <a href="https://aina-adventures.com/terms" target="_blank">Terms of Service</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="#mission">Mission</a>
+          <a href="#technology">Technology</a>
+          <a href="#roadmap">Roadmap</a>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <a href="mailto:hello@manavoyage.com">hello@manavoyage.com</a>
+          <a href="mailto:legal@manavoyage.com">Legal</a>
+          <a href="mailto:privacy@manavoyage.com">Privacy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Mana Voyage LLC. All rights reserved.</p>
+        <p>Honolulu, Hawai'i</p>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
