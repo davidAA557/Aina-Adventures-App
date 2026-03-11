@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Video, ResizeMode } from "expo-av";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -24,6 +23,7 @@ import { useItinerary } from "@/contexts/ItineraryContext";
 import { useProximity } from "@/contexts/ProximityContext";
 import { useSubscription, isGuideFree } from "@/lib/revenuecat";
 import PaywallModal from "@/components/PaywallModal";
+import AnimatedGuideAvatar from "@/components/AnimatedGuideAvatar";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 
 interface Message {
@@ -341,14 +341,10 @@ export default function ChatScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: guide.color + "30" }]}>
-      <Video
-        source={guide.video}
-        style={styles.videoBackground}
-        resizeMode={ResizeMode.CONTAIN}
-        isLooping
-        shouldPlay
-        isMuted={chatMode === "voice" && isVoiceActive}
-        volume={0.25}
+      <AnimatedGuideAvatar
+        guide={guide}
+        isSpeaking={isLoading || (chatMode === "voice" && isVoiceActive)}
+        isListening={chatMode === "voice" && !isVoiceActive}
       />
 
       <LinearGradient
@@ -553,13 +549,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#000",
-  },
-  videoBackground: {
-    position: "absolute",
-    top: -60,
-    left: 0,
-    right: 0,
-    bottom: 60,
   },
   overlay: {
     flex: 1,
