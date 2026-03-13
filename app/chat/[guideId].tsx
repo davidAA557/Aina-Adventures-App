@@ -16,7 +16,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
-import VoiceChatWebView from "@/components/VoiceChatWebView";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
 import { apiRequest, getApiUrl } from "@/lib/query-client";
@@ -176,7 +175,7 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  // On native, always use text mode — voice is handled by VoiceChatWebView
+  // On native, always use text mode — voice is handled by the /voice route
   const [chatMode, setChatMode] = useState<"text" | "voice">("text");
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -255,12 +254,22 @@ export default function ChatScreen() {
   const [isSpeakingTTS, setIsSpeakingTTS] = useState(false);
   const [ttsMuted, setTtsMuted] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [showVoiceWebView, setShowVoiceWebView] = useState(false);
+  const openVoiceChat = useCallback(() => {
+    router.push({
+      pathname: "/voice/[guideId]",
+      params: {
+        guideId: guide.id,
+        guideName: guide.name,
+        guideColor: guide.color,
+        voice: guide.voice,
+      },
+    });
+  }, [guide]);
 
-  // On native, auto-open real-time voice WebView when navigated with mode=voice
+  // On native, auto-open real-time voice screen when navigated with mode=voice
   useEffect(() => {
     if (Platform.OS !== "web" && initialMode === "voice") {
-      const timer = setTimeout(() => setShowVoiceWebView(true), 300);
+      const timer = setTimeout(() => openVoiceChat(), 300);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -504,8 +513,8 @@ export default function ChatScreen() {
 
   const toggleMode = useCallback(() => {
     if (Platform.OS !== "web") {
-      // On native — open the real-time voice WebView directly
-      setShowVoiceWebView(true);
+      // On native — navigate to the dedicated voice chat screen
+      openVoiceChat();
       return;
     }
     if (chatMode === "voice" && voiceAgent.status === "active") {
@@ -790,11 +799,6 @@ export default function ChatScreen() {
         )}
       </KeyboardAvoidingView>
 
-      <VoiceChatWebView
-        visible={showVoiceWebView}
-        uri={`${getApiUrl()}voice-chat?guideId=${encodeURIComponent(guide.id)}&guideName=${encodeURIComponent(guide.name)}&guideColor=${encodeURIComponent(guide.color)}&voice=${encodeURIComponent(guide.voice)}&systemPrompt=${encodeURIComponent(getGuideSystemPrompt(guide))}`}
-        onClose={() => setShowVoiceWebView(false)}
-      />
     </View>
   );
 }

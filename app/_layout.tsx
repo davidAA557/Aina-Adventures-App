@@ -224,9 +224,16 @@ function RootLayoutNav() {
     <>
       <Stack screenOptions={{ headerBackTitle: "Back" }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="chat" options={{ headerShown: false }} />
         <Stack.Screen
-          name="chat"
-          options={{ headerShown: false }}
+          name="voice"
+          options={{
+            headerShown: false,
+            animation: "slide_from_bottom",
+            gestureEnabled: true,
+            gestureDirection: "vertical",
+            fullScreenGestureEnabled: true,
+          }}
         />
       </Stack>
       <BadgeUnlockCelebration />
