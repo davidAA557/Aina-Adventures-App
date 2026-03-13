@@ -26,8 +26,9 @@
     .bg-video video {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: center 15%;
+      object-fit: contain;
+      object-position: center top;
+      background: #0A0A0F;
       transition: filter 0.5s ease;
     }
     .bg-video.speaking video {
@@ -45,6 +46,26 @@
         rgba(0,0,0,0.85) 100%
       );
     }
+
+    /* Close button */
+    .close-btn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(8px);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .close-btn svg { width: 20px; height: 20px; fill: #fff; }
 
     /* Content over the portrait */
     .screen {
@@ -207,6 +228,10 @@
   </div>
   <div class="speak-ring" id="speakRing"></div>
 
+  <button class="close-btn" onclick="closeChat()">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+  </button>
+
   <div class="screen">
     <div class="transcript-area" id="transcripts"></div>
 
@@ -233,6 +258,13 @@
   </div>
 
   <script>
+    function closeChat() {
+      disconnect();
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage('close');
+      }
+    }
+
     const params = new URLSearchParams(window.location.search);
     const guideId = params.get('guideId') || 'pono';
     const guideName = params.get('guideName') || 'Pono';
