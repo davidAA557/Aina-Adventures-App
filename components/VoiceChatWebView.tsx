@@ -1,4 +1,4 @@
-import { Modal, View, StyleSheet, Platform, StatusBar, Pressable, Text } from "react-native";
+import { Modal, View, StyleSheet, Platform, StatusBar, Pressable } from "react-native";
 import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,15 +22,7 @@ export default function VoiceChatWebView({ visible, uri, onClose }: Props) {
       onRequestClose={onClose}
     >
       <StatusBar barStyle="light-content" backgroundColor="#000" />
-      <View style={[styles.container, { paddingTop: insets.top }]}>
-        <View style={styles.header}>
-          <Pressable style={styles.closeBtn} onPress={onClose} hitSlop={10}>
-            <Ionicons name="chevron-down" size={24} color="#FFFFFF" />
-          </Pressable>
-          <Text style={styles.headerTitle}>Voice Chat</Text>
-          <View style={{ width: 40 }} />
-        </View>
-
+      <View style={styles.container}>
         <WebView
           source={{ uri }}
           style={styles.webview}
@@ -41,12 +33,19 @@ export default function VoiceChatWebView({ visible, uri, onClose }: Props) {
           domStorageEnabled
           originWhitelist={["*"]}
           onMessage={(event) => {
-            if (event.nativeEvent.data === "close") {
-              onClose();
-            }
+            if (event.nativeEvent.data === "close") onClose();
           }}
           onError={(e) => console.warn("VoiceChat WebView error:", e.nativeEvent.description)}
         />
+
+        {/* Native close button — always works, no WebView messaging needed */}
+        <Pressable
+          style={[styles.closeBtn, { top: insets.top + 12 }]}
+          onPress={onClose}
+          hitSlop={16}
+        >
+          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+        </Pressable>
       </View>
     </Modal>
   );
@@ -57,30 +56,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#000",
   },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "rgba(255,255,255,0.1)",
-  },
-  closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.1)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTitle: {
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-    color: "#FFFFFF",
-  },
   webview: {
     flex: 1,
     backgroundColor: "#000",
+  },
+  closeBtn: {
+    position: "absolute",
+    left: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 100,
   },
 });
