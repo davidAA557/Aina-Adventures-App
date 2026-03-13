@@ -177,7 +177,7 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [chatMode, setChatMode] = useState<"text" | "voice">(
-    Platform.OS === "web" && initialMode === "voice" ? "voice" : "text"
+    initialMode === "voice" ? "voice" : "text"
   );
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -479,19 +479,32 @@ export default function ChatScreen() {
   }, [isLoading, guide]);
 
   const handleMicPress = useCallback(() => {
-    if (voiceAgent.status === "active") {
-      voiceAgent.disconnect();
-    } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
-      voiceAgent.connect();
+    if (Platform.OS !== "web") {
+      if (isRecording) {
+        stopRecordingAndTranscribe();
+      } else {
+        startRecording();
+      }
+    } else {
+      if (voiceAgent.status === "active") {
+        voiceAgent.disconnect();
+      } else if (voiceAgent.status === "idle" || voiceAgent.status === "error") {
+        voiceAgent.connect();
+      }
     }
-  }, [voiceAgent]);
+  }, [voiceAgent, isRecording, startRecording, stopRecordingAndTranscribe]);
 
   const toggleMode = useCallback(() => {
-    if (chatMode === "voice" && voiceAgent.status === "active") {
-      voiceAgent.disconnect();
+    if (chatMode === "voice") {
+      if (Platform.OS === "web" && voiceAgent.status === "active") {
+        voiceAgent.disconnect();
+      }
+      if (Platform.OS !== "web" && isRecording) {
+        stopRecordingAndTranscribe();
+      }
     }
     setChatMode((prev) => (prev === "text" ? "voice" : "text"));
-  }, [chatMode, voiceAgent]);
+  }, [chatMode, voiceAgent, isRecording, stopRecordingAndTranscribe]);
 
   const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
 
@@ -532,9 +545,9 @@ export default function ChatScreen() {
           </Pressable>
           <View style={styles.headerInfo}>
             <Text style={styles.headerName}>{guide.name}</Text>
-            {chatMode === "voice" && isVoiceActive && (
+            {chatMode === "voice" && (Platform.OS !== "web" ? isRecording : isVoiceActive) && (
               <Text style={[styles.headerStatus, { color: guide.color }]}>
-                Listening...
+                {Platform.OS !== "web" ? "Recording..." : "Listening..."}
               </Text>
             )}
             {chatMode === "text" && isLoading && (
@@ -543,25 +556,7 @@ export default function ChatScreen() {
               </Text>
             )}
           </View>
-          {Platform.OS === "web" ? (
-            <Pressable
-              style={[
-                styles.modeToggle,
-                {
-                  backgroundColor:
-                    chatMode === "voice" ? guide.color + "30" : "rgba(255,255,255,0.1)",
-                },
-              ]}
-              onPress={toggleMode}
-              hitSlop={8}
-            >
-              <Ionicons
-                name={chatMode === "voice" ? "chatbubble" : "mic"}
-                size={18}
-                color={chatMode === "voice" ? guide.color : "#FFFFFF"}
-              />
-            </Pressable>
-          ) : (
+          {chatMode === "text" && Platform.OS !== "web" && (
             <Pressable
               style={[
                 styles.modeToggle,
@@ -585,6 +580,23 @@ export default function ChatScreen() {
               />
             </Pressable>
           )}
+          <Pressable
+            style={[
+              styles.modeToggle,
+              {
+                backgroundColor:
+                  chatMode === "voice" ? guide.color + "30" : "rgba(255,255,255,0.1)",
+              },
+            ]}
+            onPress={toggleMode}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={chatMode === "voice" ? "chatbubble" : "mic"}
+              size={18}
+              color={chatMode === "voice" ? guide.color : "#FFFFFF"}
+            />
+          </Pressable>
         </View>
 
         {chatMode === "text" ? (
@@ -687,12 +699,27 @@ export default function ChatScreen() {
                 scrollViewRef.current?.scrollToEnd({ animated: true })
               }
             >
-              {voiceAgent.transcripts.map((t) => (
-                <VoiceTranscriptBubble key={t.id} transcript={t} guide={guide} />
-              ))}
+              {Platform.OS !== "web"
+                ? [...messages].reverse().map((m) => (
+                    <VoiceTranscriptBubble
+                      key={m.id}
+                      transcript={{ id: m.id, role: m.sender === "user" ? "user" : "assistant", text: m.text }}
+                      guide={guide}
+                    />
+                  ))
+                : voiceAgent.transcripts.map((t) => (
+                    <VoiceTranscriptBubble key={t.id} transcript={t} guide={guide} />
+                  ))}
             </ScrollView>
 
-            {voiceAgent.error && (
+            {isLoading && Platform.OS !== "web" && (
+              <View style={styles.voiceErrorBanner}>
+                <ActivityIndicator size="small" color={guide.color} />
+                <Text style={[styles.voiceErrorText, { color: guide.color }]}>{guide.name} is thinking...</Text>
+              </View>
+            )}
+
+            {voiceAgent.error && Platform.OS === "web" && (
               <View style={styles.voiceErrorBanner}>
                 <Ionicons name="warning" size={16} color="#FF6B6B" />
                 <Text style={styles.voiceErrorText}>{voiceAgent.error}</Text>
@@ -705,13 +732,15 @@ export default function ChatScreen() {
                   styles.micButton,
                   {
                     backgroundColor:
-                      isVoiceActive ? "#FF4444" : guide.color,
+                      Platform.OS !== "web"
+                        ? isRecording ? "#FF4444" : guide.color
+                        : isVoiceActive ? "#FF4444" : guide.color,
                     transform: [
                       {
                         scale:
-                          isVoiceActive
-                            ? 1 + voiceAgent.micLevel * 0.4
-                            : 1,
+                          Platform.OS !== "web"
+                            ? isRecording ? 1.15 : 1
+                            : isVoiceActive ? 1 + voiceAgent.micLevel * 0.4 : 1,
                       },
                     ],
                   },
@@ -719,7 +748,13 @@ export default function ChatScreen() {
                 onPress={handleMicPress}
                 testID="voice-mic-button"
               >
-                {voiceAgent.status === "connecting" ? (
+                {Platform.OS !== "web" ? (
+                  <Ionicons
+                    name={isRecording ? "stop" : "mic"}
+                    size={32}
+                    color="#FFFFFF"
+                  />
+                ) : voiceAgent.status === "connecting" ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Ionicons
@@ -730,7 +765,13 @@ export default function ChatScreen() {
                 )}
               </Pressable>
               <Text style={styles.micLabel}>
-                {voiceAgent.status === "connecting"
+                {Platform.OS !== "web"
+                  ? isRecording
+                    ? "Tap to send"
+                    : isLoading
+                    ? `${guide.name} is thinking...`
+                    : `Tap to speak`
+                  : voiceAgent.status === "connecting"
                   ? "Connecting..."
                   : isVoiceActive
                   ? "Tap to stop"
