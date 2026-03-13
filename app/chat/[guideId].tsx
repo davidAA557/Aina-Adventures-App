@@ -176,9 +176,8 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [chatMode, setChatMode] = useState<"text" | "voice">(
-    initialMode === "voice" ? "voice" : "text"
-  );
+  // On native, always use text mode — voice is handled by VoiceChatWebView
+  const [chatMode, setChatMode] = useState<"text" | "voice">("text");
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -257,6 +256,15 @@ export default function ChatScreen() {
   const [ttsMuted, setTtsMuted] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [showVoiceWebView, setShowVoiceWebView] = useState(false);
+
+  // On native, auto-open real-time voice WebView when navigated with mode=voice
+  useEffect(() => {
+    if (Platform.OS !== "web" && initialMode === "voice") {
+      const timer = setTimeout(() => setShowVoiceWebView(true), 300);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+
   const recordingRef = useRef<any>(null);
   const soundRef = useRef<any>(null);
 
