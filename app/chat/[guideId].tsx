@@ -495,16 +495,16 @@ export default function ChatScreen() {
   }, [voiceAgent, isRecording, startRecording, stopRecordingAndTranscribe]);
 
   const toggleMode = useCallback(() => {
-    if (chatMode === "voice") {
-      if (Platform.OS === "web" && voiceAgent.status === "active") {
-        voiceAgent.disconnect();
-      }
-      if (Platform.OS !== "web" && isRecording) {
-        stopRecordingAndTranscribe();
-      }
+    if (Platform.OS !== "web") {
+      // On native — open the real-time voice WebView directly
+      setShowVoiceWebView(true);
+      return;
+    }
+    if (chatMode === "voice" && voiceAgent.status === "active") {
+      voiceAgent.disconnect();
     }
     setChatMode((prev) => (prev === "text" ? "voice" : "text"));
-  }, [chatMode, voiceAgent, isRecording, stopRecordingAndTranscribe]);
+  }, [chatMode, voiceAgent]);
 
   const isVoiceActive = voiceAgent.status === "active" || voiceAgent.status === "connecting";
 

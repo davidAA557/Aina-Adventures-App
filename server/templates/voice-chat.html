@@ -6,67 +6,131 @@
   <title>Voice Chat</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
+    html, body {
       font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
-      background: #000;
+      background: #0A0A0F;
       color: #fff;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      height: 100%;
       overflow: hidden;
       -webkit-user-select: none;
       user-select: none;
     }
-    .guide-name {
-      font-size: 20px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      opacity: 0.9;
-    }
-    .status {
-      font-size: 14px;
-      color: rgba(255,255,255,0.5);
-      margin-bottom: 40px;
-      min-height: 20px;
-    }
-    .status.active { color: rgba(255,255,255,0.8); }
-    .status.error { color: #FF6B6B; }
-    .mic-area {
+    .screen {
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      justify-content: center;
+      padding: 24px;
     }
-    .mic-btn {
+
+    /* Guide avatar orb */
+    .orb-container {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin-bottom: 32px;
+    }
+    .orb-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: transparent;
+    }
+    .orb-ring.active {
+      animation: ring-pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes ring-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--guide-glow, rgba(46,191,165,0.6)), 0 0 0 0 var(--guide-glow, rgba(46,191,165,0.3)); }
+      50% { box-shadow: 0 0 0 18px transparent, 0 0 0 36px transparent; }
+    }
+    .orb {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, var(--guide-color, #2EBFA5), var(--guide-dark, #1a7a6a));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .orb.speaking {
+      box-shadow: 0 0 40px var(--guide-glow, rgba(46,191,165,0.5));
+      animation: orb-breathe 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes orb-breathe {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+    .orb-emoji {
+      font-size: 52px;
+      line-height: 1;
+    }
+
+    /* Sound bars (user speaking indicator) */
+    .sound-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 32px;
+      margin-bottom: 28px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .sound-bars.visible { opacity: 1; }
+    .bar {
+      width: 4px;
+      background: var(--guide-color, #2EBFA5);
+      border-radius: 2px;
+      min-height: 4px;
+      transition: height 0.1s ease;
+    }
+
+    .guide-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+    }
+    .status-label {
+      font-size: 15px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 40px;
+      min-height: 22px;
+      transition: color 0.3s;
+    }
+    .status-label.listening { color: var(--guide-color, #2EBFA5); }
+    .status-label.speaking-ai { color: rgba(255,255,255,0.75); }
+    .status-label.error { color: #FF6B6B; }
+
+    /* Connect button */
+    .connect-btn {
       width: 80px;
       height: 80px;
       border-radius: 50%;
       border: none;
-      cursor: pointer;
+      background: var(--guide-color, #2EBFA5);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.15s, background 0.2s;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s, background 0.2s;
       -webkit-tap-highlight-color: transparent;
+      margin-bottom: 12px;
     }
-    .mic-btn:active { transform: scale(0.95); }
-    .mic-btn.idle { background: var(--guide-color, #2EBFA5); }
-    .mic-btn.active { background: #FF4444; animation: pulse 1.5s ease-in-out infinite; }
-    .mic-btn.connecting { background: rgba(255,255,255,0.2); }
-    .mic-btn svg { width: 32px; height: 32px; fill: #fff; }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); }
-      50% { box-shadow: 0 0 0 20px rgba(255, 68, 68, 0); }
+    .connect-btn:active { transform: scale(0.93); }
+    .connect-btn.end { background: #FF4444; }
+    .connect-btn svg { width: 34px; height: 34px; fill: #fff; }
+    .connect-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
     }
-    .mic-label {
-      font-size: 14px;
-      color: rgba(255,255,255,0.6);
-    }
+
+    /* Transcript */
     .transcript-area {
-      position: absolute;
-      bottom: 80px;
+      position: fixed;
+      bottom: 100px;
       left: 16px;
       right: 16px;
       max-height: 200px;
@@ -74,66 +138,81 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
-    .transcript-bubble {
+    .transcript-area::-webkit-scrollbar { display: none; }
+    .bubble {
       padding: 10px 14px;
-      border-radius: 14px;
+      border-radius: 16px;
       font-size: 14px;
-      line-height: 1.4;
-      max-width: 85%;
+      line-height: 1.45;
+      max-width: 88%;
       word-wrap: break-word;
+      animation: bubble-in 0.2s ease;
     }
-    .transcript-bubble.user {
+    @keyframes bubble-in {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bubble.user {
       align-self: flex-end;
       background: var(--guide-color, #2EBFA5);
+      color: #fff;
     }
-    .transcript-bubble.assistant {
+    .bubble.assistant {
       align-self: flex-start;
-      background: rgba(255,255,255,0.12);
-    }
-    .close-btn {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      width: 36px;
-      height: 36px;
-      border-radius: 18px;
       background: rgba(255,255,255,0.1);
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      -webkit-tap-highlight-color: transparent;
+      color: rgba(255,255,255,0.9);
     }
-    .close-btn svg { width: 20px; height: 20px; fill: #fff; }
+
+    /* Connecting spinner */
     .spinner {
-      width: 24px;
-      height: 24px;
-      border: 3px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top-color: var(--guide-color, #2EBFA5);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hint {
+      font-size: 12px;
+      color: rgba(255,255,255,0.25);
+      margin-top: 6px;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <button class="close-btn" onclick="window.ReactNativeWebView?.postMessage('close')">
-    <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
-  </button>
+  <div class="screen">
+    <div class="orb-container">
+      <div class="orb-ring" id="orbRing"></div>
+      <div class="orb" id="orb">
+        <span class="orb-emoji" id="orbEmoji">🌺</span>
+      </div>
+    </div>
 
-  <div class="guide-name" id="guideName"></div>
-  <div class="status" id="status">Tap to start talking</div>
+    <div class="sound-bars" id="soundBars">
+      <div class="bar" id="b1" style="height:8px"></div>
+      <div class="bar" id="b2" style="height:16px"></div>
+      <div class="bar" id="b3" style="height:24px"></div>
+      <div class="bar" id="b4" style="height:12px"></div>
+      <div class="bar" id="b5" style="height:20px"></div>
+    </div>
 
-  <div class="mic-area">
-    <button class="mic-btn idle" id="micBtn" onclick="toggleVoice()">
+    <div class="guide-name" id="guideName">Guide</div>
+    <div class="status-label" id="status">Tap to start</div>
+
+    <button class="connect-btn" id="connectBtn" onclick="toggleSession()">
       <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
     </button>
-    <div class="mic-label" id="micLabel">Tap to talk</div>
-  </div>
+    <div class="connect-label" id="connectLabel">Start talking</div>
+    <div class="hint" id="hint"></div>
 
-  <div class="transcript-area" id="transcripts"></div>
+    <div class="transcript-area" id="transcripts"></div>
+  </div>
 
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -141,25 +220,57 @@
     const guideName = params.get('guideName') || 'Pono';
     const guideColor = params.get('guideColor') || '#2EBFA5';
     const guideVoice = params.get('voice') || 'Ara';
-    const systemPrompt = params.get('systemPrompt') || '';
+    const systemPrompt = decodeURIComponent(params.get('systemPrompt') || '');
+
+    // Guide emoji map
+    const EMOJIS = { pono: '🌊', koa: '🌋', leilani: '🌺', asahi: '🗻' };
+    const DARKS = { '#2EBFA5': '#15786a', '#E8A838': '#9c6e1a', '#E8628C': '#9c3158', '#4A90D9': '#2d5e99' };
 
     document.getElementById('guideName').textContent = guideName;
+    document.getElementById('orbEmoji').textContent = EMOJIS[guideId] || '🌺';
     document.documentElement.style.setProperty('--guide-color', guideColor);
+    document.documentElement.style.setProperty('--guide-dark', DARKS[guideColor] || '#1a7a6a');
+    document.documentElement.style.setProperty('--guide-glow', guideColor + '66');
 
     const statusEl = document.getElementById('status');
-    const micBtn = document.getElementById('micBtn');
-    const micLabel = document.getElementById('micLabel');
+    const connectBtn = document.getElementById('connectBtn');
+    const connectLabel = document.getElementById('connectLabel');
+    const hintEl = document.getElementById('hint');
+    const orb = document.getElementById('orb');
+    const orbRing = document.getElementById('orbRing');
+    const soundBars = document.getElementById('soundBars');
     const transcriptsEl = document.getElementById('transcripts');
 
     let ws = null;
     let audioCtx = null;
     let micStream = null;
     let workletNode = null;
+    let analyser = null;
+    let animFrame = null;
     let nextPlayTime = 0;
     let queuedSources = [];
-    let isActive = false;
+    let isConnected = false;
+    let isAiSpeaking = false;
     let currentResponseId = null;
     let currentTranscript = '';
+
+    // Sound bar animation
+    function animateBars() {
+      if (!analyser) return;
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      analyser.getByteFrequencyData(data);
+      const avg = (start, end) => {
+        let s = 0;
+        for (let i = start; i < end; i++) s += data[i];
+        return s / (end - start);
+      };
+      const bands = [avg(1,3), avg(3,6), avg(6,12), avg(12,20), avg(20,30)];
+      ['b1','b2','b3','b4','b5'].forEach((id, i) => {
+        const h = Math.max(4, Math.min(32, (bands[i] / 255) * 32));
+        document.getElementById(id).style.height = h + 'px';
+      });
+      animFrame = requestAnimationFrame(animateBars);
+    }
 
     function audioToBase64(int16Array) {
       const bytes = new Uint8Array(int16Array.buffer, int16Array.byteOffset, int16Array.byteLength);
@@ -189,13 +300,35 @@
       src.start(startAt);
       nextPlayTime = startAt + buf.duration;
       queuedSources.push(src);
-      src.onended = () => { queuedSources = queuedSources.filter(s => s !== src); };
+      src.onended = () => {
+        queuedSources = queuedSources.filter(s => s !== src);
+        if (queuedSources.length === 0) setAiSpeaking(false);
+      };
     }
 
     function interruptPlayback() {
       queuedSources.forEach(s => { try { s.stop(); } catch {} });
       queuedSources = [];
       nextPlayTime = 0;
+      setAiSpeaking(false);
+    }
+
+    function setAiSpeaking(val) {
+      isAiSpeaking = val;
+      if (val) {
+        orb.classList.add('speaking');
+        orbRing.classList.add('active');
+        setStatus(`${guideName} is speaking...`, 'speaking-ai');
+      } else if (isConnected) {
+        orb.classList.remove('speaking');
+        orbRing.classList.remove('active');
+        setStatus('Listening... just talk', 'listening');
+      }
+    }
+
+    function setStatus(text, cls = '') {
+      statusEl.textContent = text;
+      statusEl.className = 'status-label' + (cls ? ' ' + cls : '');
     }
 
     function addTranscript(role, text, id) {
@@ -204,69 +337,78 @@
         if (existing) { existing.textContent = text; transcriptsEl.scrollTop = transcriptsEl.scrollHeight; return; }
       }
       const div = document.createElement('div');
-      div.className = 'transcript-bubble ' + role;
+      div.className = 'bubble ' + role;
       div.textContent = text;
       if (id) div.id = 't-' + id;
       transcriptsEl.appendChild(div);
       transcriptsEl.scrollTop = transcriptsEl.scrollHeight;
     }
 
-    async function toggleVoice() {
-      if (isActive) {
+    async function toggleSession() {
+      if (isConnected) {
         disconnect();
       } else {
-        await connectVoice();
+        await connect();
       }
     }
 
-    async function connectVoice() {
-      statusEl.textContent = 'Connecting...';
-      statusEl.className = 'status';
-      micBtn.className = 'mic-btn connecting';
-      micLabel.textContent = 'Connecting...';
+    async function connect() {
+      setStatus('Connecting...', '');
+      connectBtn.innerHTML = '<div class="spinner"></div>';
+      connectLabel.textContent = 'Connecting...';
+      hintEl.textContent = '';
 
       try {
-        audioCtx = new AudioContext({ sampleRate: 24000 });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
         if (audioCtx.state === 'suspended') await audioCtx.resume();
 
         const origin = window.location.origin;
         const tokenRes = await fetch(origin + '/api/voice/token', { method: 'POST' });
-        if (!tokenRes.ok) {
-          const errData = await tokenRes.text();
-          throw new Error('Failed to get voice token: ' + tokenRes.status);
-        }
+        if (!tokenRes.ok) throw new Error('Auth failed (' + tokenRes.status + ')');
         const { token } = await tokenRes.json();
 
         ws = new WebSocket('wss://api.x.ai/v1/realtime', ['xai-client-secret.' + token]);
 
         const timeout = setTimeout(() => {
           if (ws.readyState !== WebSocket.OPEN) { ws.close(); setError('Connection timed out'); }
-        }, 10000);
+        }, 12000);
 
         ws.onopen = async () => {
           clearTimeout(timeout);
+
           ws.send(JSON.stringify({
             type: 'session.update',
             session: {
               voice: guideVoice,
               instructions: systemPrompt,
-              turn_detection: { type: 'server_vad' },
-              tools: [{ type: 'web_search' }],
-              input_audio_transcription: { model: 'grok-2-audio' },
-              audio: {
-                input: { format: { type: 'audio/pcm', rate: 24000 } },
-                output: { format: { type: 'audio/pcm', rate: 24000 } },
+              turn_detection: {
+                type: 'server_vad',
+                threshold: 0.5,
+                prefix_padding_ms: 300,
+                silence_duration_ms: 600,
               },
+              input_audio_transcription: { model: 'grok-2-audio' },
             },
           }));
 
           try {
             micStream = await navigator.mediaDevices.getUserMedia({
-              audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 24000 },
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                sampleRate: 24000,
+              },
             });
 
             await audioCtx.audioWorklet.addModule('/pcm-processor-worklet.js');
             const source = audioCtx.createMediaStreamSource(micStream);
+
+            // Analyser for sound bars
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            source.connect(analyser);
+
             workletNode = new AudioWorkletNode(audioCtx, 'pcm-processor');
             workletNode.port.onmessage = (e) => {
               if (ws && ws.readyState === WebSocket.OPEN) {
@@ -275,13 +417,19 @@
             };
             source.connect(workletNode);
 
-            isActive = true;
-            statusEl.textContent = 'Listening...';
-            statusEl.className = 'status active';
-            micBtn.className = 'mic-btn active';
-            micLabel.textContent = 'Tap to stop';
+            isConnected = true;
+            soundBars.classList.add('visible');
+            animateBars();
+
+            // Show mic/stop icon
+            connectBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+            connectBtn.classList.add('end');
+            connectLabel.textContent = 'End session';
+            hintEl.textContent = 'Just talk — I\'m listening';
+            setStatus('Listening... just talk', 'listening');
+
           } catch (micErr) {
-            setError('Microphone access denied');
+            setError('Microphone access denied. Please allow mic access.');
             ws.close();
           }
         };
@@ -291,8 +439,12 @@
           switch (msg.type) {
             case 'input_audio_buffer.speech_started':
               interruptPlayback();
-              ws.send(JSON.stringify({ type: 'response.cancel' }));
-              if (currentResponseId) { currentResponseId = null; currentTranscript = ''; }
+              if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'response.cancel' }));
+              }
+              currentResponseId = null;
+              currentTranscript = '';
+              setStatus('Listening... just talk', 'listening');
               break;
             case 'conversation.item.input_audio_transcription.completed':
               if (msg.transcript?.trim()) addTranscript('user', msg.transcript.trim());
@@ -300,6 +452,7 @@
             case 'response.created':
               currentResponseId = msg.response?.id || Date.now().toString(36);
               currentTranscript = '';
+              setAiSpeaking(true);
               addTranscript('assistant', '...', currentResponseId);
               break;
             case 'response.output_audio.delta':
@@ -316,37 +469,50 @@
               currentTranscript = '';
               break;
             case 'error':
-              setError(msg.message || 'Voice error');
+              setError(msg.error?.message || msg.message || 'Voice error');
               break;
           }
         };
 
-        ws.onerror = () => setError('Connection error');
-        ws.onclose = () => { if (isActive) disconnect(); };
+        ws.onerror = () => setError('Connection error — check internet');
+        ws.onclose = () => { if (isConnected) disconnect(); };
+
       } catch (err) {
         setError(err.message || 'Failed to connect');
       }
     }
 
     function disconnect() {
-      isActive = false;
+      isConnected = false;
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+      soundBars.classList.remove('visible');
+      orb.classList.remove('speaking');
+      orbRing.classList.remove('active');
       if (workletNode) { workletNode.disconnect(); workletNode = null; }
       if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
       if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
       interruptPlayback();
       if (ws) { ws.close(); ws = null; }
-      statusEl.textContent = 'Tap to start talking';
-      statusEl.className = 'status';
-      micBtn.className = 'mic-btn idle';
-      micLabel.textContent = 'Tap to talk';
+      connectBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>';
+      connectBtn.classList.remove('end');
+      connectLabel.textContent = 'Start talking';
+      hintEl.textContent = '';
+      setStatus('Tap to start');
     }
 
     function setError(msg) {
-      statusEl.textContent = msg;
-      statusEl.className = 'status error';
-      micBtn.className = 'mic-btn idle';
-      micLabel.textContent = 'Tap to retry';
-      isActive = false;
+      isConnected = false;
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+      soundBars.classList.remove('visible');
+      orb.classList.remove('speaking');
+      orbRing.classList.remove('active');
+      if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (ws) { try { ws.close(); } catch {} ws = null; }
+      connectBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>';
+      connectBtn.classList.remove('end');
+      connectLabel.textContent = 'Tap to retry';
+      setStatus(msg, 'error');
     }
   </script>
 </body>
