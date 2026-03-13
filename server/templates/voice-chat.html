@@ -58,30 +58,33 @@
     /* Swipe hint */
     .swipe-hint {
       position: fixed;
-      top: 12px;
+      top: calc(env(safe-area-inset-top, 44px) + 10px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 20;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
       opacity: 1;
-      transition: opacity 1s ease;
+      transition: opacity 1.2s ease;
       pointer-events: none;
+      white-space: nowrap;
     }
     .swipe-hint.hidden { opacity: 0; }
     .swipe-handle {
-      width: 36px;
-      height: 4px;
-      border-radius: 2px;
-      background: rgba(255,255,255,0.5);
+      width: 40px;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.75);
     }
     .swipe-label {
-      font-size: 11px;
+      font-size: 13px;
       font-family: -apple-system, sans-serif;
-      color: rgba(255,255,255,0.55);
-      letter-spacing: 0.3px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
     }
 
     /* Content over the portrait */
@@ -301,11 +304,11 @@
     const videoEl = document.getElementById('guideVideo');
     videoEl.src = '/assets/videos/' + guideId + '-loop.mp4';
 
-    // Auto-hide the swipe hint after 3 seconds
+    // Auto-hide the swipe hint after 5 seconds
     setTimeout(() => {
       const hint = document.getElementById('swipeHint');
       if (hint) hint.classList.add('hidden');
-    }, 3000);
+    }, 5000);
 
     const statusEl = document.getElementById('status');
     const connectBtn = document.getElementById('connectBtn');
