@@ -54,6 +54,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.3s ease, box-shadow 0.3s ease;
+      overflow: hidden;
     }
     .orb.speaking {
       box-shadow: 0 0 40px var(--guide-glow, rgba(46,191,165,0.5));
@@ -62,6 +63,12 @@
     @keyframes orb-breathe {
       from { transform: scale(1); }
       to { transform: scale(1.06); }
+    }
+    .orb-avatar {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
     }
     .orb-emoji {
       font-size: 52px;
@@ -190,7 +197,7 @@
     <div class="orb-container">
       <div class="orb-ring" id="orbRing"></div>
       <div class="orb" id="orb">
-        <span class="orb-emoji" id="orbEmoji">🌺</span>
+        <img class="orb-avatar" id="orbAvatar" alt="Guide" />
       </div>
     </div>
 
@@ -222,15 +229,24 @@
     const guideVoice = params.get('voice') || 'Ara';
     const systemPrompt = decodeURIComponent(params.get('systemPrompt') || '');
 
-    // Guide emoji map
-    const EMOJIS = { pono: '🌊', koa: '🌋', leilani: '🌺', asahi: '🗻' };
     const DARKS = { '#2EBFA5': '#15786a', '#E8A838': '#9c6e1a', '#E8628C': '#9c3158', '#4A90D9': '#2d5e99' };
+    const EMOJIS = { pono: '🌊', koa: '🌋', leilani: '🌺', asahi: '🗻' };
 
     document.getElementById('guideName').textContent = guideName;
-    document.getElementById('orbEmoji').textContent = EMOJIS[guideId] || '🌺';
     document.documentElement.style.setProperty('--guide-color', guideColor);
     document.documentElement.style.setProperty('--guide-dark', DARKS[guideColor] || '#1a7a6a');
     document.documentElement.style.setProperty('--guide-glow', guideColor + '66');
+
+    // Load guide avatar — fall back to emoji on error
+    const avatarEl = document.getElementById('orbAvatar');
+    avatarEl.src = '/assets/images/' + guideId + '.png';
+    avatarEl.onerror = () => {
+      avatarEl.style.display = 'none';
+      const span = document.createElement('span');
+      span.style.cssText = 'font-size:52px;line-height:1';
+      span.textContent = EMOJIS[guideId] || '🌺';
+      document.getElementById('orb').appendChild(span);
+    };
 
     const statusEl = document.getElementById('status');
     const connectBtn = document.getElementById('connectBtn');
