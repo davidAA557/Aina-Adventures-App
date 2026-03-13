@@ -55,37 +55,19 @@
       );
     }
 
-    /* Swipe hint */
-    .swipe-hint {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 44px) + 10px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      opacity: 1;
-      transition: opacity 1.2s ease;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-    .swipe-hint.hidden { opacity: 0; }
-    .swipe-handle {
-      width: 40px;
-      height: 5px;
-      border-radius: 3px;
-      background: rgba(255,255,255,0.75);
-    }
-    .swipe-label {
+    /* Swipe exit hint */
+    .swipe-exit-hint {
+      text-align: center;
+      margin-top: 14px;
       font-size: 13px;
       font-family: -apple-system, sans-serif;
       font-weight: 600;
-      color: rgba(255,255,255,0.85);
+      color: rgba(255,255,255,0.7);
       letter-spacing: 0.2px;
-      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      transition: opacity 1s ease;
     }
+    .swipe-exit-hint.hidden { opacity: 0; }
 
     /* Content over the portrait */
     .screen {
@@ -248,11 +230,6 @@
   </div>
   <div class="speak-ring" id="speakRing"></div>
 
-  <div class="swipe-hint" id="swipeHint">
-    <div class="swipe-handle"></div>
-    <span class="swipe-label">Swipe down to exit</span>
-  </div>
-
   <div class="screen">
     <div class="transcript-area" id="transcripts"></div>
 
@@ -276,6 +253,8 @@
         <div class="connect-hint" id="connectHint">Tap once — then just speak</div>
       </div>
     </div>
+
+    <div class="swipe-exit-hint" id="swipeHint">↓ Swipe down to exit</div>
   </div>
 
   <script>
