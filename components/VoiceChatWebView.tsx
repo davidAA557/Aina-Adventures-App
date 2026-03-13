@@ -22,6 +22,7 @@ export default function VoiceChatWebView({ visible, uri, onClose }: Props) {
       onRequestClose={onClose}
     >
       <StatusBar barStyle="light-content" backgroundColor="#000" />
+
       <View style={styles.container}>
         <WebView
           source={{ uri }}
@@ -38,14 +39,22 @@ export default function VoiceChatWebView({ visible, uri, onClose }: Props) {
           onError={(e) => console.warn("VoiceChat WebView error:", e.nativeEvent.description)}
         />
 
-        {/* Native close button — always works, no WebView messaging needed */}
-        <Pressable
-          style={[styles.closeBtn, { top: insets.top + 8 }]}
-          onPress={onClose}
-          hitSlop={20}
+        {/* 
+          pointerEvents="box-none" lets the View pass touches through to the WebView,
+          but the Pressable child still receives taps — fixing the iOS WebView touch issue.
+        */}
+        <View
+          pointerEvents="box-none"
+          style={[StyleSheet.absoluteFillObject, { zIndex: 200 }]}
         >
-          <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
-        </Pressable>
+          <Pressable
+            style={[styles.closeBtn, { top: insets.top + 8 }]}
+            onPress={onClose}
+            hitSlop={24}
+          >
+            <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
+          </Pressable>
+        </View>
       </View>
     </Modal>
   );
@@ -63,12 +72,11 @@ const styles = StyleSheet.create({
   closeBtn: {
     position: "absolute",
     left: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "rgba(0,0,0,0.5)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0,0,0,0.6)",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 100,
   },
 });
