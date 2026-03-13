@@ -2,7 +2,7 @@
   "expo": {
     "name": "Aina Adventures",
     "slug": "aina-adventures",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "aina-adventures",
@@ -15,11 +15,13 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.manavoyage.ainaadventures",
-      "buildNumber": "2"
+      "bundleIdentifier": "com.manavoyage.aina",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
-      "package": "com.manavoyage.ainaadventures",
+      "package": "com.manavoyage.aina",
       "adaptiveIcon": {
         "backgroundColor": "#0B1D2E",
         "foregroundImage": "./assets/icon.png"
@@ -50,8 +52,23 @@
         {
           "microphonePermission": "Aina Adventures uses your microphone for voice chat with guides."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static",
+            "modularHeaders": true
+          }
+        }
       ]
     ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5cdb8d4d-68ee-4265-a0db-47c66692bc5c"
+      }
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
