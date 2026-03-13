@@ -40,11 +40,11 @@ export default function VoiceChatWebView({ visible, uri, onClose }: Props) {
 
         {/* Native close button — always works, no WebView messaging needed */}
         <Pressable
-          style={[styles.closeBtn, { top: insets.top + 12 }]}
+          style={[styles.closeBtn, { top: insets.top + 8 }]}
           onPress={onClose}
-          hitSlop={16}
+          hitSlop={20}
         >
-          <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={26} color="#FFFFFF" />
         </Pressable>
       </View>
     </Modal>
