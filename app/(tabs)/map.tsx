@@ -190,7 +190,7 @@ export default function MapScreen() {
       />
 
       {proximityTracking && (
-        <View style={[styles.guideModeIndicator, { top: topPadding + 8 + 42 }]}>
+        <View style={[styles.guideModeIndicator, { bottom: bottomPadding + 72 }]}>
           <View style={[styles.guideModePill, { backgroundColor: Colors.shared.palmGreen + "DD" }]}>
             <Ionicons name="navigate" size={12} color="#fff" />
             <Text style={styles.guideModeText}>Guide Mode</Text>
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
   },
   guideModeIndicator: {
     position: "absolute",
-    right: 16,
+    left: 16,
     zIndex: 90,
   },
   guideModePill: {
