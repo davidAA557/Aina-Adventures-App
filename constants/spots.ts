@@ -1093,11 +1093,14 @@ export const spots: Spot[] = [
     latitude: 20.85650760289299,
     longitude: -156.94698529793584,
     icon: "route",
-    note: "Accessible via a dirt road — 4WD recommended",
+    note: "📍 Pin marks the start of the drive — 4WD required. The scenic plateau unfolds over about 1.5 miles as you drive in. Allow 45–60 min to explore. On clear days you can see Moloka'i and Maui from the far end. From here, Hulopo'e Beach is ~8 miles south (about 20–25 min back through Lāna'i City) — a perfect second stop for a swim after the dusty drive.",
     enRouteFacts: [
       "Keahiakawelo means 'the burning of Kawelo' — legend says a priest kept a fire burning here in a contest with a Molokai priest to determine which island the gods favored",
-      "The landscape looks like something from another planet — Mars rovers have been tested in similar terrain",
-      "The formations are best photographed at sunrise and sunset when the colors are most vivid",
+      "The drive into the garden covers about 1.5 miles of dirt road through an alien landscape of red, orange, and gold volcanic boulders — go slow and enjoy it",
+      "On a clear day you can see Moloka'i, Maui, and even O'ahu from the plateau — bring a camera and look northwest",
+      "The landscape looks so otherworldly that it's been compared to Mars — the colors shift dramatically between sunrise, midday, and sunset",
+      "After exploring, Hulopo'e Beach is only about 20–25 minutes south — a perfect reward swim after the dusty dirt road",
+      "The formations are best photographed at sunrise and sunset when the red and gold colors are most vivid — midday light washes them out",
     ],
   },
   {
