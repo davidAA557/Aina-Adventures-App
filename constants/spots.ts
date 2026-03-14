@@ -1037,8 +1037,8 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Scenic Drive",
     description: "A natural lava tube blowhole that shoots a geyser of seawater 50 feet into the air with a dramatic roar — and a second tube that releases a haunting moaning sound from below.",
-    latitude: 21.8762,
-    longitude: -159.4733,
+    latitude: 21.884809413984147,
+    longitude: -159.49301219080715,
     icon: "route",
     note: "📍 Free parking at the Spouting Horn Park lookout. Walk to the railing and wait — the blowhole fires every 1–3 minutes depending on wave size. Larger swells put on a bigger show. Local vendors sell handmade jewelry in the parking lot. Allow 20–30 min to watch a few eruptions.",
     enRouteFacts: [
