@@ -1039,8 +1039,8 @@ export const spots: Spot[] = [
     island: "molokai",
     type: "Beach",
     description: "One of Hawaii's longest white sand beaches at nearly 3 miles — and almost always empty. This wild, windswept stretch feels like the world's most private beach.",
-    latitude: 21.0839,
-    longitude: -157.2541,
+    latitude: 21.174049434496492,
+    longitude: -157.25069457704382,
     icon: "beach-access",
     note: "Often has strong currents — check conditions before swimming",
     enRouteFacts: [
