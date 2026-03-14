@@ -1018,8 +1018,8 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Scenic Drive",
     description: "A short but rewarding coastal drive from Po'ipū's heart through the Lāwai coastline to one of Hawaii's most dramatic natural blowholes — water shooting 50 feet and a haunting moan you'll never forget.",
-    latitude: 21.8881,
-    longitude: -159.4710,
+    latitude: 21.885460760668163,
+    longitude: -159.49374452212209,
     icon: "route",
     note: "📍 Pin marks the Shops at Kukui'ula in Po'ipū — the perfect iconic starting point. Head west on Lāwai Road (Hwy 530) along the coast. It's a short, beautiful 1.5-mile drive with ocean views the whole way. Spouting Horn Park is at the end of the road — free parking at the lookout. Allow 30–45 min total including time at the blowhole. Afterward, Po'ipū Beach Park is just 5 min back east for a swim.",
     enRouteFacts: [
