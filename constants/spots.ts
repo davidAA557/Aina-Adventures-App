@@ -924,8 +924,8 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Beach",
     description: "The end of the road on Kauai's North Shore — a protected reef lagoon perfect for snorkeling, with the dramatic Nā Pali cliffs as a backdrop.",
-    latitude: 22.2237,
-    longitude: -159.5806,
+    latitude: 22.221083439735512,
+    longitude: -159.5784011112307,
     icon: "beach-access",
     note: "Timed entry reservations required — haena.org",
     enRouteFacts: [
