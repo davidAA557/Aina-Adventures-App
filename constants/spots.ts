@@ -1056,8 +1056,8 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Beach",
     description: "Kauai's most popular beach — a twin-crescent park where the endangered Hawaiian monk seal regularly rests on shore and sea turtles cruise the reef.",
-    latitude: 21.8751,
-    longitude: -159.4602,
+    latitude: 21.8743104844616,
+    longitude: -159.4546014542827,
     icon: "beach-access",
     note: "Free parking at Po'ipu Beach Park",
     enRouteFacts: [
