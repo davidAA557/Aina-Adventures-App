@@ -658,8 +658,8 @@ export const spots: Spot[] = [
     type: "Hike",
     difficulty: "Moderate",
     description: "Four-mile round-trip trail through a bamboo forest to the spectacular 400-foot Waimoku Falls. One of the most magical hikes in all of Hawaii.",
-    latitude: 20.6633,
-    longitude: -156.0248,
+    latitude: 20.6615,
+    longitude: -156.0453,
     icon: "terrain",
     note: "Located in Kīpahulu District of Haleakalā National Park",
     enRouteFacts: [
