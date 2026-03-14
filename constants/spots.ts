@@ -876,8 +876,8 @@ export const spots: Spot[] = [
     type: "Hike",
     difficulty: "Strenuous",
     description: "Eleven miles of impossibly dramatic sea cliffs — some reaching 4,000 feet — along one of Earth's most breathtaking trails. Towering emerald cliffs, turquoise ocean, waterfalls, hidden valleys, and rainbows in the mist.",
-    latitude: 22.2027,
-    longitude: -159.6561,
+    latitude: 22.2203,
+    longitude: -159.5817,
     icon: "terrain",
     note: "📍 Trail starts at Ke'e Beach trailhead (end of HI-560). No permit needed for the first 2 miles to Hanakāpī'ai Beach — day hike only. Permit required beyond Hanakāpī'ai. Full Kalalau Trail: 11 miles one-way, 22 miles round-trip. Best season: May–Sep (dry). Avoid heavy rain — flash floods and mud make it dangerous. Book permits at gostateparks.hawaii.gov.",
     enRouteFacts: [
