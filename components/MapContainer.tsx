@@ -16,13 +16,29 @@ function getTypeColor(type: string) {
   }
 }
 
+interface IslandRegion {
+  latitude: number;
+  longitude: number;
+  latitudeDelta: number;
+  longitudeDelta: number;
+}
+
 interface Props {
   filteredSpots: Spot[];
   onSpotSelect: (spot: Spot) => void;
   userLocation?: { latitude: number; longitude: number } | null;
+  selectedIsland?: string;
+  islandRegion?: IslandRegion;
 }
 
-export const MapContainer = ({ filteredSpots, onSpotSelect, userLocation }: Props) => {
+const DEFAULT_REGION: IslandRegion = {
+  latitude: 21.4389,
+  longitude: -157.9561,
+  latitudeDelta: 0.55,
+  longitudeDelta: 0.55,
+};
+
+export const MapContainer = ({ filteredSpots, onSpotSelect, userLocation, selectedIsland, islandRegion }: Props) => {
   const ref = useRef<MapView>(null);
   const [permissionGranted, setPermissionGranted] = useState(false);
 
@@ -42,17 +58,15 @@ export const MapContainer = ({ filteredSpots, onSpotSelect, userLocation }: Prop
     })();
   }, []);
 
+  const initialRegion = islandRegion ?? DEFAULT_REGION;
+
   return (
     <MapView
+      key={selectedIsland ?? "oahu"}
       ref={ref}
       style={StyleSheet.absoluteFillObject}
       provider={PROVIDER_DEFAULT}
-      initialRegion={{
-        latitude: 21.4389,
-        longitude: -157.9561,
-        latitudeDelta: 0.55,
-        longitudeDelta: 0.55,
-      }}
+      initialRegion={initialRegion}
       mapType="satellite"
       showsUserLocation={permissionGranted}
       showsMyLocationButton={false}

@@ -169,7 +169,6 @@ export default function MapScreen() {
     setSelectedIsland(island.id);
     setSelectedSpot(null);
     setSelectedCategory("all");
-    flyToIsland(island.latitude, island.longitude, island.latitudeDelta, island.longitudeDelta);
   };
 
   const handleSpotSelect = (spot: Spot) => {
@@ -196,7 +195,13 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      <MapContainer filteredSpots={filteredSpots} onSpotSelect={handleSpotSelect} userLocation={userLocation} />
+      <MapContainer
+        filteredSpots={filteredSpots}
+        onSpotSelect={handleSpotSelect}
+        userLocation={userLocation}
+        selectedIsland={selectedIsland}
+        islandRegion={islands.find(i => i.id === selectedIsland)}
+      />
 
       <EnRouteOverlay
         onSpotPress={(spotId) => {
