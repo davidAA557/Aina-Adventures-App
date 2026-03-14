@@ -1140,8 +1140,8 @@ export const spots: Spot[] = [
     island: "lanai",
     type: "Beach",
     description: "A wild, windswept stretch of coastline on Lāna'i's northeast shore, named for the rusting WWII oil tanker permanently grounded on the reef since 1940.",
-    latitude: 20.9287,
-    longitude: -156.8652,
+    latitude: 20.90857454276605,
+    longitude: -156.89259006482507,
     icon: "beach-access",
     note: "Accessed via a dirt road from Keomuku Road — 4WD helpful",
     enRouteFacts: [
