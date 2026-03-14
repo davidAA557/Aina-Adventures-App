@@ -1088,10 +1088,10 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Beach",
     description: "Wild, romantic, and film-famous — the curve of dark sand and blue water backed by jungle is where Mitzi Gaynor 'washed that man right out of her hair' in South Pacific.",
-    latitude: 22.2132,
-    longitude: -159.5320,
+    latitude: 22.2143,
+    longitude: -159.5342,
     icon: "beach-access",
-    note: "No lifeguard — strong currents make swimming dangerous in winter",
+    note: "📍 Pin marks the informal dirt pullout on the side of Hwy 560 — not a formal parking lot, just a small unpaved area along the road. Space is very limited. No facilities, no lifeguard. Strong currents make swimming dangerous, especially in winter.",
     enRouteFacts: [
       "Lumahai Beach was the filming location for the 'I'm Gonna Wash That Man Right Outa My Hair' scene in the 1958 South Pacific",
       "The beach is notoriously dangerous for swimming — drownings occur regularly due to strong shore break and currents",
