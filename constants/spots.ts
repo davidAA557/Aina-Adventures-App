@@ -1056,8 +1056,8 @@ export const spots: Spot[] = [
     type: "Hike",
     difficulty: "Moderate",
     description: "One of Hawaii's oldest inhabited valleys, continuously settled for 1,400 years. A guided hike leads to two sacred waterfalls through ancient Hawaiian agricultural terraces.",
-    latitude: 21.1626,
-    longitude: -156.7316,
+    latitude: 21.159666031681237,
+    longitude: -156.7392162875863,
     icon: "terrain",
     note: "Guided hike required to access the waterfalls — cultural protocol respected",
     enRouteFacts: [
