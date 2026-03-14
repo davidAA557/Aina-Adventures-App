@@ -1090,8 +1090,8 @@ export const spots: Spot[] = [
     island: "lanai",
     type: "Scenic Drive",
     description: "An otherworldly plateau of red, orange, and gold boulders scattered across a barren landscape — the result of ancient volcanic activity and erosion over millions of years.",
-    latitude: 20.9281,
-    longitude: -156.9987,
+    latitude: 20.85650760289299,
+    longitude: -156.94698529793584,
     icon: "route",
     note: "Accessible via a dirt road — 4WD recommended",
     enRouteFacts: [
