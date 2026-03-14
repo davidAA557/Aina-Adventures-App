@@ -969,10 +969,10 @@ export const spots: Spot[] = [
     island: "kauai",
     type: "Beach",
     description: "A two-mile crescent of golden sand backed by dramatic fluted green mountains. Hanalei's beauty inspired the Puff the Magic Dragon song and countless films.",
-    latitude: 22.2030,
-    longitude: -159.5088,
+    latitude: 22.214,
+    longitude: -159.497,
     icon: "beach-access",
-    note: "Multiple beach access points along Weke Road in Hanalei town",
+    note: "📍 Pin marks the main dirt lot near Black Pot Beach (He'e Road area) — free and informal, arrive early as it fills fast. Additional informal pullouts along Ama'ama Road and Anae Road nearby. Multiple access points run along Weke Road the length of the bay.",
     enRouteFacts: [
       "Hanalei Bay was used as a filming location for South Pacific, The Descendants, and many other movies",
       "Hanalei Valley behind the bay grows 60% of Hawaii's taro crop on ancient lo'i (flooded paddies)",
