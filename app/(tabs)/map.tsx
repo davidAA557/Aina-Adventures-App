@@ -7,7 +7,8 @@ import Colors from "@/constants/colors";
 import { spots, spotCategories, Spot } from "@/constants/spots";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { MapContainer, flyToSpot, resetMapView, flyToUserLocation } from "@/components/MapContainer";
+import { MapContainer, flyToSpot, resetMapView, flyToUserLocation, flyToIsland } from "@/components/MapContainer";
+import { islands, Island } from "@/constants/islands";
 import { getApiUrl } from "@/lib/query-client";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -84,6 +85,7 @@ export default function MapScreen() {
   const router = useRouter();
   const { addItem, isSpotInItinerary } = useItinerary();
   const { temperatureUnit } = useSettings();
+  const [selectedIsland, setSelectedIsland] = useState<string>("oahu");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
@@ -157,9 +159,18 @@ export default function MapScreen() {
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
 
+  const islandSpots = spots.filter((s) => (s.island ?? "oahu") === selectedIsland);
+
   const filteredSpots = selectedCategory === "all"
-    ? spots
-    : spots.filter((s) => s.type === selectedCategory);
+    ? islandSpots
+    : islandSpots.filter((s) => s.type === selectedCategory);
+
+  const handleIslandSelect = (island: Island) => {
+    setSelectedIsland(island.id);
+    setSelectedSpot(null);
+    setSelectedCategory("all");
+    flyToIsland(island.latitude, island.longitude, island.latitudeDelta, island.longitudeDelta);
+  };
 
   const handleSpotSelect = (spot: Spot) => {
     setSelectedSpot(spot);
@@ -167,7 +178,12 @@ export default function MapScreen() {
   };
 
   const handleRecenter = () => {
-    resetMapView();
+    const island = islands.find((i) => i.id === selectedIsland);
+    if (island) {
+      flyToIsland(island.latitude, island.longitude, island.latitudeDelta, island.longitudeDelta);
+    } else {
+      resetMapView();
+    }
   };
 
   const handleListSpotPress = (spot: Spot) => {
@@ -213,6 +229,34 @@ export default function MapScreen() {
           </View>
         )}
 
+        {/* Island Selector */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.islandScroll}
+        >
+          {islands.map((island) => {
+            const isActive = selectedIsland === island.id;
+            return (
+              <Pressable
+                key={island.id}
+                style={[
+                  styles.islandPill,
+                  { backgroundColor: theme.surface + "EB" },
+                  isActive && styles.islandPillActive,
+                ]}
+                onPress={() => handleIslandSelect(island)}
+              >
+                <Text style={styles.islandEmoji}>{island.emoji}</Text>
+                <Text style={[styles.islandText, { color: isActive ? "#FFFFFF" : theme.textSecondary }, isActive && styles.islandTextActive]}>
+                  {island.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Category Filter */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -220,7 +264,7 @@ export default function MapScreen() {
         >
           {spotCategories.map((cat) => {
             const isActive = selectedCategory === cat.key;
-            const count = cat.key === "all" ? spots.length : spots.filter(s => s.type === cat.key).length;
+            const count = cat.key === "all" ? islandSpots.length : islandSpots.filter(s => s.type === cat.key).length;
             return (
               <Pressable
                 key={cat.key}
@@ -302,6 +346,12 @@ export default function MapScreen() {
                   <Text style={[styles.spotCardDiff, { color: theme.textSecondary }]}>• {selectedSpot.elevation}</Text>
                 )}
               </View>
+              {(() => {
+                const isl = islands.find((i) => i.id === (selectedSpot.island ?? "oahu"));
+                return isl ? (
+                  <Text style={[styles.spotIslandLabel, { color: Colors.shared.ocean }]}>{isl.emoji} {isl.name}</Text>
+                ) : null;
+              })()}
             </View>
           </View>
           <Text style={[styles.spotCardDesc, { color: theme.textSecondary }]}>{selectedSpot.description}</Text>
@@ -460,6 +510,32 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: "Inter_600SemiBold",
   },
+  islandScroll: {
+    gap: 8,
+    paddingHorizontal: 4,
+    paddingBottom: 6,
+  },
+  islandPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    gap: 5,
+  },
+  islandPillActive: {
+    backgroundColor: Colors.shared.ocean,
+  },
+  islandEmoji: {
+    fontSize: 13,
+  },
+  islandText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+  },
+  islandTextActive: {
+    color: "#FFFFFF",
+  },
   categoryScroll: {
     gap: 8,
     paddingHorizontal: 4,
@@ -580,6 +656,11 @@ const styles = StyleSheet.create({
   spotCardDiff: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
+  },
+  spotIslandLabel: {
+    fontSize: 11,
+    fontFamily: "Inter_600SemiBold",
+    marginTop: 3,
   },
   spotCardDesc: {
     fontSize: 13,

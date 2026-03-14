@@ -1,6 +1,6 @@
 # Aina Adventures
 
-Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Grok API.
+Self-guided all-Hawaii-Islands tour app with AI local-friend companions powered by Grok API.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
 - 4 AI guide characters (Pono, Asahi, Leilani, Koa) with unique personalities
 - Per-guide chat with Grok AI (real AI responses, falls back to echo replies on error)
 - Conversation history maintained per session
-- Map tab with 32 O'ahu spots (gardens, drives, beaches, hikes, historical) on satellite map
+- Map tab with 70 spots across 6 Hawaiian islands (gardens, drives, beaches, hikes, historical) on satellite map
 - All pin coordinates placed at verified parking lots / street parking on land
 - Get Directions feature: tap a spot → choose Google Maps or Waze for turn-by-turn navigation with live traffic/accidents
   - Uses native deep links (comgooglemaps://, waze://) on iOS/Android with HTTPS fallbacks
@@ -25,7 +25,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Full-screen lightbox for viewing photos
   - Media stored on server filesystem, metadata in PostgreSQL `spot_posts` table
   - API: GET/POST /api/spots/:spotId/posts, DELETE /api/spots/posts/:postId
-- Real-time O'ahu weather card (temperature, conditions, sunrise/sunset)
+- Real-time weather card (temperature, conditions, sunrise/sunset)
 - Wave conditions derived from wind data (Calm/Light Chop/Moderate/Rough) with safety advice
 - Itinerary planner with Morning/Afternoon/Evening time slots
   - Add spots from map callouts, chat guide mentions, or browse-and-search sheet
@@ -38,7 +38,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - AI-generated itineraries via "Plan My Trip" (Grok-powered, preferences-based)
 - Proximity-based en-route guide system
   - Location watching via expo-location (native) / navigator.geolocation (web)
-  - Haversine distance calculation to all 33 spots
+  - Haversine distance calculation to all 70 spots
   - Approach radius (1.5km) and nearby radius (0.5m) triggers
   - AI-powered en-route commentary via POST /api/chat/proximity
   - TTS audio commentary via expo-speech with per-guide voice settings
@@ -59,7 +59,7 @@ Self-guided O'ahu/Hawaii tour app with AI local-friend companions powered by Gro
   - Deep navy palette (#0D1B2A, #1B263B) for dark mode surfaces
   - Tab bar, overlays, modals all respond to theme changes
 - Digital passport / achievement system
-  - Stamps for all 33+ spots, unlocked via proximity detection (0.5km radius)
+  - Stamps for all 70+ spots, unlocked via proximity detection (0.5km radius)
   - Category badges: Beach Bum, Trail Blazer, Garden Guru, Road Warrior, History Buff
   - Milestone badges: First Step (1), Explorer (5), Adventurer (10), Island Hopper (20), Aina Master (all)
   - Fun badges: Early Bird (before 8 AM), Sunset Chaser (after 5 PM)
@@ -126,7 +126,7 @@ components/
 constants/
   colors.ts            - Hawaiian-themed color palette (light/dark)
   guides.ts            - Guide character data (avatars, echo replies)
-  spots.ts             - Curated O'ahu spots data (with feature images)
+  spots.ts             - Curated spots data for all 6 islands (O'ahu, Maui, Big Island, Kaua'i, Moloka'i, Lāna'i) (with feature images)
   theme.ts             - useTheme() hook
 
 contexts/

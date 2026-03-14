@@ -103,6 +103,15 @@ export function resetMapView() {
   }, 800);
 }
 
+export function flyToIsland(lat: number, lng: number, latDelta: number, lngDelta: number) {
+  mapRef?.animateToRegion({
+    latitude: lat,
+    longitude: lng,
+    latitudeDelta: latDelta,
+    longitudeDelta: lngDelta,
+  }, 900);
+}
+
 export function flyToUserLocation(lat: number, lng: number) {
   mapRef?.animateToRegion({
     latitude: lat,
