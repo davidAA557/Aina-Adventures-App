@@ -792,8 +792,8 @@ export const spots: Spot[] = [
     island: "bigisland",
     type: "Beach",
     description: "One of only four green sand beaches on Earth. The rare olivine crystals from a collapsed volcanic cinder cone give this remote beach its otherworldly color.",
-    latitude: 18.9323,
-    longitude: -155.6722,
+    latitude: 18.921866040688855,
+    longitude: -155.67311757131168,
     icon: "beach-access",
     note: "2.5-mile hike from parking or pay for a local truck shuttle",
     enRouteFacts: [
