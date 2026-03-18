@@ -34,6 +34,37 @@ interface Message {
   timestamp: number;
 }
 
+function buildLocationContext(
+  nearbySpots: Array<{ spot: { name: string; type: string }; distanceKm: number }>,
+  approachingSpots: Array<{ spot: { name: string; type: string }; distanceKm: number }>,
+  userLocation: { latitude: number; longitude: number } | null
+): string | undefined {
+  if (!userLocation && nearbySpots.length === 0 && approachingSpots.length === 0) return undefined;
+  const lines: string[] = [
+    "USER'S CURRENT GPS LOCATION (do NOT ask where they are — you already know):",
+  ];
+  if (nearbySpots.length > 0) {
+    const names = nearbySpots
+      .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
+      .join(", ");
+    lines.push(`They are RIGHT NOW at: ${names}`);
+  }
+  if (approachingSpots.length > 0) {
+    const names = approachingSpots
+      .slice(0, 3)
+      .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
+      .join(", ");
+    lines.push(`Nearby spots approaching: ${names}`);
+  }
+  if (nearbySpots.length === 0 && approachingSpots.length === 0 && userLocation) {
+    lines.push("Location is active but they are not near any tracked spots yet.");
+  }
+  lines.push(
+    "Reference their location naturally — tailor every tip and fact to exactly where they are. Never say 'I don't know where you are'."
+  );
+  return lines.join("\n");
+}
+
 function getGuideSystemPrompt(guide: Guide): string {
   const base = `You are ${guide.name}, a friendly local AI guide for Aina Adventures — a self-guided tour app covering all of the Hawaiian Islands: O'ahu, Maui, the Big Island (Hawai'i Island), Kaua'i, Moloka'i, and Lāna'i.
 
@@ -186,7 +217,7 @@ export default function ChatScreen() {
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const { setActiveGuideId } = useProximity();
+  const { setActiveGuideId, nearbySpots, approachingSpots, userLocation } = useProximity();
   const { isSubscribed } = useSubscription();
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
@@ -361,9 +392,11 @@ export default function ChatScreen() {
     conversationRef.current.push({ role: "user", content: text });
 
     try {
+      const locationCtx = buildLocationContext(nearbySpots, approachingSpots, userLocation);
       const response = await apiRequest("POST", "/api/chat", {
         guideId: guide.id,
         messages: conversationRef.current,
+        ...(locationCtx ? { locationContext: locationCtx } : {}),
       });
 
       const data = await response.json();

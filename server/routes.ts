@@ -321,7 +321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/chat", async (req: Request, res: Response) => {
     try {
-      const { guideId, messages } = req.body;
+      const { guideId, messages, locationContext } = req.body;
 
       if (!guideId || !VALID_GUIDES.has(guideId)) {
         return res.status(400).json({ error: "Invalid guide ID" });
@@ -367,7 +367,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Too many messages" });
       }
 
-      const reply = await sendToGuide(guideId as GuideId, messages);
+      const reply = await sendToGuide(guideId as GuideId, messages, typeof locationContext === "string" ? locationContext : undefined);
 
       if (deviceId) {
         await incrementUsage(deviceId);

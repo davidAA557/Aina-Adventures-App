@@ -71,11 +71,13 @@ const MAX_HISTORY = 20;
 
 export async function sendToGuide(
   guideId: GuideId,
-  conversation: ChatMessage[]
+  conversation: ChatMessage[],
+  locationContext?: string
 ): Promise<string> {
   const client = getClient();
   const businesses = await getActiveBusinesses();
-  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses);
+  const locationSection = locationContext ? `\n\n${locationContext}` : "";
+  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses) + locationSection;
 
   const trimmedConversation = conversation.slice(-MAX_HISTORY);
 
