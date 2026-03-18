@@ -21,6 +21,7 @@ import Colors from "@/constants/colors";
 import { useTheme } from "@/constants/theme";
 import { spots } from "@/constants/spots";
 import { getApiUrl } from "@/lib/query-client";
+import { usePassport } from "@/contexts/PassportContext";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const HERO_HEIGHT = 240;
@@ -65,11 +66,13 @@ export default function SpotDetailScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const colors = useTheme();
+  const { visitSpot, isVisited } = usePassport();
   const [uploading, setUploading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<SpotPost | null>(null);
   const [caption, setCaption] = useState("");
   const [showCaptionInput, setShowCaptionInput] = useState(false);
   const [pendingAsset, setPendingAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
+  const [justCheckedIn, setJustCheckedIn] = useState(false);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
@@ -171,6 +174,13 @@ export default function SpotDetailScreen() {
     }
   };
 
+  const handleCheckIn = useCallback(() => {
+    if (spotId) {
+      visitSpot(spotId);
+      setJustCheckedIn(true);
+    }
+  }, [spotId, visitSpot]);
+
   if (!spot) {
     return (
       <View style={[styles.container, { paddingTop: topPadding, backgroundColor: colors.background }]}>
@@ -251,6 +261,22 @@ export default function SpotDetailScreen() {
             <Ionicons name="information-circle" size={14} color={Colors.shared.sunset} />
             <Text style={styles.noteText}>{spot.note}</Text>
           </View>
+        )}
+
+        {spotId && (isVisited(spotId) || justCheckedIn) ? (
+          <View style={[styles.checkInBtn, { backgroundColor: Colors.shared.palmGreen + "18", borderColor: Colors.shared.palmGreen }]}>
+            <Ionicons name="checkmark-circle" size={22} color={Colors.shared.palmGreen} />
+            <Text style={[styles.checkInBtnText, { color: Colors.shared.palmGreen }]}>Stamped in your Passport!</Text>
+          </View>
+        ) : (
+          <Pressable
+            style={[styles.checkInBtn, { backgroundColor: Colors.shared.palmGreen, borderColor: Colors.shared.palmGreen }]}
+            onPress={handleCheckIn}
+            testID="check-in-btn"
+          >
+            <Ionicons name="location" size={20} color="#FFF" />
+            <Text style={[styles.checkInBtnText, { color: "#FFF" }]}>Check In Here</Text>
+          </Pressable>
         )}
 
         <View style={styles.uploadSection}>
@@ -500,6 +526,19 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     color: Colors.shared.sunset,
     flex: 1,
+  },
+  checkInBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+    borderWidth: 1.5,
+  },
+  checkInBtnText: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
   },
   uploadSection: {
     gap: 10,
