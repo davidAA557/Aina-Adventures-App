@@ -509,7 +509,7 @@ export default function ChatScreen() {
       const errMsg = err.message || "";
 
       if (errMsg.includes("daily_limit") || errMsg.includes("429")) {
-        fallbackReply = `You've reached your daily free message limit (20/day). Subscribe to get unlimited messages with all guides!`;
+        fallbackReply = `You've reached your daily free message limit (10/day). Subscribe to get unlimited messages with all guides!`;
         setDailyLimitReached(true);
       } else if (errMsg.includes("premium_required") || errMsg.includes("403")) {
         fallbackReply = `${guide.name} is a premium guide. Subscribe to unlock all guides!`;

@@ -12,7 +12,7 @@ import crypto from "crypto";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
 
-const FREE_DAILY_LIMIT = 20;
+const FREE_DAILY_LIMIT = 10;
 const PROXIMITY_DAILY_LIMIT = 100;
 
 let weatherCache: { data: any; timestamp: number } | null = null;
