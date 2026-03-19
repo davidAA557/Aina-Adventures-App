@@ -13,6 +13,7 @@ import { getApiUrl } from "@/lib/query-client";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useProximity } from "@/contexts/ProximityContext";
+import { usePassport } from "@/contexts/PassportContext";
 import EnRouteOverlay from "@/components/EnRouteOverlay";
 
 interface WeatherData {
@@ -84,6 +85,7 @@ export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { addItem, isSpotInItinerary } = useItinerary();
+  const { visitSpot, isVisited } = usePassport();
   const { temperatureUnit } = useSettings();
   const [selectedIsland, setSelectedIsland] = useState<string>("oahu");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -380,6 +382,21 @@ export default function MapScreen() {
               <Ionicons name="checkmark-circle" size={16} color={Colors.shared.palmGreen} />
               <Text style={styles.inItineraryText}>In your itinerary</Text>
             </View>
+          )}
+          {isVisited(selectedSpot.id) ? (
+            <View style={styles.checkedInBadge}>
+              <Ionicons name="checkmark-circle" size={16} color={Colors.shared.palmGreen} />
+              <Text style={styles.checkedInText}>Stamped in Passport!</Text>
+            </View>
+          ) : (
+            <Pressable
+              style={styles.checkInBtn}
+              onPress={() => visitSpot(selectedSpot.id)}
+              testID="map-check-in-btn"
+            >
+              <Ionicons name="location" size={16} color="#FFF" />
+              <Text style={styles.checkInBtnText}>Check In Here</Text>
+            </Pressable>
           )}
           <View style={styles.spotCardButtons}>
             <Pressable
@@ -721,6 +738,40 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
     color: Colors.shared.palmGreen,
+  },
+  checkInBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: "#2EBFA5",
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 11,
+    borderRadius: 12,
+  },
+  checkInBtnText: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#FFF",
+  },
+  checkedInBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 11,
+    borderRadius: 12,
+    backgroundColor: "#2EBFA5" + "18",
+    borderWidth: 1.5,
+    borderColor: "#2EBFA5",
+  },
+  checkedInText: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#2EBFA5",
   },
   spotCardButtons: {
     flexDirection: "row",
