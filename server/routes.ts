@@ -12,7 +12,7 @@ import crypto from "crypto";
 
 const VALID_GUIDES = new Set(["pono", "asahi", "leilani", "koa"]);
 
-const FREE_DAILY_LIMIT = 10;
+const FREE_TRIAL_LIMIT = 10;
 const PROXIMITY_DAILY_LIMIT = 100;
 
 let weatherCache: { data: any; timestamp: number } | null = null;
@@ -60,34 +60,21 @@ const upload = multer({
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
 
-async function getOrCreateUsage(deviceId: string): Promise<{ message_count: number; last_reset: Date }> {
-  const now = new Date();
-  const todayStart = new Date(now);
-  todayStart.setUTCHours(0, 0, 0, 0);
-
+async function getOrCreateUsage(deviceId: string): Promise<{ message_count: number }> {
   const existing = await pool.query(
-    "SELECT id, message_count, last_reset FROM usage_tracking WHERE device_id = $1",
+    "SELECT message_count FROM usage_tracking WHERE device_id = $1",
     [deviceId]
   );
 
   if (existing.rows.length === 0) {
     const result = await pool.query(
-      "INSERT INTO usage_tracking (device_id, message_count, last_reset) VALUES ($1, 0, $2) RETURNING message_count, last_reset",
-      [deviceId, now]
+      "INSERT INTO usage_tracking (device_id, message_count, last_reset) VALUES ($1, 0, NOW()) RETURNING message_count",
+      [deviceId]
     );
     return result.rows[0];
   }
 
-  const row = existing.rows[0];
-  if (new Date(row.last_reset) < todayStart) {
-    const result = await pool.query(
-      "UPDATE usage_tracking SET message_count = 0, last_reset = $1 WHERE id = $2 RETURNING message_count, last_reset",
-      [now, row.id]
-    );
-    return result.rows[0];
-  }
-
-  return row;
+  return existing.rows[0];
 }
 
 async function incrementUsage(deviceId: string): Promise<number> {
@@ -234,20 +221,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const deviceId = req.headers["x-device-id"] as string;
       if (!deviceId) {
-        return res.json({ used: 0, limit: FREE_DAILY_LIMIT, remaining: FREE_DAILY_LIMIT, resetsAt: null, isSubscriber: false });
+        return res.json({ used: 0, limit: FREE_TRIAL_LIMIT, remaining: FREE_TRIAL_LIMIT, isSubscriber: false });
       }
       const isSubscriber = req.headers["x-is-subscriber"] === "true";
       const usage = await getOrCreateUsage(deviceId);
-      const limit = isSubscriber ? Infinity : FREE_DAILY_LIMIT;
-      const remaining = isSubscriber ? Infinity : Math.max(0, FREE_DAILY_LIMIT - usage.message_count);
-      const tomorrow = new Date();
-      tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-      tomorrow.setUTCHours(0, 0, 0, 0);
+      const remaining = isSubscriber ? Infinity : Math.max(0, FREE_TRIAL_LIMIT - usage.message_count);
       return res.json({
         used: usage.message_count,
-        limit: isSubscriber ? -1 : FREE_DAILY_LIMIT,
+        limit: isSubscriber ? -1 : FREE_TRIAL_LIMIT,
         remaining: isSubscriber ? -1 : remaining,
-        resetsAt: tomorrow.toISOString(),
         isSubscriber,
       });
     } catch (err: any) {
@@ -336,12 +318,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!isSubscriber && deviceId) {
         const usage = await getOrCreateUsage(deviceId);
-        if (usage.message_count >= FREE_DAILY_LIMIT) {
+        if (usage.message_count >= FREE_TRIAL_LIMIT) {
           return res.status(429).json({
             error: "daily_limit",
-            message: `You've used all ${FREE_DAILY_LIMIT} free messages today`,
+            message: `You've used all ${FREE_TRIAL_LIMIT} free trial messages`,
             used: usage.message_count,
-            limit: FREE_DAILY_LIMIT,
+            limit: FREE_TRIAL_LIMIT,
             remaining: 0,
           });
         }
@@ -377,7 +359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       return res.json({
         reply,
-        usage: isSubscriber ? undefined : { used: newCount, limit: FREE_DAILY_LIMIT, remaining: Math.max(0, FREE_DAILY_LIMIT - newCount) },
+        usage: isSubscriber ? undefined : { used: newCount, limit: FREE_TRIAL_LIMIT, remaining: Math.max(0, FREE_TRIAL_LIMIT - newCount) },
       });
     } catch (err: any) {
       console.error("Chat API error:", err.message);
