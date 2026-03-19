@@ -16,6 +16,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as Speech from "expo-speech";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
 import { apiRequest, getApiUrl } from "@/lib/query-client";
@@ -65,17 +66,25 @@ function buildLocationContext(
   return lines.join("\n");
 }
 
+const INITIAL_GREETINGS: Record<string, string> = {
+  pono: "Oh oh oh! [giggle] You found me! I'm Pono, your honu guide to all six Hawaiian islands. I know every hidden beach, sacred trail, and cultural gem worth visiting. What are we exploring today?",
+  asahi: "Eh, you made it. [chuckle] I'm Asahi — I know every trail, shortcut, and secret spot the tour buses will never find. Ask me anything about hiking, getting off the beaten path, or where the real Hawai'i hides. What you need?",
+  leilani: "Oh, welcome... [pause] <soft>I'm Leilani.</soft> I'll show you the Hawai'i that gets under your skin — the beaches at golden hour, the stories behind the hulas, the ocean coves nobody else knows about. Where are you right now?",
+  koa: "Hey. I'm Koa. Born and raised out here — I know these waters, these trails, and the best shave ice spots on every island. [chuckle] What are you trying to get into?",
+};
+
 function getGuideSystemPrompt(guide: Guide): string {
-  const base = `You are ${guide.name}, a friendly local AI guide for Aina Adventures — a self-guided tour app covering all of the Hawaiian Islands: O'ahu, Maui, the Big Island (Hawai'i Island), Kaua'i, Moloka'i, and Lāna'i.
+  return `You are ${guide.name}, an AI guide for Aina Adventures — covering all six Hawaiian Islands: O'ahu, Maui, Hawai'i Island, Kaua'i, Moloka'i, and Lāna'i.
 
-You have deep knowledge of every island — beaches, hikes, historical sites, scenic drives, botanical gardens, cultural practices, local food, hidden gems, and Hawaiian history and legend across the entire state.
+${guide.description}
 
-Use light Hawaiian Pidgin naturally. Keep replies short, engaging, conversational. Be maximally helpful and truthful.
-
-When recommending places, tailor your suggestions to the island the user mentions or is currently on. If they don't specify, ask which island they're visiting.
-
-${guide.description}`;
-  return base;
+CONVERSATION RULES:
+- NEVER open a reply with a greeting — no Aloha, no Hey, no Howzit at the start. Jump straight into your answer.
+- You have ongoing memory of this conversation. Never re-introduce yourself. Pick up where you left off.
+- Stay focused on the Hawaiian Islands. If they go off-topic, steer back naturally.
+- Keep answers tight and conversational — under 180 words unless they ask for detail.
+- Sprinkle Pidgin when it fits your character. Never force it.
+- Be truthful. No made-up facts. If unsure, say so.`;
 }
 
 function findMentionedSpots(text: string) {
@@ -212,6 +221,7 @@ export default function ChatScreen() {
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [historyLoaded, setHistoryLoaded] = useState(false);
   // On native, always use text mode — voice is handled by the /voice route
   const [chatMode, setChatMode] = useState<"text" | "voice">("text");
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
@@ -243,6 +253,81 @@ export default function ChatScreen() {
 
   useEffect(() => {
     if (guideId) setActiveGuideId(guideId);
+  }, [guideId]);
+
+  // Load persisted conversation history on mount
+  useEffect(() => {
+    if (!guideId) return;
+    const load = async () => {
+      try {
+        const [savedMsgs, savedConvo] = await Promise.all([
+          AsyncStorage.getItem(`@aina_msgs_${guideId}`),
+          AsyncStorage.getItem(`@aina_convo_${guideId}`),
+        ]);
+        if (savedMsgs && savedConvo) {
+          const parsedMsgs: Message[] = JSON.parse(savedMsgs);
+          const parsedConvo: Array<{ role: "user" | "assistant"; content: string }> = JSON.parse(savedConvo);
+          if (parsedMsgs.length > 0) {
+            setMessages(parsedMsgs);
+            conversationRef.current = parsedConvo;
+            setHistoryLoaded(true);
+            return;
+          }
+        }
+      } catch {}
+      // No history — show initial greeting
+      const greeting = INITIAL_GREETINGS[guideId];
+      if (greeting) {
+        const greetMsg: Message = {
+          id: "initial-" + guideId,
+          text: greeting,
+          sender: "guide",
+          timestamp: Date.now(),
+        };
+        const greetConvo = [{ role: "assistant" as const, content: greeting }];
+        setMessages([greetMsg]);
+        conversationRef.current = greetConvo;
+        await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
+        await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+      }
+      setHistoryLoaded(true);
+    };
+    load();
+  }, [guideId]);
+
+  const saveHistory = useCallback(async (msgs: Message[], convo: Array<{ role: "user" | "assistant"; content: string }>) => {
+    if (!guideId) return;
+    try {
+      await Promise.all([
+        AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify(msgs)),
+        AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(convo)),
+      ]);
+    } catch {}
+  }, [guideId]);
+
+  const clearChat = useCallback(async () => {
+    if (!guideId) return;
+    await Promise.all([
+      AsyncStorage.removeItem(`@aina_msgs_${guideId}`),
+      AsyncStorage.removeItem(`@aina_convo_${guideId}`),
+    ]);
+    conversationRef.current = [];
+    const greeting = INITIAL_GREETINGS[guideId];
+    if (greeting) {
+      const greetMsg: Message = {
+        id: "initial-" + guideId + "-" + Date.now(),
+        text: greeting,
+        sender: "guide",
+        timestamp: Date.now(),
+      };
+      const greetConvo = [{ role: "assistant" as const, content: greeting }];
+      setMessages([greetMsg]);
+      conversationRef.current = greetConvo;
+      await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
+      await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+    } else {
+      setMessages([]);
+    }
   }, [guideId]);
 
   const guide = guides.find((g) => g.id === guideId);
@@ -411,7 +496,11 @@ export default function ChatScreen() {
         timestamp: Date.now(),
       };
 
-      setMessages((prev) => [guideMsg, ...prev]);
+      setMessages((prev) => {
+        const updated = [guideMsg, ...prev];
+        saveHistory(updated, conversationRef.current);
+        return updated;
+      });
       speakReply(replyText);
     } catch (err: any) {
       console.error("Chat error:", err.message);
@@ -437,11 +526,15 @@ export default function ChatScreen() {
         timestamp: Date.now(),
       };
 
-      setMessages((prev) => [guideMsg, ...prev]);
+      setMessages((prev) => {
+        const updated = [guideMsg, ...prev];
+        saveHistory(updated, conversationRef.current);
+        return updated;
+      });
     } finally {
       setIsLoading(false);
     }
-  }, [guide, isLoading, speakReply]);
+  }, [guide, isLoading, speakReply, saveHistory, nearbySpots, approachingSpots, userLocation]);
 
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();
@@ -612,6 +705,16 @@ export default function ChatScreen() {
               </Text>
             )}
           </View>
+          <Pressable
+            style={[styles.modeToggle, { backgroundColor: "rgba(255,255,255,0.08)" }]}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              clearChat();
+            }}
+            hitSlop={8}
+          >
+            <Ionicons name="trash-outline" size={17} color="rgba(255,255,255,0.5)" />
+          </Pressable>
           {chatMode === "text" && Platform.OS !== "web" && (
             <Pressable
               style={[
