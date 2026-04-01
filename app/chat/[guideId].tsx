@@ -781,7 +781,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
   const startRecording = useCallback(async () => {
     if (Platform.OS === "web") return;
     try {
-      Speech.stop();
+      await stopCurrentSound();
       const { Audio } = await import("expo-av");
       const permission = await Audio.requestPermissionsAsync();
       if (!permission.granted) return;
@@ -817,7 +817,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       console.warn("Recording not available:", e);
       setIsRecording(false);
     }
-  }, []);
+  }, [stopCurrentSound]);
 
   const stopRecordingAndTranscribe = useCallback(async () => {
     if (!recordingRef.current) return;
