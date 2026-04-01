@@ -66,7 +66,7 @@ export default function SpotDetailScreen() {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const colors = useTheme();
-  const { visitSpot, isVisited } = usePassport();
+  const { visitSpot, isVisited, logShare } = usePassport();
   const [uploading, setUploading] = useState(false);
   const [selectedImage, setSelectedImage] = useState<SpotPost | null>(null);
   const [caption, setCaption] = useState("");
@@ -168,6 +168,7 @@ export default function SpotDetailScreen() {
   const handleSubmitPost = () => {
     if (pendingAsset) {
       uploadPost(pendingAsset, caption);
+      logShare();
       setShowCaptionInput(false);
       setPendingAsset(null);
       setCaption("");

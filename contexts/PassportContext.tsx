@@ -4,6 +4,7 @@ import { spots } from "@/constants/spots";
 
 const VISITED_KEY = "@aina_visited_spots";
 const VISIT_TIMES_KEY = "@aina_visit_times";
+const SHARED_KEY = "@aina_has_shared";
 
 export interface Achievement {
   id: string;
@@ -30,6 +31,7 @@ interface PassportContextType {
   allAchievements: Achievement[];
   recentUnlock: Achievement | null;
   clearRecentUnlock: () => void;
+  logShare: () => void;
 }
 
 const PassportContext = createContext<PassportContextType>({
@@ -41,6 +43,7 @@ const PassportContext = createContext<PassportContextType>({
   allAchievements: [],
   recentUnlock: null,
   clearRecentUnlock: () => {},
+  logShare: () => {},
 });
 
 const CATEGORY_MAP: Record<string, string[]> = {
@@ -51,7 +54,7 @@ const CATEGORY_MAP: Record<string, string[]> = {
   historical: spots.filter(s => s.type === "Historical").map(s => s.id),
 };
 
-function computeAchievements(visited: Set<string>, visitRecords: VisitRecord[]): Achievement[] {
+function computeAchievements(visited: Set<string>, visitRecords: VisitRecord[], hasShared: boolean): Achievement[] {
   const totalSpots = spots.length;
   const visitCount = visited.size;
 
@@ -127,6 +130,16 @@ function computeAchievements(visited: Set<string>, visitRecords: VisitRecord[]):
 
   const funAchievements: Achievement[] = [
     {
+      id: "first-experience",
+      title: "Storyteller",
+      description: "Share your first experience photo",
+      icon: "camera",
+      category: "fun",
+      requirement: 1,
+      progress: hasShared ? 1 : 0,
+      unlocked: hasShared,
+    },
+    {
       id: "early-bird",
       title: "Early Bird",
       description: "Visit a spot before 8 AM",
@@ -155,13 +168,15 @@ export function PassportProvider({ children }: { children: ReactNode }) {
   const [visitedSpots, setVisitedSpots] = useState<Set<string>>(new Set());
   const [visitRecords, setVisitRecords] = useState<VisitRecord[]>([]);
   const [recentUnlock, setRecentUnlock] = useState<Achievement | null>(null);
+  const [hasShared, setHasShared] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     Promise.all([
       AsyncStorage.getItem(VISITED_KEY),
       AsyncStorage.getItem(VISIT_TIMES_KEY),
-    ]).then(([savedVisited, savedTimes]) => {
+      AsyncStorage.getItem(SHARED_KEY),
+    ]).then(([savedVisited, savedTimes, savedShared]) => {
       if (savedVisited) {
         try {
           setVisitedSpots(new Set(JSON.parse(savedVisited)));
@@ -171,6 +186,9 @@ export function PassportProvider({ children }: { children: ReactNode }) {
         try {
           setVisitRecords(JSON.parse(savedTimes));
         } catch {}
+      }
+      if (savedShared === "true") {
+        setHasShared(true);
       }
       setLoaded(true);
     });
@@ -191,8 +209,8 @@ export function PassportProvider({ children }: { children: ReactNode }) {
         const updatedRecords = [...prevRecords, newRecord];
         AsyncStorage.setItem(VISIT_TIMES_KEY, JSON.stringify(updatedRecords));
 
-        const oldAchievements = computeAchievements(prev, prevRecords);
-        const newAchievements = computeAchievements(next, updatedRecords);
+        const oldAchievements = computeAchievements(prev, prevRecords, hasShared);
+        const newAchievements = computeAchievements(next, updatedRecords, hasShared);
         const newlyUnlocked = newAchievements.find(
           (a, i) => a.unlocked && !oldAchievements[i].unlocked
         );
@@ -215,9 +233,24 @@ export function PassportProvider({ children }: { children: ReactNode }) {
     setRecentUnlock(null);
   }, []);
 
+  const logShare = useCallback(() => {
+    if (hasShared) return;
+    setHasShared(true);
+    AsyncStorage.setItem(SHARED_KEY, "true");
+
+    setRecentUnlock(prev => {
+      const oldAchievements = computeAchievements(visitedSpots, visitRecords, false);
+      const newAchievements = computeAchievements(visitedSpots, visitRecords, true);
+      const newlyUnlocked = newAchievements.find(
+        (a, i) => a.unlocked && !oldAchievements[i].unlocked
+      );
+      return newlyUnlocked || prev;
+    });
+  }, [hasShared, visitedSpots, visitRecords]);
+
   const allAchievements = useMemo(
-    () => computeAchievements(visitedSpots, visitRecords),
-    [visitedSpots, visitRecords]
+    () => computeAchievements(visitedSpots, visitRecords, hasShared),
+    [visitedSpots, visitRecords, hasShared]
   );
 
   const unlockedAchievements = useMemo(
@@ -234,7 +267,8 @@ export function PassportProvider({ children }: { children: ReactNode }) {
     allAchievements,
     recentUnlock,
     clearRecentUnlock,
-  }), [visitedSpots, visitSpot, isVisited, unlockedAchievements, allAchievements, recentUnlock, clearRecentUnlock]);
+    logShare,
+  }), [visitedSpots, visitSpot, isVisited, unlockedAchievements, allAchievements, recentUnlock, clearRecentUnlock, logShare]);
 
   return (
     <PassportContext.Provider value={value}>
