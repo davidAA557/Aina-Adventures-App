@@ -1,6 +1,8 @@
-import { View, StyleSheet } from "react-native";
+import { View, StyleSheet, Platform } from "react-native";
 import { useLocalSearchParams, router, Stack } from "expo-router";
+import { useEffect } from "react";
 import { WebView } from "react-native-webview";
+import { Audio } from "expo-av";
 import { getApiUrl } from "@/lib/query-client";
 import { guides } from "@/constants/guides";
 import { useProximity } from "@/contexts/ProximityContext";
@@ -70,6 +72,16 @@ export default function VoiceChatScreen() {
   const { nearbySpots, approachingSpots, userLocation } = useProximity();
   const locationCtx = buildLocationContext(nearbySpots, approachingSpots, userLocation);
   const systemPrompt = buildSystemPrompt(guideId || "pono", guideName || "Pono", locationCtx);
+
+  useEffect(() => {
+    if (Platform.OS !== "web") {
+      Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+      }).catch(() => {});
+    }
+  }, []);
 
   const uri = new URL(
     `/voice-chat?guideId=${guideId}&guideName=${encodeURIComponent(guideName || "")}&guideColor=${encodeURIComponent(guideColor || "#2EBFA5")}&voice=${encodeURIComponent(voice || "Ara")}&systemPrompt=${encodeURIComponent(systemPrompt)}`,
