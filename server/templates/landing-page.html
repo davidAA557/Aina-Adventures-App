@@ -326,6 +326,112 @@
           background: #e0e0e0;
         }
       }
+      /* Community gallery */
+      .gallery-section {
+        display: none;
+        margin-top: 40px;
+        text-align: left;
+      }
+      .gallery-section.visible {
+        display: block;
+      }
+      .gallery-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #111;
+        margin: 0 0 4px;
+        text-align: center;
+      }
+      .gallery-subtitle {
+        font-size: 13px;
+        color: #888;
+        text-align: center;
+        margin: 0 0 16px;
+      }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .gallery-item {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #f0f0f0;
+        cursor: pointer;
+      }
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.2s ease;
+      }
+      .gallery-item:hover img {
+        transform: scale(1.04);
+      }
+      .gallery-item-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 20px 8px 8px;
+        background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+      .gallery-item:hover .gallery-item-overlay {
+        opacity: 1;
+      }
+      .gallery-item-spot {
+        font-size: 11px;
+        font-weight: 600;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .gallery-item-caption {
+        font-size: 10px;
+        color: rgba(255,255,255,0.8);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 1px;
+      }
+      @media (min-width: 768px) {
+        .gallery-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px;
+        }
+        .gallery-title {
+          font-size: 20px;
+        }
+        .gallery-item-overlay {
+          opacity: 0;
+        }
+        .gallery-item:hover .gallery-item-overlay {
+          opacity: 1;
+        }
+      }
+      @media (min-width: 1024px) {
+        .gallery-grid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 10px;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        .gallery-title {
+          color: #f0f0f0;
+        }
+        .gallery-subtitle {
+          color: #666;
+        }
+        .gallery-item {
+          background: #1a1a1a;
+        }
+      }
     </style>
   </head>
   <body>
@@ -390,6 +496,12 @@
             >
           </div>
         </div>
+
+        <div class="gallery-section" id="gallery-section">
+          <h2 class="gallery-title">From the Community</h2>
+          <p class="gallery-subtitle">Real moments shared by Aina Adventures explorers</p>
+          <div class="gallery-grid" id="gallery-grid"></div>
+        </div>
       </div>
     </div>
 
@@ -452,6 +564,62 @@
             loadingEl.style.display = "none";
             contentEl.style.display = "block";
           }, 500);
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        function loadGallery() {
+          fetch("/api/posts/recent?limit=18")
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              var posts = data.posts;
+              if (!posts || posts.length === 0) return;
+
+              var section = document.getElementById("gallery-section");
+              var grid = document.getElementById("gallery-grid");
+              section.classList.add("visible");
+
+              posts.forEach(function (post) {
+                var item = document.createElement("div");
+                item.className = "gallery-item";
+
+                var img = document.createElement("img");
+                img.src = post.image_url;
+                img.alt = post.spot_name || "Explorer photo";
+                img.loading = "lazy";
+                img.onerror = function () {
+                  item.style.display = "none";
+                };
+
+                var overlay = document.createElement("div");
+                overlay.className = "gallery-item-overlay";
+
+                var spotEl = document.createElement("div");
+                spotEl.className = "gallery-item-spot";
+                spotEl.textContent = post.spot_name || "";
+
+                overlay.appendChild(spotEl);
+
+                if (post.caption) {
+                  var capEl = document.createElement("div");
+                  capEl.className = "gallery-item-caption";
+                  capEl.textContent = post.caption;
+                  overlay.appendChild(capEl);
+                }
+
+                item.appendChild(img);
+                item.appendChild(overlay);
+                grid.appendChild(item);
+              });
+            })
+            .catch(function () {});
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", loadGallery);
+        } else {
+          loadGallery();
         }
       })();
     </script>

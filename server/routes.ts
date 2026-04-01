@@ -599,6 +599,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/posts/recent", async (req: Request, res: Response) => {
+    try {
+      const limit = Math.min(parseInt(req.query.limit as string) || 18, 36);
+      const result = await pool.query(
+        `SELECT id, spot_id, image_url, caption, author_name, media_type, created_at
+         FROM spot_posts
+         WHERE media_type = 'image' OR media_type IS NULL
+         ORDER BY created_at DESC
+         LIMIT $1`,
+        [limit]
+      );
+      const { spots } = await import("../constants/spots");
+      const spotMap = Object.fromEntries(spots.map(s => [s.id, s.name]));
+      const posts = result.rows.map(row => ({
+        ...row,
+        spot_name: spotMap[row.spot_id] || row.spot_id,
+      }));
+      return res.json({ posts });
+    } catch (err: any) {
+      console.error("Recent posts error:", err.message);
+      return res.status(500).json({ posts: [] });
+    }
+  });
+
   app.delete("/api/spots/posts/:postId", async (req: Request, res: Response) => {
     try {
       const { postId } = req.params;
