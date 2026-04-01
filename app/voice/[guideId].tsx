@@ -16,6 +16,10 @@ Keep replies short, engaging, conversational — you are speaking aloud, so avoi
 
 When recommending places, tailor your suggestions to the island the user mentions or is currently on. If they don't specify, ask which island they're visiting.
 
+PRONUNCIATION: The dish "poke" is pronounced "POH-kay" — always say it this way, never like the English word "poke". Other key Hawaiian pronunciations: Hawai'i = "hah-VY-ee", Maui = "MAU-ee", Kaua'i = "kah-WAH-ee", Lāna'i = "lah-NAH-ee", mahalo = "mah-HAH-loh", 'aina = "EYE-nah", honu = "HOH-noo".
+
+LOCATION: If you receive the user's GPS location, use it silently to shape your suggestions — never announce it or say "you're at X" / "I see you're near X". The user already knows where they are.
+
 Your personality: ${personality}`;
 
   if (locationContext) {
@@ -31,26 +35,26 @@ function buildLocationContext(
 ): string | undefined {
   if (!userLocation && nearbySpots.length === 0 && approachingSpots.length === 0) return undefined;
   const lines: string[] = [
-    "USER'S CURRENT GPS LOCATION (do NOT ask where they are — you already know):",
+    "SILENT LOCATION CONTEXT — use this to inform your answers, never announce it:",
   ];
   if (nearbySpots.length > 0) {
     const names = nearbySpots
       .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
       .join(", ");
-    lines.push(`They are RIGHT NOW at: ${names}`);
+    lines.push(`User is currently near: ${names}`);
   }
   if (approachingSpots.length > 0) {
     const names = approachingSpots
       .slice(0, 3)
       .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
       .join(", ");
-    lines.push(`Nearby spots approaching: ${names}`);
+    lines.push(`Also nearby: ${names}`);
   }
   if (nearbySpots.length === 0 && approachingSpots.length === 0 && userLocation) {
-    lines.push("Location is active but they are not near any tracked spots yet.");
+    lines.push("Location active — user is not near any tracked spots.");
   }
   lines.push(
-    "Reference their location naturally — tailor every tip and fact to exactly where they are. Never say 'I don't know where you are'."
+    "RULES: Do NOT say 'you are at X', 'you're near X', or repeat the location back. Use this silently — let it shape your suggestions without ever announcing it."
   );
   return lines.join("\n");
 }

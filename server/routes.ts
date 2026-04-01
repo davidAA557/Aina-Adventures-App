@@ -151,7 +151,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!text || typeof text !== "string") return res.status(400).json({ error: "text required" });
 
       const voiceId = TTS_VOICE_MAP[guideId as string] || "Ara";
-      const cleanText = text.replace(/\*\*(.*?)\*\*/g, "$1").slice(0, 4096);
+      const cleanText = text
+        .replace(/\*\*(.*?)\*\*/g, "$1")
+        .replace(/\bpoke\b/gi, "poh-kay")
+        .replace(/\bpokes\b/gi, "poh-kays")
+        .slice(0, 4096);
 
       const xaiRes = await fetch("https://api.x.ai/v1/audio/speech", {
         method: "POST",

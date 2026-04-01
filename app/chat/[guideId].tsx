@@ -100,12 +100,20 @@ function findMentionedSpots(text: string) {
   });
 }
 
-function stripSpeechTags(text: string): string {
+function fixPronunciation(text: string): string {
   return text
-    .replace(/\[[\w-]+\]/g, "")
-    .replace(/<\/?[\w-]+>/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
+    .replace(/\bpoke\b/gi, "poh-kay")
+    .replace(/\bpokes\b/gi, "poh-kays");
+}
+
+function stripSpeechTags(text: string): string {
+  return fixPronunciation(
+    text
+      .replace(/\[[\w-]+\]/g, "")
+      .replace(/<\/?[\w-]+>/g, "")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+  );
 }
 
 function MessageBubble({
