@@ -496,6 +496,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
                 await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
                 await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
                 await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
+                speakReplyRef.current(finalText);
               }
             } catch {}
           }
@@ -510,6 +511,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
         await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
         await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
         await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
+        speakReplyRef.current(fallback);
       }
     };
     load();
@@ -621,6 +623,8 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     Speech.stop();
   }, []);
 
+  const speakReplyRef = useRef<(text: string) => Promise<void>>(async () => {});
+
   const speakReply = useCallback(async (text: string) => {
     if (Platform.OS === "web" || ttsMuted) return;
     await stopCurrentSound();
@@ -655,6 +659,8 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       });
     }
   }, [guide.id, ttsMuted, stopCurrentSound]);
+
+  useEffect(() => { speakReplyRef.current = speakReply; }, [speakReply]);
 
   useEffect(() => {
     return () => {
