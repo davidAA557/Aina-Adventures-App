@@ -111,6 +111,48 @@ export async function sendToGuide(
   }
 }
 
+export async function generateGreeting(
+  guideId: GuideId,
+  weather: { temperature: number; description: string; humidity: number },
+  onChunk?: (chunk: string) => void
+): Promise<string> {
+  const client = getClient();
+  const systemPrompt = getGuideSystemPrompt(guideId);
+
+  const hour = new Date().getHours();
+  const timeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+  const styles = ["energetic and playful", "warm and poetic", "teasing and curious", "calm and reverent", "excited like you just discovered something"];
+  const style = styles[Math.floor(Math.random() * styles.length)];
+
+  const greetingPrompt = `Open the chat for a new user arriving for the first time. It's ${timeOfDay} in Hawai'i — ${Math.round(weather.temperature)}°F, ${weather.description}, ${weather.humidity}% humidity. Weave the weather in naturally — don't announce it, just let it color the opening. Be ${style}. End with one specific question that gets them talking. Under 65 words. Use 1–2 voice expression tags if they feel earned. Do NOT lead with a generic "Aloha!" — make the opening uniquely yours.`;
+
+  try {
+    const stream = await client.chat.completions.create({
+      model: "grok-4-latest",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: greetingPrompt },
+      ],
+      temperature: 0.95,
+      max_tokens: 150,
+      stream: true,
+    });
+
+    let fullText = "";
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content || "";
+      if (content) {
+        fullText += content;
+        onChunk?.(content);
+      }
+    }
+    return fullText.trim();
+  } catch (err: any) {
+    console.error("Greeting generation error:", err.message);
+    throw err;
+  }
+}
+
 export async function sendToGuideStream(
   guideId: GuideId,
   conversation: ChatMessage[],

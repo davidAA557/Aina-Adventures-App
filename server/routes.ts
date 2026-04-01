@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { sendToGuide, sendToGuideStream, generateProximityComment, generateItinerary, type GuideId, type ItineraryPreferences } from "./grokService";
+import { sendToGuide, sendToGuideStream, generateGreeting, generateProximityComment, generateItinerary, type GuideId, type ItineraryPreferences } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
 import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
@@ -298,6 +298,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Transcription error:", err.message);
       return res.status(500).json({ error: "Transcription failed" });
+    }
+  });
+
+  app.get("/api/chat/greet", async (req: Request, res: Response) => {
+    const guideId = req.query.guideId as string;
+    if (!guideId || !VALID_GUIDES.has(guideId)) {
+      return res.status(400).json({ error: "Invalid guide ID" });
+    }
+    try {
+      const weather = await getOahuWeather();
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders();
+
+      const fullText = await generateGreeting(
+        guideId as GuideId,
+        { temperature: weather.temperature, description: weather.description, humidity: weather.humidity },
+        (chunk) => {
+          res.write(`data: ${JSON.stringify({ c: chunk })}\n\n`);
+        }
+      );
+
+      res.write(`data: ${JSON.stringify({ done: true, fullText })}\n\n`);
+      res.end();
+    } catch (err: any) {
+      if (!res.headersSent) return res.status(500).json({ error: err.message });
+      res.write(`data: ${JSON.stringify({ error: err.message })}\n\n`);
+      res.end();
     }
   });
 

@@ -276,22 +276,57 @@ export default function ChatScreen() {
           }
         }
       } catch {}
-      // No history — show initial greeting
-      const greeting = INITIAL_GREETINGS[guideId];
-      if (greeting) {
-        const greetMsg: Message = {
-          id: "initial-" + guideId,
-          text: greeting,
-          sender: "guide",
-          timestamp: Date.now(),
-        };
-        const greetConvo = [{ role: "assistant" as const, content: greeting }];
+      // No history — stream a live AI greeting
+      setHistoryLoaded(true);
+      const greetId = "initial-" + guideId;
+      setMessages([{ id: greetId, text: "▋", sender: "guide", timestamp: Date.now() }]);
+
+      try {
+        const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}`, getApiUrl()).toString();
+        const greetRes = await fetch(greetUrl);
+        if (!greetRes.ok || !greetRes.body) throw new Error("greet failed");
+        const reader = greetRes.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulated = "";
+        let buffer = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop() ?? "";
+          for (const part of parts) {
+            const line = part.startsWith("data: ") ? part.slice(6) : part;
+            if (!line.trim()) continue;
+            try {
+              const parsed = JSON.parse(line);
+              if (parsed.c) {
+                accumulated += parsed.c;
+                setMessages([{ id: greetId, text: accumulated + "▋", sender: "guide", timestamp: Date.now() }]);
+              }
+              if (parsed.done) {
+                const finalText = parsed.fullText || accumulated;
+                const greetMsg: Message = { id: greetId, text: finalText, sender: "guide", timestamp: Date.now() };
+                const greetConvo = [{ role: "assistant" as const, content: finalText }];
+                setMessages([greetMsg]);
+                conversationRef.current = greetConvo;
+                await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
+                await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+              }
+            } catch {}
+          }
+        }
+      } catch {
+        // Fallback to static greeting if network fails
+        const fallback = INITIAL_GREETINGS[guideId] || `Aloha! I'm your guide to Hawai'i. What would you like to explore?`;
+        const greetMsg: Message = { id: greetId, text: fallback, sender: "guide", timestamp: Date.now() };
+        const greetConvo = [{ role: "assistant" as const, content: fallback }];
         setMessages([greetMsg]);
         conversationRef.current = greetConvo;
         await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
         await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
       }
-      setHistoryLoaded(true);
     };
     load();
   }, [guideId]);
@@ -313,21 +348,52 @@ export default function ChatScreen() {
       AsyncStorage.removeItem(`@aina_convo_${guideId}`),
     ]);
     conversationRef.current = [];
-    const greeting = INITIAL_GREETINGS[guideId];
-    if (greeting) {
-      const greetMsg: Message = {
-        id: "initial-" + guideId + "-" + Date.now(),
-        text: greeting,
-        sender: "guide",
-        timestamp: Date.now(),
-      };
-      const greetConvo = [{ role: "assistant" as const, content: greeting }];
+    const greetId = "initial-" + guideId + "-" + Date.now();
+    setMessages([{ id: greetId, text: "▋", sender: "guide", timestamp: Date.now() }]);
+
+    try {
+      const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}`, getApiUrl()).toString();
+      const greetRes = await fetch(greetUrl);
+      if (!greetRes.ok || !greetRes.body) throw new Error("greet failed");
+      const reader = greetRes.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const parts = buffer.split("\n\n");
+        buffer = parts.pop() ?? "";
+        for (const part of parts) {
+          const line = part.startsWith("data: ") ? part.slice(6) : part;
+          if (!line.trim()) continue;
+          try {
+            const parsed = JSON.parse(line);
+            if (parsed.c) {
+              accumulated += parsed.c;
+              setMessages([{ id: greetId, text: accumulated + "▋", sender: "guide", timestamp: Date.now() }]);
+            }
+            if (parsed.done) {
+              const finalText = parsed.fullText || accumulated;
+              const greetMsg: Message = { id: greetId, text: finalText, sender: "guide", timestamp: Date.now() };
+              const greetConvo = [{ role: "assistant" as const, content: finalText }];
+              setMessages([greetMsg]);
+              conversationRef.current = greetConvo;
+              await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
+              await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+            }
+          } catch {}
+        }
+      }
+    } catch {
+      const fallback = INITIAL_GREETINGS[guideId] || `Aloha! What would you like to explore?`;
+      const greetMsg: Message = { id: greetId, text: fallback, sender: "guide", timestamp: Date.now() };
       setMessages([greetMsg]);
-      conversationRef.current = greetConvo;
+      conversationRef.current = [{ role: "assistant" as const, content: fallback }];
       await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
-      await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
-    } else {
-      setMessages([]);
+      await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify([{ role: "assistant" as const, content: fallback }]));
     }
   }, [guideId]);
 
