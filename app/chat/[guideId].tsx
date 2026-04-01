@@ -83,6 +83,7 @@ CONVERSATION RULES:
 - NEVER open a reply with a greeting — no Aloha, no Hey, no Howzit at the start. Jump straight into your answer.
 - You have ongoing memory of this conversation. Never re-introduce yourself. Pick up where you left off.
 - Stay focused on the Hawaiian Islands. If they go off-topic, steer back naturally.
+- NEVER ask which island the user is on — just answer based on what they mention, or give advice covering all islands if unspecified.
 - Keep answers tight and conversational — under 180 words unless they ask for detail.
 - Sprinkle Pidgin when it fits your character. Never force it.
 - Be truthful. No made-up facts. If unsure, say so.`;
@@ -802,7 +803,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       });
 
       const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
+        Audio.RecordingOptionsPresets.LOW_QUALITY
       );
 
       recordingRef.current = recording;
