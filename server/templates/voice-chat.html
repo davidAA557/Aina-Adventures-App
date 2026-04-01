@@ -438,19 +438,15 @@
           ws.send(JSON.stringify({
             type: 'session.update',
             session: {
-              modalities: ['text', 'audio'],
               voice: guideVoice,
               instructions: systemPrompt,
-              input_audio_format: 'pcm16',
-              output_audio_format: 'pcm16',
-              turn_detection: {
-                type: 'server_vad',
-                threshold: 0.5,
-                prefix_padding_ms: 300,
-                silence_duration_ms: 600,
-              },
+              turn_detection: { type: 'server_vad' },
               tools: [{ type: 'web_search' }],
               input_audio_transcription: { model: 'grok-2-audio' },
+              audio: {
+                input: { format: { type: 'audio/pcm', rate: 24000 } },
+                output: { format: { type: 'audio/pcm', rate: 24000 } },
+              },
             },
           }));
 
@@ -516,7 +512,6 @@
               ws.send(JSON.stringify({
                 type: 'response.create',
                 response: {
-                  modalities: ['text', 'audio'],
                   instructions: `You are starting this voice conversation. It's ${timeOfDay} in Hawai'i. ${weatherCtx} Be ${style}. Open with a greeting that weaves in the weather naturally — don't just announce it. End with one specific question that gets them talking. Under 45 words. Stay fully in character.`
                 }
               }));
