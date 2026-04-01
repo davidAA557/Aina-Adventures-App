@@ -322,7 +322,7 @@ function VoiceTranscriptBubble({
         {!isUser && (
           <Text style={[styles.bubbleName, { color: guide.color }]}>{guide.name}</Text>
         )}
-        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{transcript.text}</Text>
+        <Text style={[styles.bubbleText, { color: "#FFFFFF" }]}>{stripSpeechTags(transcript.text)}</Text>
       </View>
     </View>
   );
