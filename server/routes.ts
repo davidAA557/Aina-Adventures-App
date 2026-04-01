@@ -612,7 +612,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
       const { spots } = await import("../constants/spots");
       const spotMap = Object.fromEntries(spots.map(s => [s.id, s.name]));
-      const posts = result.rows.map(row => ({
+      const posts = result.rows.map((row: any) => ({
         ...row,
         spot_name: spotMap[row.spot_id] || row.spot_id,
       }));
