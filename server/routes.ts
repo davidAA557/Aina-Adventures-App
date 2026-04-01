@@ -217,45 +217,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\[[\w-]+\]/g, "").replace(/<\/?[\w-]+>/g, "")
       ).slice(0, 4096);
 
-      const xaiRes = await fetch("https://api.x.ai/v1/audio/speech", {
+      const xaiRes = await fetch("https://api.x.ai/v1/tts", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${process.env.XAI_API_KEY}`,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: "grok-tts-audio-preview",
-          input: cleanText,
-          voice: voiceId,
-          response_format: "mp3",
-          speed: 1.0,
+          text: cleanText,
+          voice_id: voiceId,
+          language: "en",
+          output_format: { codec: "mp3", sample_rate: 44100, bit_rate: 128000 },
         }),
       });
 
       if (!xaiRes.ok) {
-        const errText2 = await xaiRes.text();
-        console.error("xAI TTS v1 error:", xaiRes.status, errText2);
-        const xaiRes2 = await fetch("https://api.x.ai/v1/tts", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${process.env.XAI_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            text: cleanText,
-            voice_id: voiceId,
-            output_format: { codec: "mp3", sample_rate: 44100, bit_rate: 128000 },
-          }),
-        });
-        if (!xaiRes2.ok) {
-          const errText3 = await xaiRes2.text();
-          console.error("xAI TTS v2 error:", xaiRes2.status, errText3);
-          return res.status(502).json({ error: "TTS service unavailable" });
-        }
-        const audioBuffer2 = Buffer.from(await xaiRes2.arrayBuffer());
-        const id2 = crypto.randomBytes(16).toString("hex");
-        ttsAudioCache.set(id2, { buffer: audioBuffer2, expires: Date.now() + 5 * 60 * 1000 });
-        return res.json({ audioUrl: `/api/tts/audio/${id2}` });
+        const errText = await xaiRes.text();
+        console.error("xAI TTS error:", xaiRes.status, errText);
+        return res.status(502).json({ error: "TTS service unavailable" });
       }
 
       const audioBuffer = Buffer.from(await xaiRes.arrayBuffer());
