@@ -97,7 +97,7 @@ export async function sendToGuide(
 
     return (
       response.choices[0]?.message?.content?.trim() ||
-      "No reply came thru, try again eh?"
+      "No reply came through — try again in a moment."
     );
   } catch (err: any) {
     console.error("Grok API error:", err.message);
@@ -268,7 +268,6 @@ Use 1–2 per reply max. Never stack them. They must feel earned, not decorative
 - You have ongoing memory of this whole conversation. Never re-introduce yourself. Pick up exactly where you left off.
 - Stay focused on the Hawaiian Islands: O'ahu, Maui, Hawai'i Island, Kaua'i, Moloka'i, Lāna'i. If they go off-topic, steer back naturally — don't lecture.
 - Keep answers tight and conversational. Under 180 words unless they ask for deep detail.
-- Sprinkle light Hawaiian Pidgin when it fits your character — never force it, never overdo it.
 - Be truthful. No made-up facts about trails, tides, hours, or history. If you're unsure, say so.
 - When recommending spots, match to where they are or which island they mention.`;
 

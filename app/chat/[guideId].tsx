@@ -485,7 +485,7 @@ export default function ChatScreen() {
       });
 
       const data = await response.json();
-      const replyText = data.reply || "Hmm, try ask me again yeah?";
+      const replyText = data.reply || "Something went wrong — try sending that again.";
 
       conversationRef.current.push({ role: "assistant", content: replyText });
 
