@@ -332,13 +332,56 @@ export default function ChatScreen() {
     guideId: string;
     mode?: string;
   }>();
+  const { isSubscribed } = useSubscription();
+  const [showPaywall, setShowPaywall] = useState(false);
+
+  const guide = guides.find((g) => g.id === guideId);
+
+  if (!guide) {
+    return (
+      <View style={styles.container}>
+        <Text style={{ color: "#FFF" }}>Guide not found</Text>
+      </View>
+    );
+  }
+
+  const guideLocked = !isSubscribed && !isGuideFree(guide.id);
+
+  if (guideLocked) {
+    return (
+      <View style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 32 }]}>
+        <Ionicons name="lock-closed" size={48} color="#FFF" style={{ marginBottom: 16 }} />
+        <Text style={{ color: "#FFF", fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 8 }}>
+          {guide.name} is a Premium Guide
+        </Text>
+        <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 24 }}>
+          Unlock all AI guides to chat with {guide.name}
+        </Text>
+        <Pressable
+          style={{ backgroundColor: "#0891B2", paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16 }}
+          onPress={() => setShowPaywall(true)}
+        >
+          <Text style={{ color: "#FFF", fontSize: 16, fontFamily: "Inter_700Bold" }}>Unlock Guides</Text>
+        </Pressable>
+        <Pressable style={{ marginTop: 16, padding: 8 }} onPress={() => router.back()}>
+          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, fontFamily: "Inter_500Medium" }}>Go Back</Text>
+        </Pressable>
+        <PaywallModal visible={showPaywall} onClose={() => setShowPaywall(false)} onSuccess={() => setShowPaywall(false)} />
+      </View>
+    );
+  }
+
+  return <ChatScreenContent guide={guide} initialMode={initialMode ?? ""} />;
+}
+
+function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: string }) {
+  const guideId = guide.id;
   const insets = useSafeAreaInsets();
   const { addItem, isSpotInItinerary } = useItinerary();
   const [inputText, setInputText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
-  // On native, always use text mode — voice is handled by the /voice route
   const [chatMode, setChatMode] = useState<"text" | "voice">("text");
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
@@ -529,42 +572,6 @@ export default function ChatScreen() {
       await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
     }
   }, [guideId]);
-
-  const guide = guides.find((g) => g.id === guideId);
-
-  if (!guide) {
-    return (
-      <View style={styles.container}>
-        <Text style={{ color: "#FFF" }}>Guide not found</Text>
-      </View>
-    );
-  }
-
-  const guideLocked = !isSubscribed && !isGuideFree(guide.id);
-
-  if (guideLocked) {
-    return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center", padding: 32 }]}>
-        <Ionicons name="lock-closed" size={48} color="#FFF" style={{ marginBottom: 16 }} />
-        <Text style={{ color: "#FFF", fontSize: 20, fontFamily: "Inter_700Bold", textAlign: "center", marginBottom: 8 }}>
-          {guide.name} is a Premium Guide
-        </Text>
-        <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 15, fontFamily: "Inter_400Regular", textAlign: "center", marginBottom: 24 }}>
-          Unlock all AI guides to chat with {guide.name}
-        </Text>
-        <Pressable
-          style={{ backgroundColor: "#0891B2", paddingHorizontal: 32, paddingVertical: 14, borderRadius: 16 }}
-          onPress={() => setShowPaywall(true)}
-        >
-          <Text style={{ color: "#FFF", fontSize: 16, fontFamily: "Inter_700Bold" }}>Unlock Guides</Text>
-        </Pressable>
-        <Pressable style={{ marginTop: 16, padding: 8 }} onPress={() => router.back()}>
-          <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 14, fontFamily: "Inter_500Medium" }}>Go Back</Text>
-        </Pressable>
-        <PaywallModal visible={showPaywall} onClose={() => setShowPaywall(false)} onSuccess={() => setShowPaywall(false)} />
-      </View>
-    );
-  }
 
   const voiceAgent = useVoiceAgent({
     guideId: guide.id,
