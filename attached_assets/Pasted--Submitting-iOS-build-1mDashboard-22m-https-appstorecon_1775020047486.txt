@@ -1,0 +1,60 @@
+⌛️ Submitting iOS build...
+- [1mDashboard[22m:    https://appstoreconnect.apple.com/apps/6760381968/distribution
+- [1mApp[22m:          Aina Adventures (app.replit.ainaadventures)
+- [1mBuild number[22m: 3
+- [1mBinary path[22m:  ./ios/build/AinaAdventures.ipa
+[32m-------------------[0m
+[32m--- Step: pilot ---[0m
+[32m-------------------[0m
+Creating authorization token for App Store Connect API
+[32mReady to upload new build to TestFlight (App: 6760381968)...[0m
+Going to upload updated app to App Store Connect
+[32mThis might take a few minutes. Please don't interrupt the script.[0m
+[33m[altool] Running altool at path '/Applications/Xcode.app/Contents/SharedFrameworks/ContentDeliveryServices.framework/Frameworks/AppStoreService.framework/Support/altool'...
+[0m
+[33m[altool] 
+[0m
+[33m[altool] 2026-03-31 22:05:28.271 [1m[31mERROR: [altool.600002110140] [ContentDelivery.Uploader.600002110140] The provided entity includes a relationship with an invalid value (409) App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted. (ID: da7615c1-8ef7-4d1f-a334-7ec7f164e581)
+[0m
+[33m[altool]    NSUnderlyingError : The provided entity includes a relationship with an invalid value (-19241) App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted.
+[0m
+[33m[altool]       status : 409
+[0m
+[33m[altool]       detail : App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted.
+[0m
+[33m[altool]       source : 
+[0m
+[33m[altool]          pointer : /data/relationships/app/data/relationships/app/id
+[0m
+[33m[altool]       id : da7615c1-8ef7-4d1f-a334-7ec7f164e581
+[0m
+[33m[altool]       code : ENTITY_ERROR.RELATIONSHIP.INVALID.INVALID_APP_STATE
+[0m
+[33m[altool]       title : The provided entity includes a relationship with an invalid value
+[0m
+[33m[altool]    iris-code : ENTITY_ERROR.RELATIONSHIP.INVALID.INVALID_APP_STATE[0m
+[0m
+[33m[altool] 2026-03-31 22:05:28.272 [1m[31mERROR: [altool.600002110140] Error uploading '/var/folders/5_/4knlryn57n39p2c_jw8567z00000gn/T/c6fdd99f-e1c8-491c-a36d-8ecd4fc40e1b.ipa'.[0m
+[0m
+[33m[altool] 2026-03-31 22:05:28.272 [1m[31mERROR: [altool.600002110140] The provided entity includes a relationship with an invalid value App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted. (ID: da7615c1-8ef7-4d1f-a334-7ec7f164e581) (409)
+[0m
+[33m[altool]  {
+[0m
+[33m[altool]     NSLocalizedDescription = "The provided entity includes a relationship with an invalid value";
+[0m
+[33m[altool]     NSLocalizedFailureReason = "App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted. (ID: da7615c1-8ef7-4d1f-a334-7ec7f164e581)";
+[0m
+[33m[altool]     NSUnderlyingError = "Error Domain=IrisAPI Code=-19241 \"The provided entity includes a relationship with an invalid value\" UserInfo={status=409, detail=App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted., source={\n    pointer = \"/data/relationships/app/data/relationships/app/id\";\n}, id=da7615c1-8ef7-4d1f-a334-7ec7f164e581, code=ENTITY_ERROR.RELATIONSHIP.INVALID.INVALID_APP_STATE, title=The provided entity includes a relationship with an invalid value, NSLocalizedDescription=The provided entity includes a relationship with an invalid value, NSLocalizedFailureReason=App is Removed or Deleted. Apps can't be validated or submitted while they're removed or deleted.}";
+[0m
+[33m[altool]     "iris-code" = "ENTITY_ERROR.RELATIONSHIP.INVALID.INVALID_APP_STATE";
+[0m
+[33m[altool] }[0m
+[0m
+Application Loader output above ^
+[31mThe call to the altool completed with a non-zero exit status: 1. This indicates a failure.[0m
+[31mCould not download/upload from App Store Connect![0m
+[31m
+[!] Error uploading ipa file: 
+ [Application Loader Error Output]: The call to the altool completed with a non-zero exit status: 1. This indicates a failure.[0m
+[31mError: fastlane run pilot ipa:app-9de3ff6c-198b-4b22-bb8f-19f058bf14b8.ipa apple_id:6760381968 skip_waiting_for_build_processing:true api_key_path:asc_api_key-34c153af-aaaa-45f6-b4fb-b98d32204d74.json exited with non-zero code: 1[39m
+/bin/bash -eo pipefail /var/folders/5_/4knlryn57n39p2c_jw8567z00000gn/T/eas-build/7925e43f-bd1e-4956-87dc-f17112d7a6a2/steps/step-018/scripts/cb32f139-677c-4969-b13f-630de21fa431.sh exited with non-zero code: 1
