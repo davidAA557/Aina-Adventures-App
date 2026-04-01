@@ -225,8 +225,13 @@ export default function HomeScreen() {
                 }
                 onTalk={() =>
                   router.push({
-                    pathname: "/chat/[guideId]",
-                    params: { guideId: guide.id, mode: "voice" },
+                    pathname: "/voice/[guideId]",
+                    params: {
+                      guideId: guide.id,
+                      guideName: guide.name,
+                      guideColor: guide.color,
+                      voice: guide.voice,
+                    },
                   })
                 }
               />
