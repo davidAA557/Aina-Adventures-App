@@ -414,6 +414,16 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     if (guideId) setActiveGuideId(guideId);
   }, [guideId]);
 
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    import("expo-av").then(({ Audio }) => {
+      Audio.setAudioModeAsync({
+        playsInSilentModeIOS: true,
+        allowsRecordingIOS: false,
+      }).catch(() => {});
+    });
+  }, []);
+
   const MEMORY_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
   // Load persisted conversation history on mount
@@ -791,25 +801,9 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
         playsInSilentModeIOS: true,
       });
 
-      const { recording } = await Audio.Recording.createAsync({
-        android: {
-          extension: ".m4a",
-          outputFormat: 2,
-          audioEncoder: 3,
-          sampleRate: 16000,
-          numberOfChannels: 1,
-          bitRate: 64000,
-        },
-        ios: {
-          extension: ".m4a",
-          outputFormat: "aac",
-          audioQuality: 96,
-          sampleRate: 16000,
-          numberOfChannels: 1,
-          bitRate: 64000,
-        },
-        web: {},
-      } as any);
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
 
       recordingRef.current = recording;
       setIsRecording(true);

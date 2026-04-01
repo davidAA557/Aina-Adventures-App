@@ -2,7 +2,6 @@ import {
   StyleSheet,
   Text,
   View,
-  ScrollView,
   Platform,
   Animated,
   TouchableOpacity,
@@ -167,13 +166,7 @@ export default function HomeScreen() {
       colors={theme.backgroundGradient}
       style={styles.container}
     >
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop: topPadding + 16, paddingBottom: bottomPadding },
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={[styles.inner, { paddingTop: topPadding + 8, paddingBottom: bottomPadding }]}>
         <View style={styles.header}>
           <View style={styles.headerTop}>
             <View>
@@ -202,14 +195,8 @@ export default function HomeScreen() {
               ]}
             >
               <Text style={{ fontSize: 14 }}>🌴</Text>
-              <Ionicons
-                name="location"
-                size={14}
-                color={theme.accent}
-              />
-              <Text
-                style={[styles.locationText, { color: theme.accent }]}
-              >
+              <Ionicons name="location" size={14} color={theme.accent} />
+              <Text style={[styles.locationText, { color: theme.accent }]}>
                 O'ahu
               </Text>
             </Animated.View>
@@ -246,7 +233,7 @@ export default function HomeScreen() {
             );
           })}
         </View>
-      </ScrollView>
+      </View>
       <PaywallModal
         visible={showPaywall}
         onClose={() => setShowPaywall(false)}
@@ -307,8 +294,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  scrollContent: {
+  inner: {
+    flex: 1,
     paddingHorizontal: 20,
+    justifyContent: "center",
   },
   header: {
     marginBottom: 20,
