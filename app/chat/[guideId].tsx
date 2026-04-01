@@ -382,7 +382,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [historyLoaded, setHistoryLoaded] = useState(false);
-  const [chatMode, setChatMode] = useState<"text" | "voice">("text");
+  const [chatMode, setChatMode] = useState<"text" | "voice">(initialMode === "voice" ? "voice" : "text");
   const conversationRef = useRef<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -595,13 +595,6 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     });
   }, [guide]);
 
-  // On native, auto-open real-time voice screen when navigated with mode=voice
-  useEffect(() => {
-    if (Platform.OS !== "web" && initialMode === "voice") {
-      const timer = setTimeout(() => openVoiceChat(), 300);
-      return () => clearTimeout(timer);
-    }
-  }, []);
 
   const recordingRef = useRef<any>(null);
   const soundRef = useRef<any>(null);
