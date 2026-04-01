@@ -222,3 +222,10 @@ shared/
 - Bundle ID: com.manavoyage.ainaadventures (iOS & Android)
 - `.easignore` excludes server/, uploads/, node_modules, etc.
 - EAS_NO_VCS=1 for Windows builds
+
+## Publishing Notes (Expo Launch / TestFlight)
+
+- **Apple certificate reset time**: If submitting multiple builds in a short window, Apple's certificate API may return a 403 "Access forbidden / Unable to find team" error. This is NOT a code or account issue — Apple just needs time between submissions to reset its certificate state. Wait 10–20 minutes and try again. Nothing needs to be changed in the code or Apple Developer account.
+- **Build numbering**: app.json `buildNumber` is the source of truth. Bump it before each new submission so Apple doesn't reject duplicate build numbers.
+- **BETA_UNLOCKED flag**: `lib/revenuecat.tsx` has `BETA_UNLOCKED = true` — change to `false` before public App Store launch.
+- **RevenueCat products**: $6.99/mo and $59.99/yr products still need to be created in App Store Connect before purchases go live.
