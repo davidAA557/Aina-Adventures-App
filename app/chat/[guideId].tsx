@@ -371,16 +371,29 @@ export default function ChatScreen() {
     if (guideId) setActiveGuideId(guideId);
   }, [guideId]);
 
+  const MEMORY_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
   // Load persisted conversation history on mount
   useEffect(() => {
     if (!guideId) return;
     const load = async () => {
       try {
-        const [savedMsgs, savedConvo] = await Promise.all([
+        const [savedMsgs, savedConvo, savedTs] = await Promise.all([
           AsyncStorage.getItem(`@aina_msgs_${guideId}`),
           AsyncStorage.getItem(`@aina_convo_${guideId}`),
+          AsyncStorage.getItem(`@aina_convo_ts_${guideId}`),
         ]);
-        if (savedMsgs && savedConvo) {
+
+        // Wipe memory if it's older than 7 days
+        const ts = savedTs ? parseInt(savedTs, 10) : 0;
+        const expired = Date.now() - ts > MEMORY_TTL_MS;
+        if (expired && (savedMsgs || savedConvo)) {
+          await Promise.all([
+            AsyncStorage.removeItem(`@aina_msgs_${guideId}`),
+            AsyncStorage.removeItem(`@aina_convo_${guideId}`),
+            AsyncStorage.removeItem(`@aina_convo_ts_${guideId}`),
+          ]);
+        } else if (savedMsgs && savedConvo) {
           const parsedMsgs: Message[] = JSON.parse(savedMsgs);
           const parsedConvo: Array<{ role: "user" | "assistant"; content: string }> = JSON.parse(savedConvo);
           if (parsedMsgs.length > 0) {
@@ -428,6 +441,7 @@ export default function ChatScreen() {
                 conversationRef.current = greetConvo;
                 await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
                 await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+                await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
               }
             } catch {}
           }
@@ -441,6 +455,7 @@ export default function ChatScreen() {
         conversationRef.current = greetConvo;
         await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
         await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+        await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
       }
     };
     load();
@@ -461,6 +476,7 @@ export default function ChatScreen() {
     await Promise.all([
       AsyncStorage.removeItem(`@aina_msgs_${guideId}`),
       AsyncStorage.removeItem(`@aina_convo_${guideId}`),
+      AsyncStorage.removeItem(`@aina_convo_ts_${guideId}`),
     ]);
     conversationRef.current = [];
     const greetId = "initial-" + guideId + "-" + Date.now();
@@ -498,6 +514,7 @@ export default function ChatScreen() {
               conversationRef.current = greetConvo;
               await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
               await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify(greetConvo));
+              await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
             }
           } catch {}
         }
@@ -509,6 +526,7 @@ export default function ChatScreen() {
       conversationRef.current = [{ role: "assistant" as const, content: fallback }];
       await AsyncStorage.setItem(`@aina_msgs_${guideId}`, JSON.stringify([greetMsg]));
       await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify([{ role: "assistant" as const, content: fallback }]));
+      await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
     }
   }, [guideId]);
 
