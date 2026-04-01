@@ -49,11 +49,11 @@ const TYPE_COLORS: Record<string, string> = {
 };
 
 const TYPE_ICONS: Record<string, string> = {
-  Beach: "umbrella-beach",
-  Hike: "hiking",
-  "Botanical Garden": "flower",
-  "Scenic Drive": "car-convertible",
-  Historical: "bank",
+  Beach: "palm-tree",
+  Hike: "mountain-outline",
+  "Botanical Garden": "sprout",
+  "Scenic Drive": "road-variant",
+  Historical: "crown",
 };
 
 function StampItem({ spot, visited }: { spot: typeof spots[0]; visited: boolean }) {
