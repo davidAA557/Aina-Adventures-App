@@ -340,26 +340,35 @@
 
     function playPcm(base64) {
       if (!audioCtx) return;
-      const raw = atob(base64);
-      const bytes = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-      const int16 = new Int16Array(bytes.buffer);
-      const float32 = new Float32Array(int16.length);
-      for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
-      const buf = audioCtx.createBuffer(1, float32.length, 24000);
-      buf.getChannelData(0).set(float32);
-      const src = audioCtx.createBufferSource();
-      src.buffer = buf;
-      src.connect(audioCtx.destination);
-      const now = audioCtx.currentTime;
-      const startAt = Math.max(now, nextPlayTime);
-      src.start(startAt);
-      nextPlayTime = startAt + buf.duration;
-      queuedSources.push(src);
-      src.onended = () => {
-        queuedSources = queuedSources.filter(s => s !== src);
-        if (queuedSources.length === 0) setAiSpeaking(false);
+      const doPlay = () => {
+        try {
+          const raw = atob(base64);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          const int16 = new Int16Array(bytes.buffer);
+          const float32 = new Float32Array(int16.length);
+          for (let i = 0; i < int16.length; i++) float32[i] = int16[i] / 32768;
+          const buf = audioCtx.createBuffer(1, float32.length, 24000);
+          buf.getChannelData(0).set(float32);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          const startAt = Math.max(now, nextPlayTime);
+          src.start(startAt);
+          nextPlayTime = startAt + buf.duration;
+          queuedSources.push(src);
+          src.onended = () => {
+            queuedSources = queuedSources.filter(s => s !== src);
+            if (queuedSources.length === 0) setAiSpeaking(false);
+          };
+        } catch (e) { console.warn('playPcm error', e); }
       };
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(doPlay).catch(() => {});
+      } else {
+        doPlay();
+      }
     }
 
     function interruptPlayback() {
@@ -450,19 +459,39 @@
               audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 24000 },
             });
 
-            await audioCtx.audioWorklet.addModule('/pcm-processor-worklet.js');
             const source = audioCtx.createMediaStreamSource(micStream);
 
             analyser = audioCtx.createAnalyser();
             analyser.fftSize = 64;
             source.connect(analyser);
 
-            workletNode = new AudioWorkletNode(audioCtx, 'pcm-processor');
-            workletNode.port.onmessage = (e) => {
+            const sendAudio = (int16) => {
               if (ws && ws.readyState === WebSocket.OPEN)
-                ws.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: audioToBase64(e.data) }));
+                ws.send(JSON.stringify({ type: 'input_audio_buffer.append', audio: audioToBase64(int16) }));
             };
-            source.connect(workletNode);
+
+            try {
+              await audioCtx.audioWorklet.addModule('/pcm-processor-worklet.js');
+              workletNode = new AudioWorkletNode(audioCtx, 'pcm-processor');
+              workletNode.port.onmessage = (e) => sendAudio(e.data);
+              source.connect(workletNode);
+            } catch (workletErr) {
+              // Fallback: ScriptProcessorNode (deprecated but works on all iOS)
+              const bufSize = 4096;
+              const proc = audioCtx.createScriptProcessor(bufSize, 1, 1);
+              proc.onaudioprocess = (ev) => {
+                const input = ev.inputBuffer.getChannelData(0);
+                const int16 = new Int16Array(input.length);
+                for (let i = 0; i < input.length; i++) {
+                  const s = Math.max(-1, Math.min(1, input[i]));
+                  int16[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+                }
+                sendAudio(int16);
+              };
+              source.connect(proc);
+              proc.connect(audioCtx.destination);
+              workletNode = proc;
+            }
 
             isConnected = true;
             soundBars.classList.add('visible');

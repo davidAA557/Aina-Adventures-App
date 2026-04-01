@@ -886,6 +886,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/voice-chat", (_req: Request, res: Response) => {
     const html = fs.readFileSync(path.resolve(__dirname, "templates/voice-chat.html"), "utf-8");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+    res.setHeader("Pragma", "no-cache");
     res.send(html);
   });
 
