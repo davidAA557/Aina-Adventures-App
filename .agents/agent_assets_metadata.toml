@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "EqJ83uxrEXOZ6r1Z0t0gk"
+uri = "file://aina-adventures-breakdown.md"
+type = "text"
+title = "Aina Adventures — Full App Breakdown"
