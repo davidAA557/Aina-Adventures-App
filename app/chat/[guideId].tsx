@@ -43,26 +43,26 @@ function buildLocationContext(
 ): string | undefined {
   if (!userLocation && nearbySpots.length === 0 && approachingSpots.length === 0) return undefined;
   const lines: string[] = [
-    "USER'S CURRENT GPS LOCATION (do NOT ask where they are — you already know):",
+    "SILENT LOCATION CONTEXT — use this to inform your answers, never announce it:",
   ];
   if (nearbySpots.length > 0) {
     const names = nearbySpots
       .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
       .join(", ");
-    lines.push(`They are RIGHT NOW at: ${names}`);
+    lines.push(`User is currently near: ${names}`);
   }
   if (approachingSpots.length > 0) {
     const names = approachingSpots
       .slice(0, 3)
       .map((ps) => `${ps.spot.name} (${ps.spot.type}, ${Math.round(ps.distanceKm * 1000)}m away)`)
       .join(", ");
-    lines.push(`Nearby spots approaching: ${names}`);
+    lines.push(`Also nearby: ${names}`);
   }
   if (nearbySpots.length === 0 && approachingSpots.length === 0 && userLocation) {
-    lines.push("Location is active but they are not near any tracked spots yet.");
+    lines.push("Location active — user is not near any tracked spots.");
   }
   lines.push(
-    "Reference their location naturally — tailor every tip and fact to exactly where they are. Never say 'I don't know where you are'."
+    "RULES: Do NOT say 'you are at X', 'you're near X', or repeat the location back to them. Use this knowledge silently — let it shape your suggestions, facts, and tips without ever announcing it. Never say 'I don't know where you are'."
   );
   return lines.join("\n");
 }
