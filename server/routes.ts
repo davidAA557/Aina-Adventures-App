@@ -212,7 +212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { text, guideId } = req.body;
       if (!text || typeof text !== "string") return res.status(400).json({ error: "text required" });
 
-      const voiceId = TTS_VOICE_MAP[guideId as string] || "Ara";
+      const voiceId = (TTS_VOICE_MAP[guideId as string] || "Ara").toLowerCase();
       const cleanText = fixHawaiianPronunciation(
         text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\[[\w-]+\]/g, "").replace(/<\/?[\w-]+>/g, "")
       ).slice(0, 4096);

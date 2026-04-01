@@ -269,7 +269,7 @@
     const guideId = params.get('guideId') || 'pono';
     const guideName = params.get('guideName') || 'Pono';
     const guideColor = params.get('guideColor') || '#2EBFA5';
-    const guideVoice = params.get('voice') || 'Ara';
+    const guideVoice = (params.get('voice') || 'Ara').toLowerCase();
     const systemPrompt = decodeURIComponent(params.get('systemPrompt') || '');
 
     // Fetch weather at load so greeting can reference it
