@@ -272,6 +272,13 @@
     const guideVoice = params.get('voice') || 'Ara';
     const systemPrompt = decodeURIComponent(params.get('systemPrompt') || '');
 
+    // Fetch weather at load so greeting can reference it
+    let currentWeather = null;
+    fetch(window.location.origin + '/api/weather')
+      .then(r => r.json())
+      .then(d => { currentWeather = d; })
+      .catch(() => {});
+
     const DARKS = { '#2EBFA5': '#15786a', '#E8A838': '#9c6e1a', '#E8628C': '#9c3158', '#4A90D9': '#2d5e99' };
 
     document.getElementById('guideName').textContent = guideName;
@@ -463,6 +470,24 @@
             connectLabel.textContent = 'End session';
             connectHint.textContent = 'Tap to stop';
             setStatus('Listening — just talk', 'listening');
+
+            // Guide speaks a fresh greeting once session is ready
+            setTimeout(() => {
+              if (!ws || ws.readyState !== WebSocket.OPEN) return;
+              const hour = new Date().getHours();
+              const timeOfDay = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+              const styles = ['energetic and playful', 'warm and poetic', 'teasing and curious', 'calm and reverent'];
+              const style = styles[Math.floor(Math.random() * styles.length)];
+              const weatherCtx = currentWeather
+                ? `It's ${Math.round(currentWeather.temperature)}°F and ${currentWeather.description} right now.`
+                : 'Beautiful Hawaiian weather today.';
+              ws.send(JSON.stringify({
+                type: 'response.create',
+                response: {
+                  instructions: `You are starting this voice conversation. It's ${timeOfDay} in Hawai'i. ${weatherCtx} Be ${style}. Open with a greeting that weaves in the weather naturally — don't just announce it. End with one specific question that gets them talking. Under 45 words. Stay fully in character.`
+                }
+              }));
+            }, 600);
 
           } catch (micErr) {
             setError('Microphone access denied');
