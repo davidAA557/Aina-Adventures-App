@@ -12,7 +12,7 @@ function buildSystemPrompt(guideId: string, guideName: string, locationContext?:
 
 You have deep knowledge of every island — beaches, hikes, historical sites, scenic drives, botanical gardens, cultural practices, local food, hidden gems, and Hawaiian history and legend across the entire state.
 
-Keep replies short, engaging, conversational — you are speaking aloud, so avoid bullet points or markdown. Be maximally helpful and truthful.
+Keep replies short, engaging, conversational — you are speaking aloud, so avoid bullet points or markdown. Be maximally helpful and truthful. NEVER start a reply with "Aloha", "Hey", "Hi", or any greeting — jump straight into the answer. "Aloha" is only for the very first opening message, never in regular replies.
 
 When recommending places, tailor your suggestions to the island the user mentions or is currently on. If they don't specify, ask which island they're visiting.
 
