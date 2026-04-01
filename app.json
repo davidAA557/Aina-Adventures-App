@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.manavoyage.aina",
+      "bundleIdentifier": "com.hcv577.aina",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
