@@ -100,20 +100,127 @@ function findMentionedSpots(text: string) {
   });
 }
 
-function fixPronunciation(text: string): string {
+function fixHawaiianPronunciation(text: string): string {
   return text
+    // ── Food & drink ──────────────────────────────────────────────────────
     .replace(/\bpoke\b/gi, "poh-kay")
-    .replace(/\bpokes\b/gi, "poh-kays");
+    .replace(/\bpokes\b/gi, "poh-kays")
+    .replace(/\blilikoi\b/gi, "lee-lee-koy")
+    .replace(/\bhaupia\b/gi, "how-pee-ah")
+    .replace(/\blaulau\b/gi, "low-low")
+    .replace(/\bmalasada(s?)\b/gi, (_, s) => "mah-lah-SAH-dah" + s)
+    .replace(/\bmanapua\b/gi, "mah-nah-POO-ah")
+    .replace(/\bkalua\b/gi, "kah-LOO-ah")
+    .replace(/\bpupus\b/gi, "POO-poos")
+    .replace(/\bpupu\b/gi, "POO-poo")
+    .replace(/\blimu\b/gi, "LEE-moo")
+    .replace(/\bkalo\b/gi, "KAH-loh")
+    // ── Common Hawaiian words ──────────────────────────────────────────────
+    .replace(/\bmahalo\b/gi, "mah-HAH-loh")
+    .replace(/\bohana\b/gi, "oh-HAH-nah")
+    .replace(/\bheiau(s?)\b/gi, (_, s) => "HEY-ow" + s)
+    .replace(/\bluau(s?)\b/gi, (_, s) => "LOO-ow" + s)
+    .replace(/\bhonu\b/gi, "HOH-noo")
+    .replace(/\bkeiki\b/gi, "KAY-kee")
+    .replace(/\bkapu\b/gi, "KAH-poo")
+    .replace(/\bnene\b/gi, "NAY-nay")
+    .replace(/\bkahuna\b/gi, "kah-HOO-nah")
+    .replace(/\bwahine\b/gi, "wah-HEE-neh")
+    .replace(/\bukulele\b/gi, "oo-koo-LEH-leh")
+    .replace(/\bmenehune\b/gi, "meh-neh-HOO-neh")
+    .replace(/\bmoolelo\b/gi, "moh-OH-leh-loh")
+    .replace(/\bmo'olelo\b/gi, "moh-OH-leh-loh")
+    .replace(/\bkuleana\b/gi, "koo-leh-AH-nah")
+    .replace(/\bmauka\b/gi, "MOW-kah")
+    .replace(/\bmakai\b/gi, "mah-KAH-ee")
+    .replace(/\bhalau\b/gi, "hah-LOW")
+    .replace(/\bpau hana\b/gi, "pow HAH-nah")
+    .replace(/\bmoana\b/gi, "moh-AH-nah")
+    .replace(/\baina\b/gi, "EYE-nah")
+    .replace(/\baloha\b/gi, "ah-LOH-hah")
+    .replace(/\bmana\b/gi, "MAH-nah")
+    .replace(/\bwikiwiki\b/gi, "VEE-kee-VEE-kee")
+    .replace(/\bmele\b/gi, "MEH-leh")
+    .replace(/\balii\b/gi, "ah-LEE-ee")
+    .replace(/\bakua\b/gi, "ah-KOO-ah")
+    .replace(/\bpueo\b/gi, "poo-EH-oh")
+    // ── Islands ────────────────────────────────────────────────────────────
+    .replace(/\bOahu\b/gi, "oh-AH-hoo")
+    .replace(/\bKauai\b/gi, "kah-WAH-ee")
+    .replace(/\bLanai\b/gi, "lah-NAH-ee")
+    .replace(/\bMolokai\b/gi, "moh-loh-KAH-ee")
+    // ── Place names (O'ahu) ────────────────────────────────────────────────
+    .replace(/\bHaleakala\b/gi, "hah-lay-ah-kah-LAH")
+    .replace(/\bHanauma\b/gi, "hah-NOW-mah")
+    .replace(/\bIolani\b/gi, "ee-oh-LAH-nee")
+    .replace(/\bKamehameha\b/gi, "kah-meh-hah-MEH-hah")
+    .replace(/\bKaanapali\b/gi, "kah-ah-nah-PAH-lee")
+    .replace(/\bKealakekua\b/gi, "keh-ah-lah-KEH-koo-ah")
+    .replace(/\bWaikiki\b/gi, "why-kee-KEE")
+    .replace(/\bWaimea\b/gi, "why-MAY-ah")
+    .replace(/\bLanikai\b/gi, "lah-nee-KAH-ee")
+    .replace(/\bManoa\b/gi, "mah-NOH-ah")
+    .replace(/\bKailua\b/gi, "kye-LOO-ah")
+    .replace(/\bNuuanu\b/gi, "noo-OO-ah-noo")
+    .replace(/\bKahekili\b/gi, "kah-heh-KEE-lee")
+    .replace(/\bHalawa\b/gi, "HAH-lah-wah")
+    .replace(/\bKokoHead\b/gi, "KOH-koh-HED")
+    .replace(/\bMakapuu\b/gi, "mah-kah-POO-oo")
+    .replace(/\bWaimanalo\b/gi, "why-mah-NAH-loh")
+    .replace(/\bPupukea\b/gi, "poo-poo-KEH-ah")
+    .replace(/\bPunaluu\b/gi, "poo-nah-LOO-oo")
+    .replace(/\bKahe\b/gi, "KAH-heh")
+    // ── Place names (Maui) ─────────────────────────────────────────────────
+    .replace(/\bLahaina\b/gi, "lah-HY-nah")
+    .replace(/\bMakena\b/gi, "mah-KAY-nah")
+    .replace(/\bMolokini\b/gi, "moh-loh-KEE-nee")
+    .replace(/\bKihei\b/gi, "KEE-hay")
+    .replace(/\bWailea\b/gi, "why-LAY-ah")
+    .replace(/\bPaia\b/gi, "pah-EE-ah")
+    .replace(/\bKapalua\b/gi, "kah-pah-LOO-ah")
+    .replace(/\bHanalei\b/gi, "hah-nah-LAY")
+    .replace(/\bPipiwai\b/gi, "pee-pee-WHY")
+    .replace(/\bLimahuli\b/gi, "lee-mah-HOO-lee")
+    .replace(/\bWaianapanapa\b/gi, "why-AH-nah-pah-NAH-pah")
+    .replace(/\bKeanae\b/gi, "keh-AH-nay")
+    .replace(/\bOheho\b/gi, "oh-HEH-oh")
+    .replace(/\bLumahai\b/gi, "loo-mah-HAH-ee")
+    // ── Place names (Kaua'i) ───────────────────────────────────────────────
+    .replace(/\bPoipu\b/gi, "POY-poo")
+    .replace(/\bNapali\b/gi, "nah-PAH-lee")
+    .replace(/\bKalalau\b/gi, "kah-lah-LOW")
+    .replace(/\bWailua\b/gi, "why-LOO-ah")
+    .replace(/\bPuuo\b/gi, "POO-oh")
+    // ── Place names (Big Island) ───────────────────────────────────────────
+    .replace(/\bKilauea\b/gi, "kee-low-AY-ah")
+    .replace(/\bMauna Kea\b/gi, "MOW-nah KAY-ah")
+    .replace(/\bMauna Loa\b/gi, "MOW-nah LOH-ah")
+    .replace(/\bWaipio\b/gi, "why-PEE-oh")
+    .replace(/\bPololu\b/gi, "poh-loh-LOO")
+    .replace(/\bHapuna\b/gi, "hah-POO-nah")
+    .replace(/\bKohala\b/gi, "koh-HAH-lah")
+    .replace(/\bWaikoloa\b/gi, "why-koh-LOH-ah")
+    .replace(/\bNahuku\b/gi, "nah-HOO-koo")
+    .replace(/\bAkaka\b/gi, "ah-KAH-kah")
+    .replace(/\bKealakekua\b/gi, "keh-ah-lah-KEH-koo-ah")
+    .replace(/\bPapakolea\b/gi, "pah-pah-koh-LEH-ah")
+    .replace(/\bPapohaku\b/gi, "pah-poh-HAH-koo")
+    // ── Place names (Moloka'i & Lāna'i) ───────────────────────────────────
+    .replace(/\bKalaupapa\b/gi, "kah-lah-oo-PAH-pah")
+    .replace(/\bHulupoe\b/gi, "hoo-loo-POH-ay")
+    .replace(/\bMunro\b/gi, "MOON-roh");
 }
 
 function stripSpeechTags(text: string): string {
-  return fixPronunciation(
-    text
-      .replace(/\[[\w-]+\]/g, "")
-      .replace(/<\/?[\w-]+>/g, "")
-      .replace(/\s{2,}/g, " ")
-      .trim()
-  );
+  return text
+    .replace(/\[[\w-]+\]/g, "")
+    .replace(/<\/?[\w-]+>/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function prepareTTSText(text: string): string {
+  return fixHawaiianPronunciation(stripSpeechTags(text));
 }
 
 function MessageBubble({
@@ -509,7 +616,7 @@ export default function ChatScreen() {
       });
     } catch (e) {
       console.warn("xAI TTS failed, using device TTS:", e);
-      Speech.speak(stripSpeechTags(text), {
+      Speech.speak(prepareTTSText(text), {
         language: "en-US",
         pitch: guide.id === "pono" ? 1.3 : guide.id === "asahi" ? 1.15 : guide.id === "leilani" ? 1.2 : 0.95,
         rate: 0.9,
