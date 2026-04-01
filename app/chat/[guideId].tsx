@@ -19,6 +19,7 @@ import * as Speech from "expo-speech";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { guides, Guide } from "@/constants/guides";
 import { spots } from "@/constants/spots";
+import { fetch } from "expo/fetch";
 import { apiRequest, getApiUrl } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useItinerary } from "@/contexts/ItineraryContext";
@@ -476,32 +477,73 @@ export default function ChatScreen() {
 
     conversationRef.current.push({ role: "user", content: text });
 
+    const streamMsgId = msgId + "-g";
+    setMessages((prev) => [{ id: streamMsgId, text: "▋", sender: "guide", timestamp: Date.now() }, ...prev]);
+
     try {
       const locationCtx = buildLocationContext(nearbySpots, approachingSpots, userLocation);
-      const response = await apiRequest("POST", "/api/chat", {
-        guideId: guide.id,
-        messages: conversationRef.current,
-        ...(locationCtx ? { locationContext: locationCtx } : {}),
+      const { getDeviceId } = await import("@/lib/deviceId");
+      const deviceId = await getDeviceId();
+      const streamUrl = new URL("/api/chat/stream", getApiUrl()).toString();
+
+      const streamRes = await fetch(streamUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-device-id": deviceId,
+          ...(isSubscribed ? { "x-is-subscriber": "true" } : {}),
+        },
+        body: JSON.stringify({
+          guideId: guide.id,
+          messages: conversationRef.current,
+          ...(locationCtx ? { locationContext: locationCtx } : {}),
+        }),
       });
 
-      const data = await response.json();
-      const replyText = data.reply || "Something went wrong — try sending that again.";
+      if (!streamRes.ok) {
+        const errData = await streamRes.json().catch(() => ({}));
+        throw new Error(errData.error || `${streamRes.status}`);
+      }
 
-      conversationRef.current.push({ role: "assistant", content: replyText });
+      const reader = (streamRes.body as any).getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let accumulated = "";
 
-      const guideMsg: Message = {
-        id: msgId + "-g",
-        text: replyText,
-        sender: "guide",
-        timestamp: Date.now(),
-      };
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
 
-      setMessages((prev) => {
-        const updated = [guideMsg, ...prev];
-        saveHistory(updated, conversationRef.current);
-        return updated;
-      });
-      speakReply(replyText);
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const parsed = JSON.parse(line.slice(6));
+            if (parsed.error) throw new Error(parsed.error);
+            if (parsed.c) {
+              accumulated += parsed.c;
+              setMessages((prev) =>
+                prev.map((m) => (m.id === streamMsgId ? { ...m, text: accumulated + "▋" } : m))
+              );
+            }
+            if (parsed.done) {
+              const replyText = parsed.fullText || accumulated;
+              conversationRef.current.push({ role: "assistant", content: replyText });
+              setMessages((prev) => {
+                const updated = prev.map((m) => (m.id === streamMsgId ? { ...m, text: replyText } : m));
+                saveHistory(updated, conversationRef.current);
+                return updated;
+              });
+              speakReply(replyText);
+            }
+          } catch (parseErr: any) {
+            if (parseErr.message && !parseErr.message.includes("JSON")) throw parseErr;
+          }
+        }
+      }
     } catch (err: any) {
       console.error("Chat error:", err.message);
 
@@ -519,22 +561,18 @@ export default function ChatScreen() {
 
       conversationRef.current.push({ role: "assistant", content: fallbackReply });
 
-      const guideMsg: Message = {
-        id: msgId + "-g",
-        text: fallbackReply,
-        sender: "guide",
-        timestamp: Date.now(),
-      };
-
       setMessages((prev) => {
-        const updated = [guideMsg, ...prev];
+        const hasPlaceholder = prev.some((m) => m.id === streamMsgId);
+        const updated = hasPlaceholder
+          ? prev.map((m) => (m.id === streamMsgId ? { ...m, text: fallbackReply } : m))
+          : [{ id: streamMsgId, text: fallbackReply, sender: "guide" as const, timestamp: Date.now() }, ...prev];
         saveHistory(updated, conversationRef.current);
         return updated;
       });
     } finally {
       setIsLoading(false);
     }
-  }, [guide, isLoading, speakReply, saveHistory, nearbySpots, approachingSpots, userLocation]);
+  }, [guide, isLoading, isSubscribed, speakReply, saveHistory, nearbySpots, approachingSpots, userLocation]);
 
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();

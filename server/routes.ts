@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { sendToGuide, generateProximityComment, generateItinerary, type GuideId, type ItineraryPreferences } from "./grokService";
+import { sendToGuide, sendToGuideStream, generateProximityComment, generateItinerary, type GuideId, type ItineraryPreferences } from "./grokService";
 import { getOahuWeather, getSpotWeather } from "./weatherService";
 import { mintVoiceToken } from "./voiceService";
 import multer from "multer";
@@ -364,6 +364,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (err: any) {
       console.error("Chat API error:", err.message);
       return res.status(500).json({ error: err.message || "Internal server error" });
+    }
+  });
+
+  app.post("/api/chat/stream", async (req: Request, res: Response) => {
+    try {
+      const { guideId, messages, locationContext } = req.body;
+
+      if (!guideId || !VALID_GUIDES.has(guideId)) {
+        return res.status(400).json({ error: "Invalid guide ID" });
+      }
+
+      const deviceId = req.headers["x-device-id"] as string;
+      const isSubscriber = req.headers["x-is-subscriber"] === "true";
+
+      if (!isSubscriber && PREMIUM_GUIDES.has(guideId)) {
+        return res.status(403).json({ error: "premium_required" });
+      }
+
+      if (!isSubscriber && deviceId) {
+        const usage = await getOrCreateUsage(deviceId);
+        if (usage.message_count >= FREE_TRIAL_LIMIT) {
+          return res.status(429).json({ error: "daily_limit", limit: FREE_TRIAL_LIMIT });
+        }
+      }
+
+      if (!Array.isArray(messages) || messages.length === 0) {
+        return res.status(400).json({ error: "Messages array is required" });
+      }
+
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders();
+
+      const fullText = await sendToGuideStream(
+        guideId as GuideId,
+        messages,
+        typeof locationContext === "string" ? locationContext : undefined,
+        (chunk) => {
+          res.write(`data: ${JSON.stringify({ c: chunk })}\n\n`);
+        }
+      );
+
+      if (deviceId) await incrementUsage(deviceId);
+
+      const newCount = deviceId ? (await getOrCreateUsage(deviceId)).message_count : 0;
+      res.write(`data: ${JSON.stringify({ done: true, fullText, usage: isSubscriber ? undefined : { used: newCount, limit: FREE_TRIAL_LIMIT, remaining: Math.max(0, FREE_TRIAL_LIMIT - newCount) } })}\n\n`);
+      res.end();
+    } catch (err: any) {
+      console.error("Chat stream error:", err.message);
+      if (!res.headersSent) {
+        return res.status(500).json({ error: err.message || "Internal server error" });
+      }
+      res.write(`data: ${JSON.stringify({ error: err.message || "Stream failed" })}\n\n`);
+      res.end();
     }
   });
 

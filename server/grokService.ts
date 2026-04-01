@@ -111,6 +111,52 @@ export async function sendToGuide(
   }
 }
 
+export async function sendToGuideStream(
+  guideId: GuideId,
+  conversation: ChatMessage[],
+  locationContext?: string,
+  onChunk?: (chunk: string) => void
+): Promise<string> {
+  const client = getClient();
+  const businesses = await getActiveBusinesses();
+  const locationSection = locationContext ? `\n\n${locationContext}` : "";
+  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses) + locationSection;
+
+  const trimmedConversation = conversation.slice(-MAX_HISTORY);
+
+  const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+    { role: "system", content: systemPrompt },
+    ...trimmedConversation,
+  ];
+
+  try {
+    const stream = await client.chat.completions.create({
+      model: "grok-4-latest",
+      messages,
+      temperature: 0.75,
+      max_tokens: 400,
+      top_p: 0.9,
+      stream: true,
+    });
+
+    let fullText = "";
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content || "";
+      if (content) {
+        fullText += content;
+        onChunk?.(content);
+      }
+    }
+
+    return fullText.trim() || "No reply came through — try again in a moment.";
+  } catch (err: any) {
+    console.error("Grok stream error:", err.message);
+    if (err.status === 401) throw new Error("Invalid API key");
+    if (err.status === 429) throw new Error("Rate limit exceeded - try again in a moment");
+    throw new Error("AI service temporarily unavailable");
+  }
+}
+
 interface ProximityContext {
   spotName: string;
   spotType: string;
