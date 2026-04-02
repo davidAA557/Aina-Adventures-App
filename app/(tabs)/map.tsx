@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Platform, Pressable, ScrollView, Linking, Modal, Image } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable, ScrollView, FlatList, Linking, Modal, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -460,13 +460,22 @@ export default function MapScreen() {
 
       {showList && (
         <View style={[styles.listOverlay, { paddingTop: topPadding + 100, paddingBottom: bottomPadding }]}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.listContent}>
-            <Text style={styles.listTitle}>
-              {selectedCategory === "all" ? "All Spots" : selectedCategory + "s"} ({filteredSpots.length})
-            </Text>
-            {filteredSpots.map((spot) => (
+          <FlatList
+            data={filteredSpots}
+            keyExtractor={(spot) => spot.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={styles.listContent}
+            removeClippedSubviews
+            initialNumToRender={8}
+            maxToRenderPerBatch={8}
+            windowSize={5}
+            ListHeaderComponent={
+              <Text style={styles.listTitle}>
+                {selectedCategory === "all" ? "All Spots" : selectedCategory + "s"} ({filteredSpots.length})
+              </Text>
+            }
+            renderItem={({ item: spot }) => (
               <Pressable
-                key={spot.id}
                 style={styles.listItem}
                 onPress={() => handleListSpotPress(spot)}
               >
@@ -493,8 +502,8 @@ export default function MapScreen() {
                 </View>
                 <MaterialIcons name="chevron-right" size={20} color="rgba(255,255,255,0.5)" />
               </Pressable>
-            ))}
-          </ScrollView>
+            )}
+          />
         </View>
       )}
     </View>
