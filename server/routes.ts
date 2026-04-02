@@ -864,19 +864,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get("/voice-chat", (_req: Request, res: Response) => {
-    const html = fs.readFileSync(path.resolve(__dirname, "templates/voice-chat.html"), "utf-8");
+    const html = fs.readFileSync(path.resolve(process.cwd(), "server/templates/voice-chat.html"), "utf-8");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
     res.setHeader("Pragma", "no-cache");
     res.send(html);
   });
 
   app.get("/partner/login", (_req: Request, res: Response) => {
-    const html = fs.readFileSync(path.resolve(__dirname, "templates/partner-login.html"), "utf-8");
+    const html = fs.readFileSync(path.resolve(process.cwd(), "server/templates/partner-login.html"), "utf-8");
     res.send(html);
   });
 
   app.get("/partner/dashboard", (_req: Request, res: Response) => {
-    const html = fs.readFileSync(path.resolve(__dirname, "templates/partner-dashboard.html"), "utf-8");
+    const html = fs.readFileSync(path.resolve(process.cwd(), "server/templates/partner-dashboard.html"), "utf-8");
     res.send(html);
   });
 
