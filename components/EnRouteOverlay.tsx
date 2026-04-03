@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router } from "expo-router";
 import * as Speech from "expo-speech";
 import { useProximity } from "@/contexts/ProximityContext";
 import { useTheme } from "@/constants/theme";
@@ -19,7 +20,7 @@ import { guides } from "@/constants/guides";
 import { apiRequest } from "@/lib/query-client";
 import Colors from "@/constants/colors";
 
-const AUTO_DISMISS_MS = 10000;
+const AUTO_DISMISS_MS = 25000;
 
 const GUIDE_VOICE_OPTIONS: Record<string, { language: string; rate: number; pitch: number }> = {
   pono: { language: "en-US", rate: 1.0, pitch: 1.15 },
@@ -178,6 +179,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
         onPress={() => {
           if (pendingAnnouncement && onSpotPress) {
             onSpotPress(pendingAnnouncement.spot.id);
+          } else {
+            router.push("/(tabs)/map");
           }
           hideOverlay();
         }}

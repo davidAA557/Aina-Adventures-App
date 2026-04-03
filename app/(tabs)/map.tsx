@@ -14,7 +14,7 @@ import { useItinerary } from "@/contexts/ItineraryContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useProximity } from "@/contexts/ProximityContext";
 import { usePassport } from "@/contexts/PassportContext";
-import EnRouteOverlay from "@/components/EnRouteOverlay";
+
 
 interface WeatherData {
   temperature: number;
@@ -205,12 +205,6 @@ export default function MapScreen() {
         islandRegion={islands.find(i => i.id === selectedIsland)}
       />
 
-      <EnRouteOverlay
-        onSpotPress={(spotId) => {
-          const spot = spots.find((s) => s.id === spotId);
-          if (spot) handleSpotSelect(spot);
-        }}
-      />
 
       {proximityTracking && (
         <View style={[styles.guideModeIndicator, { bottom: bottomPadding + 72 }]}>

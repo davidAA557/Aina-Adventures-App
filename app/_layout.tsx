@@ -14,6 +14,7 @@ import {
 } from "@expo-google-fonts/inter";
 import { Pacifico_400Regular } from "@expo-google-fonts/pacifico";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import EnRouteOverlay from "@/components/EnRouteOverlay";
 import { queryClient } from "@/lib/query-client";
 import { ThemeProvider, useTheme, useThemeMode } from "@/constants/theme";
 import { ItineraryProvider } from "@/contexts/ItineraryContext";
@@ -236,6 +237,7 @@ function RootLayoutNav() {
           }}
         />
       </Stack>
+      <EnRouteOverlay />
       <BadgeUnlockCelebration />
     </>
   );

@@ -510,14 +510,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Valid userDistance is required" });
       }
 
-      const comment = await generateProximityComment(guideId as GuideId, {
+      const rawComment = await generateProximityComment(guideId as GuideId, {
         spotName,
         spotType: spotType || "attraction",
         spotDescription: spotDescription || spotName,
         userDistance,
         spotsOnRoute: Array.isArray(spotsOnRoute) ? spotsOnRoute : [],
       });
-
+      const comment = fixHawaiianPronunciation(rawComment);
       return res.json({ comment });
     } catch (err: any) {
       console.error("Proximity chat error:", err.message);
