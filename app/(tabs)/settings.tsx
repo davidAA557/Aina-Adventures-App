@@ -234,8 +234,8 @@ export default function SettingsScreen() {
             <SettingRow
               icon="location"
               iconColor={Colors.shared.palmGreen}
-              label="Proximity Guides"
-              description="Audio tips when near a spot"
+              label="Guide Mode"
+              description="Notifies you near spots — works in background"
               theme={theme}
               right={
                 <Switch

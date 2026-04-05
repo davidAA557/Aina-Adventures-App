@@ -18,7 +18,10 @@
       "bundleIdentifier": "com.hcv577.aina",
       "buildNumber": "9",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["location", "fetch"],
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Aina Adventures uses your location in the background to alert you with guide commentary as you drive past Hawaii's iconic spots — even when the app is minimized.",
+        "NSLocationAlwaysUsageDescription": "Aina Adventures uses your location in the background to alert you with guide commentary as you drive past Hawaii's iconic spots — even when the app is minimized."
       }
     },
     "android": {
@@ -38,7 +41,18 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Aina Adventures uses your location to provide nearby points of interest and en-route guide commentary."
+          "locationWhenInUsePermission": "Aina Adventures uses your location to provide nearby points of interest and en-route guide commentary.",
+          "locationAlwaysAndWhenInUsePermission": "Aina Adventures uses your location in the background to alert you with guide commentary as you drive past Hawaii's iconic spots — even when the app is minimized.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/icon.png",
+          "color": "#2EBFA5",
+          "sounds": []
         }
       ],
       [

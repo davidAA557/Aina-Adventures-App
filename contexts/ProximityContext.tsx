@@ -4,6 +4,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { spots, Spot } from "@/constants/spots";
 import { useSettings } from "./SettingsContext";
 import { usePassport } from "./PassportContext";
+import {
+  setupNotifications,
+  requestBackgroundLocationPermission,
+  startBackgroundLocationTask,
+  stopBackgroundLocationTask,
+} from "@/lib/backgroundLocation";
 
 const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 const ANNOUNCED_KEY = "@aina_announced_spots";
@@ -230,8 +236,18 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (settings.proximityGuides && !isTracking) {
       startTracking();
+      if (Platform.OS !== "web") {
+        setupNotifications().then((granted) => {
+          if (granted) {
+            requestBackgroundLocationPermission().then((bgGranted) => {
+              if (bgGranted) startBackgroundLocationTask();
+            });
+          }
+        });
+      }
     } else if (!settings.proximityGuides && isTracking) {
       stopTracking();
+      if (Platform.OS !== "web") stopBackgroundLocationTask();
     }
   }, [settings.proximityGuides]);
 
