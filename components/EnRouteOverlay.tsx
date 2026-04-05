@@ -9,25 +9,18 @@ import {
   ActivityIndicator,
   Image,
 } from "react-native";
+import { Audio } from "expo-av";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import * as Speech from "expo-speech";
 import { useProximity } from "@/contexts/ProximityContext";
 import { useTheme } from "@/constants/theme";
 import { useSettings } from "@/contexts/SettingsContext";
 import { guides } from "@/constants/guides";
-import { apiRequest } from "@/lib/query-client";
+import { apiRequest, getApiUrl } from "@/lib/query-client";
 import Colors from "@/constants/colors";
 
-const AUTO_DISMISS_MS = 25000;
-
-const GUIDE_VOICE_OPTIONS: Record<string, { language: string; rate: number; pitch: number }> = {
-  pono: { language: "en-US", rate: 1.0, pitch: 1.15 },
-  asahi: { language: "en-US", rate: 1.1, pitch: 1.0 },
-  leilani: { language: "en-US", rate: 0.95, pitch: 1.2 },
-  koa: { language: "en-US", rate: 0.9, pitch: 0.85 },
-};
+const AUTO_DISMISS_MS = 35000;
 
 interface EnRouteOverlayProps {
   onSpotPress?: (spotId: string) => void;
@@ -47,25 +40,65 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
   const [commentary, setCommentary] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [visible, setVisible] = useState(false);
   const [currentSpotId, setCurrentSpotId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const slideAnim = useRef(new Animated.Value(-200)).current;
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const soundRef = useRef<Audio.Sound | null>(null);
+  const isMutedRef = useRef(isMuted);
+  isMutedRef.current = isMuted;
 
   const guide = guides.find((g) => g.id === activeGuideId) || guides[0];
   const guideColor = guide.color;
 
-  const speakCommentary = useCallback((text: string) => {
-    if (isMuted) return;
-    const voiceOpts = GUIDE_VOICE_OPTIONS[activeGuideId] || GUIDE_VOICE_OPTIONS.pono;
-    Speech.stop();
-    Speech.speak(text, {
-      language: voiceOpts.language,
-      rate: voiceOpts.rate,
-      pitch: voiceOpts.pitch,
-    });
-  }, [isMuted, activeGuideId]);
+  const stopSound = useCallback(async () => {
+    try {
+      if (soundRef.current) {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+    } catch {}
+    setIsSpeaking(false);
+  }, []);
+
+  const speakWithXAI = useCallback(async (text: string) => {
+    if (isMutedRef.current) return;
+    await stopSound();
+    try {
+      await Audio.setAudioModeAsync({
+        playsInSilentModeIOS: true,
+        allowsRecordingIOS: false,
+      });
+
+      const res = await apiRequest("POST", "/api/tts", { text, guideId: activeGuideId });
+      const data = await res.json();
+      if (!data.audioUrl) return;
+
+      const baseUrl = getApiUrl();
+      const fullUrl = new URL(data.audioUrl, baseUrl).toString();
+
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: fullUrl },
+        { shouldPlay: true }
+      );
+      soundRef.current = sound;
+      setIsSpeaking(true);
+
+      sound.setOnPlaybackStatusUpdate((status) => {
+        if (!status.isLoaded) return;
+        if (status.didJustFinish) {
+          setIsSpeaking(false);
+          sound.unloadAsync().catch(() => {});
+          soundRef.current = null;
+        }
+      });
+    } catch {
+      setIsSpeaking(false);
+    }
+  }, [activeGuideId, stopSound]);
 
   const showOverlay = useCallback(() => {
     setVisible(true);
@@ -84,7 +117,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
   const hideOverlay = useCallback(() => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    Speech.stop();
+    stopSound();
     Animated.timing(slideAnim, {
       toValue: -200,
       duration: 300,
@@ -95,7 +128,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       setCurrentSpotId(null);
       dismissAnnouncement();
     });
-  }, [dismissAnnouncement]);
+  }, [dismissAnnouncement, stopSound]);
 
   useEffect(() => {
     if (!pendingAnnouncement || currentSpotId === pendingAnnouncement.spot.id) return;
@@ -127,7 +160,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
         const data = await res.json();
         const text = data.comment || "Check it out up ahead!";
         setCommentary(text);
-        speakCommentary(text);
+        speakWithXAI(text);
       })
       .catch(() => {
         const fallbackFact =
@@ -135,7 +168,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             ? spot.enRouteFacts[Math.floor(Math.random() * spot.enRouteFacts.length)]
             : `${spot.name} is coming up — ${spot.description.slice(0, 80)}...`;
         setCommentary(fallbackFact);
-        speakCommentary(fallbackFact);
+        speakWithXAI(fallbackFact);
       })
       .finally(() => setIsLoading(false));
   }, [pendingAnnouncement]);
@@ -143,6 +176,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   useEffect(() => {
     return () => {
       if (dismissTimer.current) clearTimeout(dismissTimer.current);
+      stopSound();
     };
   }, []);
 
@@ -189,7 +223,12 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
         <View style={styles.content}>
           <View style={styles.topRow}>
-            <Image source={guide.avatar} style={styles.avatar} />
+            <View style={styles.avatarWrapper}>
+              <Image source={guide.avatar} style={styles.avatar} />
+              {isSpeaking && (
+                <View style={[styles.speakingRing, { borderColor: guideColor }]} />
+              )}
+            </View>
             <View style={styles.headerInfo}>
               <View style={styles.nameRow}>
                 <Text style={[styles.guideName, { color: guideColor }]}>
@@ -209,15 +248,17 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             <Pressable
               onPress={() => {
                 setIsMuted((m) => {
-                  if (!m) Speech.stop();
-                  return !m;
+                  const next = !m;
+                  if (next) stopSound();
+                  else if (commentary) speakWithXAI(commentary);
+                  return next;
                 });
               }}
               hitSlop={12}
               style={styles.muteBtn}
             >
               <Ionicons
-                name={isMuted ? "volume-mute" : "volume-high"}
+                name={isMuted ? "volume-mute" : isSpeaking ? "volume-high" : "volume-medium"}
                 size={18}
                 color={isMuted ? theme.textSecondary : guideColor}
               />
@@ -231,11 +272,11 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             <View style={styles.loadingRow}>
               <ActivityIndicator size="small" color={guideColor} />
               <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-                {guide.name} is thinking...
+                {guide.name} is narrating...
               </Text>
             </View>
           ) : (
-            <Text style={[styles.commentary, { color: theme.text }]} numberOfLines={3}>
+            <Text style={[styles.commentary, { color: theme.text }]} numberOfLines={4}>
               {commentary}
             </Text>
           )}
@@ -287,10 +328,25 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
   },
+  avatarWrapper: {
+    position: "relative",
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   avatar: {
     width: 36,
     height: 36,
     borderRadius: 18,
+  },
+  speakingRing: {
+    position: "absolute",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    opacity: 0.6,
   },
   headerInfo: {
     flex: 1,
