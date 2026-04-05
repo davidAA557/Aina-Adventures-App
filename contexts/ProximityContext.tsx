@@ -14,7 +14,7 @@ import {
 const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 const ANNOUNCED_KEY = "@aina_announced_spots";
 
-const APPROACH_RADIUS_KM = 1.5;
+const APPROACH_RADIUS_KM = 0.8;
 const NEARBY_RADIUS_KM = 0.5;
 const WATCH_INTERVAL_MS = 5000;
 

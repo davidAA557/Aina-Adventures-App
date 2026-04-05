@@ -9,7 +9,7 @@ export const BACKGROUND_LOCATION_TASK = "aina-background-location";
 const ANNOUNCED_KEY = "@aina_announced_spots";
 const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 
-const APPROACH_RADIUS_KM = 1.5;
+const APPROACH_RADIUS_KM = 0.8;
 
 const GUIDE_EMOJIS: Record<string, string> = {
   pono: "🤙",
