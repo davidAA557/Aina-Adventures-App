@@ -6,7 +6,6 @@ import {
   Pressable,
   Animated,
   Platform,
-  ActivityIndicator,
   Image,
 } from "react-native";
 import { Audio } from "expo-av";
@@ -22,6 +21,8 @@ import Colors from "@/constants/colors";
 
 const AUTO_DISMISS_MS = 45000;
 
+type GuideState = "idle" | "thinking" | "narrating" | "listening" | "processing";
+
 interface ConvoMessage {
   role: "user" | "assistant";
   content: string;
@@ -31,24 +32,106 @@ interface EnRouteOverlayProps {
   onSpotPress?: (spotId: string) => void;
 }
 
+// State config: label, icon, ring color (resolved at render with guideColor)
+const STATE_CONFIG: Record<GuideState, { label: string; icon: string; color: string | null }> = {
+  idle:       { label: "",            icon: "",               color: null },
+  thinking:   { label: "Thinking...", icon: "ellipsis-horizontal", color: "#F5A623" },
+  narrating:  { label: "Narrating",  icon: "volume-high",   color: null },   // uses guideColor
+  listening:  { label: "Listening",  icon: "mic",            color: "#FF4444" },
+  processing: { label: "Processing", icon: "sync",           color: "#4A90D9" },
+};
+
+// Animated three-dot indicator
+function DotsIndicator({ color }: { color: string }) {
+  const dots = [
+    useRef(new Animated.Value(0)).current,
+    useRef(new Animated.Value(0)).current,
+    useRef(new Animated.Value(0)).current,
+  ];
+  useEffect(() => {
+    const anims = dots.map((dot, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 150),
+          Animated.timing(dot, { toValue: 1, duration: 300, useNativeDriver: true }),
+          Animated.timing(dot, { toValue: 0, duration: 300, useNativeDriver: true }),
+          Animated.delay((2 - i) * 150),
+        ])
+      )
+    );
+    anims.forEach((a) => a.start());
+    return () => anims.forEach((a) => a.stop());
+  }, []);
+  return (
+    <View style={dotStyles.row}>
+      {dots.map((dot, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            dotStyles.dot,
+            { backgroundColor: color, opacity: dot, transform: [{ translateY: dot.interpolate({ inputRange: [0, 1], outputRange: [0, -3] }) }] },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+const dotStyles = StyleSheet.create({
+  row:  { flexDirection: "row", alignItems: "center", gap: 3 },
+  dot:  { width: 5, height: 5, borderRadius: 3 },
+});
+
+// Animated pulsing ring around the avatar
+function GuideRing({ color, active, pulse }: { color: string; active: boolean; pulse: boolean }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const opacity = useRef(new Animated.Value(0.7)).current;
+  useEffect(() => {
+    if (active && pulse) {
+      const loop = Animated.loop(
+        Animated.sequence([
+          Animated.parallel([
+            Animated.timing(scale,   { toValue: 1.18, duration: 600, useNativeDriver: true }),
+            Animated.timing(opacity, { toValue: 1,    duration: 600, useNativeDriver: true }),
+          ]),
+          Animated.parallel([
+            Animated.timing(scale,   { toValue: 1,    duration: 600, useNativeDriver: true }),
+            Animated.timing(opacity, { toValue: 0.4,  duration: 600, useNativeDriver: true }),
+          ]),
+        ])
+      );
+      loop.start();
+      return () => loop.stop();
+    } else {
+      scale.setValue(1);
+      opacity.setValue(active ? 0.7 : 0);
+    }
+  }, [active, pulse]);
+  if (!active) return null;
+  return (
+    <Animated.View
+      style={{
+        position: "absolute",
+        width: 48,
+        height: 48,
+        borderRadius: 24,
+        borderWidth: 2.5,
+        borderColor: color,
+        transform: [{ scale }],
+        opacity,
+      }}
+    />
+  );
+}
+
 export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   const theme = useTheme();
   const settings = useSettings();
   const insets = useSafeAreaInsets();
-  const {
-    pendingAnnouncement,
-    dismissAnnouncement,
-    markSpotAnnounced,
-    activeGuideId,
-    approachingSpots,
-  } = useProximity();
+  const { pendingAnnouncement, dismissAnnouncement, markSpotAnnounced, activeGuideId, approachingSpots } = useProximity();
 
   const [commentary, setCommentary] = useState("");
   const [userSpeech, setUserSpeech] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [guideState, setGuideState] = useState<GuideState>("idle");
   const [visible, setVisible] = useState(false);
   const [currentSpotId, setCurrentSpotId] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
@@ -56,7 +139,6 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   const [currentSpotContext, setCurrentSpotContext] = useState("");
 
   const slideAnim = useRef(new Animated.Value(-300)).current;
-  const micPulse = useRef(new Animated.Value(1)).current;
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soundRef = useRef<Audio.Sound | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
@@ -64,26 +146,18 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   isMutedRef.current = isMuted;
   const conversationRef = useRef<ConvoMessage[]>([]);
   conversationRef.current = conversation;
+  const commentaryRef = useRef(commentary);
+  commentaryRef.current = commentary;
 
   const guide = guides.find((g) => g.id === activeGuideId) || guides[0];
   const guideColor = guide.color;
 
-  // Mic pulse animation while recording
-  useEffect(() => {
-    if (isRecording) {
-      const loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(micPulse, { toValue: 1.4, duration: 500, useNativeDriver: true }),
-          Animated.timing(micPulse, { toValue: 1.0, duration: 500, useNativeDriver: true }),
-        ])
-      );
-      loop.start();
-      return () => loop.stop();
-    } else {
-      micPulse.setValue(1);
-    }
-  }, [isRecording]);
+  const cfg = STATE_CONFIG[guideState];
+  const ringColor = cfg.color ?? guideColor;
+  const ringActive = guideState !== "idle";
+  const ringPulse = guideState === "listening" || guideState === "thinking";
 
+  // ─── Audio helpers ──────────────────────────────────────────────────────────
   const stopSound = useCallback(async () => {
     try {
       if (soundRef.current) {
@@ -92,39 +166,40 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
         soundRef.current = null;
       }
     } catch {}
-    setIsSpeaking(false);
   }, []);
 
   const speakWithXAI = useCallback(async (text: string) => {
     if (isMutedRef.current) return;
     await stopSound();
+    setGuideState("narrating");
     try {
       await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, allowsRecordingIOS: false });
       const res = await apiRequest("POST", "/api/tts", { text, guideId: activeGuideId });
       const data = await res.json();
-      if (!data.audioUrl) return;
+      if (!data.audioUrl) { setGuideState("idle"); return; }
       const fullUrl = new URL(data.audioUrl, getApiUrl()).toString();
       const { sound } = await Audio.Sound.createAsync({ uri: fullUrl }, { shouldPlay: true });
       soundRef.current = sound;
-      setIsSpeaking(true);
       sound.setOnPlaybackStatusUpdate((status) => {
         if (!status.isLoaded) return;
         if (status.didJustFinish) {
-          setIsSpeaking(false);
+          setGuideState("idle");
           sound.unloadAsync().catch(() => {});
           soundRef.current = null;
         }
       });
     } catch {
-      setIsSpeaking(false);
+      setGuideState("idle");
     }
   }, [activeGuideId, stopSound]);
 
+  // ─── Dismiss timer ───────────────────────────────────────────────────────────
   const resetDismissTimer = useCallback(() => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
     dismissTimer.current = setTimeout(() => hideOverlay(), AUTO_DISMISS_MS);
   }, []);
 
+  // ─── Show / hide ─────────────────────────────────────────────────────────────
   const showOverlay = useCallback(() => {
     setVisible(true);
     Animated.spring(slideAnim, { toValue: 0, useNativeDriver: true, tension: 60, friction: 12 }).start();
@@ -145,15 +220,16 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       setCurrentSpotId(null);
       setConversation([]);
       setCurrentSpotContext("");
+      setGuideState("idle");
       dismissAnnouncement();
     });
   }, [dismissAnnouncement, stopSound]);
 
-  // Ask a follow-up question to the guide
+  // ─── Follow-up chat ──────────────────────────────────────────────────────────
   const askGuide = useCallback(async (userText: string) => {
     if (!userText.trim()) return;
-    setIsLoading(true);
     setUserSpeech(userText);
+    setGuideState("thinking");
     resetDismissTimer();
 
     const nextConvo: ConvoMessage[] = [
@@ -170,19 +246,16 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       });
       const data = await res.json();
       const reply = data.reply || data.message || "Let me think about that!";
-      const updatedConvo: ConvoMessage[] = [...nextConvo, { role: "assistant", content: reply }];
-      setConversation(updatedConvo);
+      setConversation([...nextConvo, { role: "assistant", content: reply }]);
       setCommentary(reply);
       setUserSpeech("");
       speakWithXAI(reply);
     } catch {
-      setIsLoading(false);
-    } finally {
-      setIsLoading(false);
+      setGuideState("idle");
     }
   }, [activeGuideId, currentSpotContext, resetDismissTimer, speakWithXAI]);
 
-  // Start recording user's voice
+  // ─── Recording ───────────────────────────────────────────────────────────────
   const startRecording = useCallback(async () => {
     if (Platform.OS === "web") return;
     try {
@@ -190,70 +263,58 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       const permission = await Audio.requestPermissionsAsync();
       if (!permission.granted) return;
       await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-      const { recording } = await Audio.Recording.createAsync(
-        Audio.RecordingOptionsPresets.LOW_QUALITY
-      );
+      const { recording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.LOW_QUALITY);
       recordingRef.current = recording;
-      setIsRecording(true);
+      setGuideState("listening");
     } catch {}
   }, [stopSound]);
 
-  // Stop recording and transcribe → ask guide
   const stopAndAsk = useCallback(async () => {
     if (!recordingRef.current) return;
-    setIsRecording(false);
-    setIsTranscribing(true);
+    setGuideState("processing");
     try {
       await recordingRef.current.stopAndUnloadAsync();
       const uri = recordingRef.current.getURI();
       recordingRef.current = null;
-      if (!uri) { setIsTranscribing(false); return; }
+      if (!uri) { setGuideState("idle"); return; }
 
       await Audio.setAudioModeAsync({ allowsRecordingIOS: false, playsInSilentModeIOS: true });
 
       const formData = new FormData();
       formData.append("audio", { uri, type: "audio/m4a", name: "recording.m4a" } as any);
       const response = await fetch(new URL("/api/transcribe", getApiUrl()).toString(), {
-        method: "POST",
-        body: formData,
+        method: "POST", body: formData,
       });
-      setIsTranscribing(false);
       if (response.ok) {
         const data = await response.json();
-        if (data.text?.trim()) await askGuide(data.text.trim());
+        if (data.text?.trim()) { await askGuide(data.text.trim()); return; }
       }
+      setGuideState("idle");
     } catch {
-      setIsTranscribing(false);
+      setGuideState("idle");
     }
   }, [askGuide]);
 
   const handleMicPress = useCallback(() => {
     if (Platform.OS === "web") return;
-    if (isRecording) stopAndAsk();
+    if (guideState === "listening") stopAndAsk();
     else startRecording();
-  }, [isRecording, stopAndAsk, startRecording]);
+  }, [guideState, stopAndAsk, startRecording]);
 
-  // Fire when a new spot approaches
+  // ─── New spot trigger ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!pendingAnnouncement || currentSpotId === pendingAnnouncement.spot.id) return;
     const spot = pendingAnnouncement.spot;
     setCurrentSpotId(spot.id);
     markSpotAnnounced(spot.id);
-    setIsLoading(true);
+    setGuideState("thinking");
     setConversation([]);
     setUserSpeech("");
     showOverlay();
 
-    const nearbyNames = approachingSpots
-      .filter((ps) => ps.spot.id !== spot.id)
-      .slice(0, 3)
-      .map((ps) => ps.spot.name);
-
-    const factsContext = spot.enRouteFacts
-      ? `\n\nFun facts to reference: ${spot.enRouteFacts.join("; ")}`
-      : "";
-
-    const spotCtx = `Nearby spot: ${spot.name} (${spot.type}) — ${spot.description}${factsContext}. Also nearby: ${nearbyNames.join(", ") || "nothing else"}.`;
+    const nearbyNames = approachingSpots.filter((ps) => ps.spot.id !== spot.id).slice(0, 3).map((ps) => ps.spot.name);
+    const factsContext = spot.enRouteFacts ? `\n\nFun facts: ${spot.enRouteFacts.join("; ")}` : "";
+    const spotCtx = `Nearby: ${spot.name} (${spot.type}) — ${spot.description}${factsContext}. Also nearby: ${nearbyNames.join(", ") || "nothing else"}.`;
     setCurrentSpotContext(spotCtx);
 
     apiRequest("POST", "/api/chat/proximity", {
@@ -268,20 +329,17 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
         const data = await res.json();
         const text = data.comment || "Check it out up ahead!";
         setCommentary(text);
-        const initConvo: ConvoMessage[] = [{ role: "assistant", content: text }];
-        setConversation(initConvo);
+        setConversation([{ role: "assistant", content: text }]);
         speakWithXAI(text);
       })
       .catch(() => {
-        const fallback =
-          spot.enRouteFacts?.length
-            ? spot.enRouteFacts[Math.floor(Math.random() * spot.enRouteFacts.length)]
-            : `${spot.name} is coming up — ${spot.description.slice(0, 80)}...`;
+        const fallback = spot.enRouteFacts?.length
+          ? spot.enRouteFacts[Math.floor(Math.random() * spot.enRouteFacts.length)]
+          : `${spot.name} is coming up — ${spot.description.slice(0, 80)}...`;
         setCommentary(fallback);
         setConversation([{ role: "assistant", content: fallback }]);
         speakWithXAI(fallback);
-      })
-      .finally(() => setIsLoading(false));
+      });
   }, [pendingAnnouncement]);
 
   useEffect(() => {
@@ -301,48 +359,54 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
         : "";
 
   const topOffset = Platform.OS === "web" ? 67 : insets.top;
-  const isBusy = isLoading || isTranscribing;
+  const isListening = guideState === "listening";
+  const canPressMic = guideState === "idle" || guideState === "listening" || guideState === "narrating";
 
   return (
     <Animated.View style={[styles.container, { top: topOffset + 8, transform: [{ translateY: slideAnim }] }]}>
-      <View
-        style={[
-          styles.card,
-          { backgroundColor: theme.surface, borderColor: guideColor + "40", shadowColor: guideColor },
-        ]}
-      >
+      <View style={[styles.card, { backgroundColor: theme.surface, borderColor: guideColor + "40", shadowColor: guideColor }]}>
         <View style={[styles.accentBar, { backgroundColor: guideColor }]} />
-
         <View style={styles.content}>
-          {/* Header row */}
+
+          {/* ── Header ── */}
           <View style={styles.topRow}>
+
+            {/* Avatar with animated ring */}
             <Pressable
-              onPress={() => {
-                if (pendingAnnouncement && onSpotPress) onSpotPress(pendingAnnouncement.spot.id);
-                else router.push("/(tabs)/map");
-                hideOverlay();
-              }}
+              onPress={() => { pendingAnnouncement && onSpotPress ? onSpotPress(pendingAnnouncement.spot.id) : router.push("/(tabs)/map"); hideOverlay(); }}
               style={styles.avatarWrapper}
             >
+              <GuideRing color={ringColor} active={ringActive} pulse={ringPulse} />
               <Image source={guide.avatar} style={styles.avatar} />
-              {isSpeaking && <View style={[styles.speakingRing, { borderColor: guideColor }]} />}
             </Pressable>
 
+            {/* Name + status */}
             <Pressable
-              onPress={() => {
-                if (pendingAnnouncement && onSpotPress) onSpotPress(pendingAnnouncement.spot.id);
-                else router.push("/(tabs)/map");
-                hideOverlay();
-              }}
+              onPress={() => { pendingAnnouncement && onSpotPress ? onSpotPress(pendingAnnouncement.spot.id) : router.push("/(tabs)/map"); hideOverlay(); }}
               style={styles.headerInfo}
             >
               <View style={styles.nameRow}>
                 <Text style={[styles.guideName, { color: guideColor }]}>{guide.name}</Text>
-                <View style={[styles.badge, { backgroundColor: guideColor + "20" }]}>
-                  <Ionicons name="navigate" size={10} color={guideColor} />
-                  <Text style={[styles.badgeText, { color: guideColor }]}>EN ROUTE</Text>
+                <View style={[styles.enRouteBadge, { backgroundColor: guideColor + "20" }]}>
+                  <Ionicons name="navigate" size={9} color={guideColor} />
+                  <Text style={[styles.enRouteBadgeText, { color: guideColor }]}>EN ROUTE</Text>
                 </View>
               </View>
+
+              {/* Animated status chip */}
+              {guideState !== "idle" && (
+                <View style={styles.statusRow}>
+                  {(guideState === "narrating" || guideState === "thinking") ? (
+                    <DotsIndicator color={ringColor} />
+                  ) : (
+                    <View style={[styles.statusDot, { backgroundColor: ringColor }]} />
+                  )}
+                  <Text style={[styles.statusLabel, { color: ringColor }]}>
+                    {cfg.label || (guideState === "narrating" ? "Narrating" : "")}
+                  </Text>
+                </View>
+              )}
+
               <Text style={[styles.spotName, { color: theme.text }]} numberOfLines={1}>
                 {pendingAnnouncement?.spot.name || ""}
               </Text>
@@ -354,7 +418,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
                 setIsMuted((m) => {
                   const next = !m;
                   if (next) stopSound();
-                  else if (commentary) speakWithXAI(commentary);
+                  else if (commentaryRef.current) speakWithXAI(commentaryRef.current);
                   return next;
                 });
               }}
@@ -362,7 +426,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
               style={styles.iconBtn}
             >
               <Ionicons
-                name={isMuted ? "volume-mute" : isSpeaking ? "volume-high" : "volume-medium"}
+                name={isMuted ? "volume-mute" : guideState === "narrating" ? "volume-high" : "volume-medium"}
                 size={18}
                 color={isMuted ? theme.textSecondary : guideColor}
               />
@@ -374,15 +438,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             </Pressable>
           </View>
 
-          {/* Commentary / loading */}
-          {isBusy ? (
-            <View style={styles.loadingRow}>
-              <ActivityIndicator size="small" color={guideColor} />
-              <Text style={[styles.loadingText, { color: theme.textSecondary }]}>
-                {isTranscribing ? "Listening..." : `${guide.name} is narrating...`}
-              </Text>
-            </View>
-          ) : userSpeech ? (
+          {/* ── Body: commentary or user speech ── */}
+          {userSpeech && guideState !== "idle" ? (
             <View style={styles.userBubble}>
               <Ionicons name="person-circle-outline" size={14} color={theme.textSecondary} />
               <Text style={[styles.userSpeechText, { color: theme.textSecondary }]} numberOfLines={2}>
@@ -395,7 +452,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             </Text>
           )}
 
-          {/* Bottom bar: distance + mic */}
+          {/* ── Bottom bar ── */}
           <View style={styles.bottomRow}>
             <View style={styles.distanceChip}>
               <Ionicons name="location" size={12} color={Colors.shared.ocean} />
@@ -407,30 +464,28 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             {Platform.OS !== "web" && (
               <Pressable
                 onPress={handleMicPress}
-                disabled={isBusy}
+                disabled={!canPressMic}
                 style={[
                   styles.micBtn,
                   {
-                    backgroundColor: isRecording
-                      ? "#FF4444" + "20"
-                      : guideColor + "15",
-                    borderColor: isRecording ? "#FF4444" : guideColor + "60",
+                    backgroundColor: isListening ? "#FF4444" + "18" : guideColor + "15",
+                    borderColor: isListening ? "#FF4444" : guideColor + "55",
+                    opacity: canPressMic ? 1 : 0.4,
                   },
                 ]}
               >
-                <Animated.View style={{ transform: [{ scale: micPulse }] }}>
-                  <Ionicons
-                    name={isRecording ? "stop-circle" : "mic"}
-                    size={16}
-                    color={isRecording ? "#FF4444" : isBusy ? theme.textSecondary : guideColor}
-                  />
-                </Animated.View>
-                <Text style={[styles.micLabel, { color: isRecording ? "#FF4444" : isBusy ? theme.textSecondary : guideColor }]}>
-                  {isRecording ? "Done" : "Ask"}
+                <Ionicons
+                  name={isListening ? "stop-circle" : "mic"}
+                  size={15}
+                  color={isListening ? "#FF4444" : guideColor}
+                />
+                <Text style={[styles.micLabel, { color: isListening ? "#FF4444" : guideColor }]}>
+                  {isListening ? "Done" : "Ask"}
                 </Text>
               </Pressable>
             )}
           </View>
+
         </View>
       </View>
     </Animated.View>
@@ -456,42 +511,35 @@ const styles = StyleSheet.create({
   },
   accentBar: { width: 5 },
   content: { flex: 1, padding: 12, gap: 8 },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
+  topRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   avatarWrapper: {
-    position: "relative",
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatar: { width: 36, height: 36, borderRadius: 18 },
-  speakingRing: {
-    position: "absolute",
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 2,
-    opacity: 0.6,
-  },
+  avatar: { width: 38, height: 38, borderRadius: 19 },
   headerInfo: { flex: 1, gap: 2 },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   guideName: { fontSize: 13, fontFamily: "Inter_700Bold" },
-  badge: {
+  enRouteBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 3,
-    paddingHorizontal: 6,
+    paddingHorizontal: 5,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 5,
   },
-  badgeText: { fontSize: 9, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  enRouteBadgeText: { fontSize: 8, fontFamily: "Inter_700Bold", letterSpacing: 0.5 },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    marginBottom: 1,
+  },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  statusLabel: { fontSize: 11, fontFamily: "Inter_600SemiBold" },
   spotName: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
-  loadingRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 },
-  loadingText: { fontSize: 13, fontFamily: "Inter_400Regular", fontStyle: "italic" },
   commentary: { fontSize: 14, fontFamily: "Inter_400Regular", lineHeight: 20 },
   userBubble: {
     flexDirection: "row",
@@ -502,11 +550,7 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   userSpeechText: { fontSize: 13, fontFamily: "Inter_400Regular", flex: 1, fontStyle: "italic" },
-  bottomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
+  bottomRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   distanceChip: { flexDirection: "row", alignItems: "center", gap: 4 },
   distanceText: { fontSize: 12, fontFamily: "Inter_500Medium" },
   iconBtn: { padding: 4 },
