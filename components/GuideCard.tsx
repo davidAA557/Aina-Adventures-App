@@ -64,6 +64,7 @@ export function GuideGridCard({ guide, onChat, onTalk, locked, onLockedPress }: 
           source={guide.avatar}
           style={StyleSheet.absoluteFillObject}
           contentFit="cover"
+          contentPosition="top"
           transition={300}
         />
         <LinearGradient

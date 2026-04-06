@@ -696,14 +696,26 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     const streamMsgId = msgId + "-g";
     setMessages((prev) => [{ id: streamMsgId, text: "▋", sender: "guide", timestamp: Date.now() }, ...prev]);
 
+    const abortController = new AbortController();
+    let inactivityTimer: ReturnType<typeof setTimeout> | null = null;
+    const INACTIVITY_TIMEOUT_MS = 20000;
+
+    const resetInactivity = () => {
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => abortController.abort("inactivity"), INACTIVITY_TIMEOUT_MS);
+    };
+
     try {
       const locationCtx = buildLocationContext(nearbySpots, approachingSpots, userLocation);
       const { getDeviceId } = await import("@/lib/deviceId");
       const deviceId = await getDeviceId();
       const streamUrl = new URL("/api/chat/stream", getApiUrl()).toString();
 
+      resetInactivity();
+
       const streamRes = await fetch(streamUrl, {
         method: "POST",
+        signal: abortController.signal,
         headers: {
           "Content-Type": "application/json",
           "x-device-id": deviceId,
@@ -726,41 +738,48 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       let buffer = "";
       let accumulated = "";
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+          resetInactivity();
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
 
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          try {
-            const parsed = JSON.parse(line.slice(6));
-            if (parsed.error) throw new Error(parsed.error);
-            if (parsed.c) {
-              accumulated += parsed.c;
-              setMessages((prev) =>
-                prev.map((m) => (m.id === streamMsgId ? { ...m, text: accumulated + "▋" } : m))
-              );
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const parsed = JSON.parse(line.slice(6));
+              if (parsed.error) throw new Error(parsed.error);
+              if (parsed.c) {
+                accumulated += parsed.c;
+                setMessages((prev) =>
+                  prev.map((m) => (m.id === streamMsgId ? { ...m, text: accumulated + "▋" } : m))
+                );
+              }
+              if (parsed.done) {
+                if (inactivityTimer) clearTimeout(inactivityTimer);
+                const replyText = parsed.fullText || accumulated;
+                conversationRef.current.push({ role: "assistant", content: replyText });
+                setMessages((prev) => {
+                  const updated = prev.map((m) => (m.id === streamMsgId ? { ...m, text: replyText } : m));
+                  saveHistory(updated, conversationRef.current);
+                  return updated;
+                });
+                speakReply(replyText);
+              }
+            } catch (parseErr: any) {
+              if (parseErr.message && !parseErr.message.includes("JSON")) throw parseErr;
             }
-            if (parsed.done) {
-              const replyText = parsed.fullText || accumulated;
-              conversationRef.current.push({ role: "assistant", content: replyText });
-              setMessages((prev) => {
-                const updated = prev.map((m) => (m.id === streamMsgId ? { ...m, text: replyText } : m));
-                saveHistory(updated, conversationRef.current);
-                return updated;
-              });
-              speakReply(replyText);
-            }
-          } catch (parseErr: any) {
-            if (parseErr.message && !parseErr.message.includes("JSON")) throw parseErr;
           }
         }
+      } finally {
+        reader.cancel().catch(() => {});
       }
     } catch (err: any) {
+      if (inactivityTimer) clearTimeout(inactivityTimer);
       console.error("Chat error:", err.message);
 
       let fallbackReply: string;
