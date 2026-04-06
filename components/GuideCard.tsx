@@ -60,10 +60,11 @@ export function GuideGridCard({ guide, onChat, onTalk, locked, onLockedPress }: 
         onPressOut={handlePressOut}
         onPress={handlePress}
       >
+        <View style={[StyleSheet.absoluteFillObject, { backgroundColor: guide.color + "33" }]} />
         <Image
           source={guide.avatar}
           style={StyleSheet.absoluteFillObject}
-          contentFit="cover"
+          contentFit="contain"
           contentPosition="top"
           transition={300}
         />
