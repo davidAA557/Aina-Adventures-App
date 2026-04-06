@@ -1,5 +1,10 @@
 uploads = []
-generated = []
+
+[[generated]]
+id = "aarJHRLmfyKWOvRPQS_Eq"
+uri = "file://assets/images/koa.png"
+type = "image"
+title = "koa surfer guide full body"
 
 [[outputs]]
 id = "EqJ83uxrEXOZ6r1Z0t0gk"
