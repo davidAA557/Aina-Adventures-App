@@ -6,6 +6,7 @@ import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { spots, spotCategories, Spot } from "@/constants/spots";
 import { useState, useEffect } from "react";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useQuery } from "@tanstack/react-query";
 import { MapContainer, flyToSpot, resetMapView, flyToUserLocation, flyToIsland } from "@/components/MapContainer";
 import { islands, Island } from "@/constants/islands";
@@ -127,6 +128,15 @@ export default function MapScreen() {
   useEffect(() => {
     startTracking();
   }, []);
+
+  useEffect(() => {
+    if (proximityTracking) {
+      activateKeepAwakeAsync();
+    } else {
+      deactivateKeepAwake();
+    }
+    return () => { deactivateKeepAwake(); };
+  }, [proximityTracking]);
 
   const openDirections = async (mapApp: typeof mapsApps[0]) => {
     if (!selectedSpot) return;

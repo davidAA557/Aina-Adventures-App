@@ -3,6 +3,7 @@ import { useLocalSearchParams, router, Stack } from "expo-router";
 import { useEffect } from "react";
 import { WebView } from "react-native-webview";
 import { Audio } from "expo-av";
+import { useKeepAwake } from "expo-keep-awake";
 import { getApiUrl } from "@/lib/query-client";
 import { guides } from "@/constants/guides";
 import { useProximity } from "@/contexts/ProximityContext";
@@ -62,6 +63,8 @@ function buildLocationContext(
 }
 
 export default function VoiceChatScreen() {
+  useKeepAwake();
+
   const { guideId, guideName, guideColor, voice } = useLocalSearchParams<{
     guideId: string;
     guideName: string;
