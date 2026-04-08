@@ -8,14 +8,16 @@ import {
   ScrollView,
   Image,
   Linking,
+  Alert,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { useTheme, useThemeMode } from "@/constants/theme";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useProximity } from "@/contexts/ProximityContext";
 import Colors from "@/constants/colors";
 import { getApiUrl } from "@/lib/query-client";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 const APP_ICON = require("@/assets/icon.png");
 
@@ -68,8 +70,20 @@ export default function SettingsScreen() {
   const theme = useTheme();
   const { isDark, toggleTheme } = useThemeMode();
   const settings = useSettings();
+  const { resetAnnouncedSpots } = useProximity();
   const insets = useSafeAreaInsets();
   const [language, setLanguage] = useState("en");
+
+  const handleResetGuideHistory = useCallback(() => {
+    Alert.alert(
+      "Reset Guide History",
+      "Your guides will re-announce all spots you've already passed. Use this if a spot didn't trigger.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Reset", style: "destructive", onPress: () => resetAnnouncedSpots() },
+      ]
+    );
+  }, [resetAnnouncedSpots]);
 
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 84 + 34 : 100;
@@ -236,6 +250,7 @@ export default function SettingsScreen() {
               iconColor={Colors.shared.palmGreen}
               label="Guide Mode"
               description="Notifies you near spots — works in background"
+              borderBottom
               theme={theme}
               right={
                 <Switch
@@ -245,6 +260,15 @@ export default function SettingsScreen() {
                   thumbColor={switchThumb(settings.proximityGuides)}
                 />
               }
+            />
+            <SettingRow
+              icon="refresh-circle"
+              iconColor={Colors.shared.sunset}
+              label="Reset Guide History"
+              description="Re-trigger spots that didn't announce"
+              theme={theme}
+              onPress={handleResetGuideHistory}
+              right={<Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />}
             />
           </View>
         </View>

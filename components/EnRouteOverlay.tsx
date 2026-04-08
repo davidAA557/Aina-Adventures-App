@@ -6,8 +6,8 @@ import {
   Pressable,
   Animated,
   Platform,
-  Image,
 } from "react-native";
+import { Image } from "expo-image";
 import { Audio } from "expo-av";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -140,6 +140,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
   const slideAnim = useRef(new Animated.Value(-300)).current;
   const dismissTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideOverlayRef = useRef<() => void>(() => {});
   const soundRef = useRef<Audio.Sound | null>(null);
   const recordingRef = useRef<Audio.Recording | null>(null);
   const isMutedRef = useRef(isMuted);
@@ -196,7 +197,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   // ─── Dismiss timer ───────────────────────────────────────────────────────────
   const resetDismissTimer = useCallback(() => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
-    dismissTimer.current = setTimeout(() => hideOverlay(), AUTO_DISMISS_MS);
+    dismissTimer.current = setTimeout(() => hideOverlayRef.current(), AUTO_DISMISS_MS);
   }, []);
 
   // ─── Show / hide ─────────────────────────────────────────────────────────────
@@ -224,6 +225,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       dismissAnnouncement();
     });
   }, [dismissAnnouncement, stopSound]);
+  hideOverlayRef.current = hideOverlay;
 
   // ─── Follow-up chat ──────────────────────────────────────────────────────────
   const askGuide = useCallback(async (userText: string) => {
@@ -377,7 +379,12 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
               style={styles.avatarWrapper}
             >
               <GuideRing color={ringColor} active={ringActive} pulse={ringPulse} />
-              <Image source={guide.avatar} style={styles.avatar} />
+              <Image
+                source={guide.avatar}
+                style={styles.avatar}
+                contentFit="cover"
+                contentPosition="top"
+              />
             </Pressable>
 
             {/* Name + status */}
