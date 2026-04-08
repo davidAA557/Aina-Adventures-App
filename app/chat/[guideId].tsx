@@ -11,6 +11,7 @@ import {
   ScrollView,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
+import { useKeepAwake } from "expo-keep-awake";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
@@ -376,6 +377,7 @@ export default function ChatScreen() {
 }
 
 function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: string }) {
+  useKeepAwake();
   const guideId = guide.id;
   const insets = useSafeAreaInsets();
   const { addItem, isSpotInItinerary } = useItinerary();
