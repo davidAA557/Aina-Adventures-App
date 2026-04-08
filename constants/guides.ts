@@ -72,7 +72,7 @@ export const guides: Guide[] = [
     tagline: "Confident local surfer \u2013 waves & good vibes!",
     description: "Down-to-earth surfer who's confident, charming, and knows every wave, snorkel spot, and sunset across all the Hawaiian Islands",
     color: "#4A90D9",
-    avatar: require("@/assets/images/koa.png"),
+    avatar: require("@/assets/images/koa2.png"),
     video: require("@/assets/videos/koa-loop.mp4"),
     voice: "Rex",
     echoReplies: [
