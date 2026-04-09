@@ -518,6 +518,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         spotsOnRoute: Array.isArray(spotsOnRoute) ? spotsOnRoute : [],
       });
       const comment = fixHawaiianPronunciation(rawComment);
+
+      const distanceLabel = userDistance < 1000
+        ? `${Math.round(userDistance)}m`
+        : `${(userDistance / 1000).toFixed(1)}km`;
+      console.log(`[PROXIMITY] ${new Date().toISOString()} | Guide: ${guideId} | Spot: ${spotName} | Distance: ${distanceLabel} | Said: "${comment}"`);
+
       return res.json({ comment });
     } catch (err: any) {
       console.error("Proximity chat error:", err.message);
