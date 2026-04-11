@@ -12,7 +12,7 @@ export async function mintVoiceToken(): Promise<{ token: string; expiresAt: numb
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      expires_after: { seconds: 300 },
+      expires_after: { seconds: 3600 },
     }),
   });
 

@@ -438,6 +438,7 @@
 
         ws.onopen = async () => {
           clearTimeout(timeout);
+          reconnectAttempts = 0;
           ws.send(JSON.stringify({
             type: 'session.update',
             session: {
