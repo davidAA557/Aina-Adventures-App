@@ -15,8 +15,8 @@ const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 const ANNOUNCED_KEY = "@aina_announced_spots";
 const ANNOUNCED_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours — spots re-trigger each new day
 
-const APPROACH_RADIUS_KM = 0.8;
-const NEARBY_RADIUS_KM = 0.5;
+const DEFAULT_RADIUS_KM = 0.5;    // 0.3 miles — default for most spots
+const NEARBY_RATIO = 0.65;         // inner ring = 65% of each spot's radius (for passport stamps)
 const WATCH_INTERVAL_MS = 5000;
 
 interface ProximitySpot {
@@ -159,9 +159,11 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
 
       for (const spot of spots) {
         const dist = haversineDistanceKm(latitude, longitude, spot.latitude, spot.longitude);
-        if (dist <= NEARBY_RADIUS_KM) {
+        const triggerR = spot.radiusKm ?? DEFAULT_RADIUS_KM;
+        const nearbyR  = triggerR * NEARBY_RATIO;
+        if (dist <= nearbyR) {
           nearby.push({ spot, distanceKm: dist });
-        } else if (dist <= APPROACH_RADIUS_KM) {
+        } else if (dist <= triggerR) {
           approaching.push({ spot, distanceKm: dist });
         }
       }

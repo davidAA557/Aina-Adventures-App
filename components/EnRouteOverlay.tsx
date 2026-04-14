@@ -145,6 +145,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   const recordingRef = useRef<Audio.Recording | null>(null);
   const isMutedRef = useRef(isMuted);
   isMutedRef.current = isMuted;
+  // ref so callbacks always use the current spot's preferred guide voice
+  const ttsGuideIdRef = useRef(activeGuideId);
   const conversationRef = useRef<ConvoMessage[]>([]);
   conversationRef.current = conversation;
   const commentaryRef = useRef(commentary);
@@ -169,13 +171,16 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     } catch {}
   }, []);
 
+  // Keep ref current — always points to the spot's preferred guide (or active guide as fallback)
+  ttsGuideIdRef.current = pendingAnnouncement?.spot.preferredGuideId ?? activeGuideId;
+
   const speakWithXAI = useCallback(async (text: string) => {
     if (isMutedRef.current) return;
     await stopSound();
     setGuideState("narrating");
     try {
       await Audio.setAudioModeAsync({ playsInSilentModeIOS: true, allowsRecordingIOS: false });
-      const res = await apiRequest("POST", "/api/tts", { text, guideId: activeGuideId });
+      const res = await apiRequest("POST", "/api/tts", { text, guideId: ttsGuideIdRef.current });
       const data = await res.json();
       if (!data.audioUrl) { setGuideState("idle"); return; }
       const fullUrl = new URL(data.audioUrl, getApiUrl()).toString();
@@ -319,8 +324,9 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     const spotCtx = `Nearby: ${spot.name} (${spot.type}) — ${spot.description}${factsContext}. Also nearby: ${nearbyNames.join(", ") || "nothing else"}.`;
     setCurrentSpotContext(spotCtx);
 
+    const narrationGuideId = spot.preferredGuideId ?? activeGuideId;
     apiRequest("POST", "/api/chat/proximity", {
-      guideId: activeGuideId,
+      guideId: narrationGuideId,
       spotName: spot.name,
       spotType: spot.type,
       spotDescription: spot.description + factsContext,

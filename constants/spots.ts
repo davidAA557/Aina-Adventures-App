@@ -12,6 +12,8 @@ export interface Spot {
   note?: string;
   image?: string;
   enRouteFacts?: string[];
+  radiusKm?: number;       // trigger radius; defaults to 0.5 km (0.3 mi)
+  preferredGuideId?: string; // guide whose voice narrates this spot; defaults to activeGuideId
 }
 
 export const spotCategories = [
@@ -205,10 +207,12 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Street parking on Mokulua Dr",
     image: "/uploads/lanikai-beach-owner.jpg",
+    radiusKm: 0.5,
+    preferredGuideId: "leilani",
     enRouteFacts: [
+      "Lanikai — which literally means 'heavenly sea' — is coming up, and the name doesn't lie. This tiny windward beach is consistently ranked one of the most beautiful in the world. Those two little islands offshore? Na Mokulua — protected seabird sanctuaries you can kayak right up to.",
+      "You're near Lanikai Beach, one of O'ahu's most beautiful secrets. Soft white sand, turquoise water, and those two iconic island silhouettes — the Mokes. It's narrow and residential, so go early and you might have it almost to yourself.",
       "Lanikai means 'heavenly sea' in Hawaiian",
-      "The two offshore islands, Na Mokulua, are seabird sanctuaries where you can kayak to but must stay below the vegetation line",
-      "Lanikai consistently ranks among the top beaches in the world by travel publications",
     ],
   },
   {
@@ -221,9 +225,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Reservation required",
     image: "/uploads/hanauma-bay-owner.jpg",
+    radiusKm: 0.5,
+    preferredGuideId: "leilani",
     enRouteFacts: [
-      "Hanauma Bay formed within the cone of an extinct volcanic crater over 32,000 years ago",
-      "The bay is home to over 400 species of fish, many found nowhere else on Earth",
+      "Hanauma Bay is just ahead — this is a volcanic crater that collapsed into the sea over 32,000 years ago and is now one of the most protected snorkeling spots in the world. Over 400 species of fish live inside, and you need a reservation just to get in. Book ahead!",
+      "Passing Hanauma Bay — one of Hawaii's most cherished nature preserves. The bay sits inside an extinct volcanic crater and houses 400 species of fish. You'll watch an educational video before entering to learn how to protect the reef. Absolutely worth it.",
       "It was designated a Marine Life Conservation District in 1967 and visitors must watch an educational video before entering",
     ],
   },
@@ -236,10 +242,12 @@ export const spots: Spot[] = [
     longitude: -158.0622432480226,
     icon: "beach-access",
     note: "Parking lot across Kamehameha Hwy",
+    radiusKm: 0.8,
+    preferredGuideId: "koa",
     enRouteFacts: [
+      "Waimea Bay right here — this is where big wave surfing was born. Come winter, swells push 30 to 40 feet and the bravest surfers on Earth paddle out. In summer though? It flips to the calmest, most beautiful swimming lagoon you've ever seen.",
+      "See that rock jutting out on the left side of the bay? Locals call it the Jumping Rock — it's about 25 feet high, and jumping off it has been a North Shore rite of passage for generations. Totally worth it.",
       "In winter, waves at Waimea Bay can reach 30+ feet, attracting the world's best big wave surfers",
-      "The famous jumping rock at Waimea is about 25 feet high and has been a local rite of passage for generations",
-      "In summer, the bay transforms into a calm, crystal-clear swimming lagoon",
     ],
   },
   {
@@ -251,9 +259,11 @@ export const spots: Spot[] = [
     longitude: -158.0390050533904,
     icon: "beach-access",
     note: "Roadside parking along Kamehameha Hwy",
+    radiusKm: 0.8,
+    preferredGuideId: "koa",
     enRouteFacts: [
-      "Sunset Beach hosts the Billabong Pipe Masters, the final event of the World Surf League's Championship Tour",
-      "The beach stretches for about two miles and is one of the longest sandy beaches on the North Shore",
+      "You're rolling past Sunset Beach — two miles of golden sand and the most famous surf break on the planet. Every November and December, the best surfers in the world compete here in the Vans Triple Crown. Those winter swells come all the way from storms near Alaska and Japan.",
+      "Sunset Beach stretches for two miles and gets waves that travel thousands of miles from the North Pacific. Come summer it's a gentle shore break, but winter? Brah, you do NOT paddle out unless you really know what you're doing.",
       "Winter swells here originate from storms near Alaska and Japan, traveling thousands of miles across the Pacific",
     ],
   },
@@ -266,9 +276,11 @@ export const spots: Spot[] = [
     longitude: -158.06282996112515,
     icon: "beach-access",
     note: "Parking lot across Kamehameha Hwy",
+    radiusKm: 0.5,
+    preferredGuideId: "koa",
     enRouteFacts: [
-      "Despite its name, there are no sharks typically seen here; the name comes from the sharp rocks resembling shark teeth",
-      "Sharks Cove is considered one of the top 12 shore diving spots in the world",
+      "Sharks Cove right there — zero sharks, promise. The name comes from the jagged lava rocks. But underwater? Pure magic. Lava tubes, caverns, sea turtles, octopus. It's rated one of the top 12 shore dive spots on Earth. Summer only though — winter swells would flip you sideways.",
+      "Despite the name, there are no sharks here — the jagged lava rocks gave it that rep. What you will find is incredible snorkeling with lava tubes and caverns. One of the best shore dives in the world, right here on the North Shore.",
       "Underwater lava tubes and caverns create a maze-like environment perfect for advanced snorkelers",
     ],
   },
@@ -297,9 +309,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Kailua Beach Park parking lot",
     image: "/uploads/kailua-beach-owner.jpg",
+    radiusKm: 0.5,
+    preferredGuideId: "leilani",
     enRouteFacts: [
-      "Kailua Beach has been named America's Best Beach multiple times by Dr. Beach (Stephen Leatherman)",
-      "The offshore Flat Island (Popoi'a) is a state seabird sanctuary you can kayak to at low tide",
+      "Kailua Beach is right around the corner — and it's been named America's Best Beach multiple times. The water is the kind of turquoise you think only exists in postcards. Kailua means 'two seas' in Hawaiian, and those gentle trade winds make this the perfect spot for windsurfing and kiteboarding.",
+      "Coming up on Kailua Beach — consistently voted one of the best in America. Calm, clear, windward-side magic. You can kayak out to Flat Island, which is a protected seabird sanctuary just offshore. Don't forget your sunscreen!",
       "Kailua means 'two seas' or 'two currents' in Hawaiian, referring to the bay's twin currents",
     ],
   },
@@ -313,10 +327,12 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Waikīkī public parking on Kalākaua Ave",
     image: "/uploads/waikiki-beach-owner.jpg",
+    radiusKm: 0.8,
+    preferredGuideId: "leilani",
     enRouteFacts: [
+      "Welcome to Waikiki — the most famous beach in the world, and the birthplace of modern surf culture. That statue of Duke Kahanamoku on the beach? He's the one who popularized surfing globally in the early 1900s. And here's a secret: the sand you're standing on was actually imported from California.",
+      "You're at Waikīkī — Duke Kahanamoku's home break. This was a marshy wetland with taro farms before the 1920s. Today it's the heart of Hawaiian tourism. Look for outrigger canoe rides and surf lessons — those traditions go back centuries right here.",
       "Duke Kahanamoku, the father of modern surfing, grew up surfing Waikiki's waves in the early 1900s",
-      "Waikiki was once a marshy wetland used for taro and rice farming before being drained and developed in the 1920s",
-      "The beach sand is actually imported from Manhattan Beach, California and Papohaku Beach, Molokai",
     ],
   },
   {
@@ -377,10 +393,12 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Crater interior parking lot",
     image: "/uploads/diamond-head-owner.jpg",
+    radiusKm: 0.5,
+    preferredGuideId: "pono",
     enRouteFacts: [
+      "You're passing Diamond Head — or as Hawaiians called it, Le'ahi, meaning the brow of the tuna. This iconic tuff cone erupted about 300,000 years ago and last had volcanic activity around 150,000 years ago. Inside that crater are 1908 military tunnels you can still walk through today.",
+      "Fun fact — British sailors named this Diamond Head in 1825 after finding calcite crystals they thought were diamonds. Spoiler: they weren't! But the 360-degree views from the summit? Those are priceless.",
       "Originally named Le'ahi by Hawaiians, meaning 'brow of the tuna' for its profile resembling a tuna's dorsal fin",
-      "British sailors found calcite crystals they mistook for diamonds in 1825, giving it the English name",
-      "The crater was used as a military fortification starting in 1908, and the trail passes through old military tunnels",
     ],
   },
   {
