@@ -12,6 +12,9 @@ import {
   ActivityIndicator,
   Dimensions,
   TextInput,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+  Keyboard,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
@@ -294,31 +297,6 @@ export default function SpotDetailScreen() {
           </View>
         </View>
 
-        {showCaptionInput && pendingAsset && (
-          <View style={[styles.captionSection, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Image source={{ uri: pendingAsset.uri }} style={[styles.captionPreview, { backgroundColor: colors.border }]} />
-            <TextInput
-              style={[styles.captionInput, { color: colors.text, borderColor: colors.border }]}
-              placeholder="Add a caption (optional)"
-              placeholderTextColor={colors.textSecondary}
-              value={caption}
-              onChangeText={setCaption}
-              maxLength={200}
-            />
-            <View style={styles.captionActions}>
-              <Pressable
-                style={[styles.cancelBtn, { backgroundColor: colors.border }]}
-                onPress={() => { setShowCaptionInput(false); setPendingAsset(null); }}
-              >
-                <Text style={[styles.cancelBtnText, { color: colors.textSecondary }]}>Cancel</Text>
-              </Pressable>
-              <Pressable style={styles.postBtn} onPress={handleSubmitPost}>
-                <Text style={styles.postBtnText}>Post</Text>
-              </Pressable>
-            </View>
-          </View>
-        )}
-
         {uploading && (
           <View style={styles.uploadingRow}>
             <ActivityIndicator size="small" color={Colors.shared.coral} />
@@ -373,7 +351,46 @@ export default function SpotDetailScreen() {
           ) : null
         }
         scrollEnabled={!!communityPosts.length || !isLoading}
+        keyboardShouldPersistTaps="handled"
       />
+
+      {showCaptionInput && pendingAsset && (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.captionOverlay}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View style={styles.captionOverlayBackdrop} />
+          </TouchableWithoutFeedback>
+          <View style={[styles.captionSheet, { backgroundColor: colors.surface, paddingBottom: bottomPadding + 12 }]}>
+            <View style={styles.captionHandle} />
+            <Image source={{ uri: pendingAsset.uri }} style={[styles.captionPreview, { backgroundColor: colors.border }]} />
+            <TextInput
+              style={[styles.captionInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+              placeholder="Add a caption (optional)"
+              placeholderTextColor={colors.textSecondary}
+              value={caption}
+              onChangeText={setCaption}
+              maxLength={200}
+              autoFocus
+              multiline
+              returnKeyType="done"
+              blurOnSubmit
+            />
+            <View style={styles.captionActions}>
+              <Pressable
+                style={[styles.cancelBtn, { backgroundColor: colors.border }]}
+                onPress={() => { Keyboard.dismiss(); setShowCaptionInput(false); setPendingAsset(null); setCaption(""); }}
+              >
+                <Text style={[styles.cancelBtnText, { color: colors.textSecondary }]}>Cancel</Text>
+              </Pressable>
+              <Pressable style={styles.postBtn} onPress={handleSubmitPost}>
+                <Text style={styles.postBtnText}>Post</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      )}
 
       {selectedImage && (
         <Pressable style={styles.lightbox} onPress={() => setSelectedImage(null)}>
@@ -570,29 +587,44 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     color: "#FFF",
   },
-  captionSection: {
-    backgroundColor: "#FFF",
-    borderRadius: 14,
-    padding: 12,
-    gap: 10,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.08)",
+  captionOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+    zIndex: 100,
+  },
+  captionOverlayBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  captionSheet: {
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    padding: 16,
+    gap: 12,
+  },
+  captionHandle: {
+    width: 40,
+    height: 4,
+    backgroundColor: "rgba(0,0,0,0.15)",
+    borderRadius: 2,
+    alignSelf: "center",
+    marginBottom: 4,
   },
   captionPreview: {
     width: "100%",
     height: 160,
-    borderRadius: 10,
+    borderRadius: 12,
     backgroundColor: "#F0F0F0",
   },
   captionInput: {
     borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.1)",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
     fontFamily: "Inter_400Regular",
-    color: "#1A1A1A",
+    minHeight: 48,
+    maxHeight: 100,
   },
   captionActions: {
     flexDirection: "row",
