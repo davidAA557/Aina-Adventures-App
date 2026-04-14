@@ -12,7 +12,7 @@ export interface Spot {
   note?: string;
   image?: string;
   enRouteFacts?: string[];
-  radiusKm?: number;       // trigger radius; defaults to 0.5 km (0.3 mi)
+  radiusKm?: number;       // trigger radius; defaults to 0.4 km (~0.25 mi)
   preferredGuideId?: string; // guide whose voice narrates this spot; defaults to activeGuideId
 }
 
@@ -207,7 +207,7 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Street parking on Mokulua Dr",
     image: "/uploads/lanikai-beach-owner.jpg",
-    radiusKm: 0.5,
+    radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
       "Lanikai — which literally means 'heavenly sea' — is coming up, and the name doesn't lie. This tiny windward beach is consistently ranked one of the most beautiful in the world. Those two little islands offshore? Na Mokulua — protected seabird sanctuaries you can kayak right up to.",
@@ -225,7 +225,7 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Reservation required",
     image: "/uploads/hanauma-bay-owner.jpg",
-    radiusKm: 0.5,
+    radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
       "Hanauma Bay is just ahead — this is a volcanic crater that collapsed into the sea over 32,000 years ago and is now one of the most protected snorkeling spots in the world. Over 400 species of fish live inside, and you need a reservation just to get in. Book ahead!",
@@ -393,7 +393,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Crater interior parking lot",
     image: "/uploads/diamond-head-owner.jpg",
-    radiusKm: 0.5,
+    radiusKm: 0.4,
     preferredGuideId: "pono",
     enRouteFacts: [
       "You're passing Diamond Head — or as Hawaiians called it, Le'ahi, meaning the brow of the tuna. This iconic tuff cone erupted about 300,000 years ago and last had volcanic activity around 150,000 years ago. Inside that crater are 1908 military tunnels you can still walk through today.",

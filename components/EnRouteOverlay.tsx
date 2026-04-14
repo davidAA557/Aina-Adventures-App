@@ -21,7 +21,15 @@ import Colors from "@/constants/colors";
 
 const AUTO_DISMISS_MS = 45000;
 
-// Gentle hands-free follow-up prompt by spot type, spoken 2 seconds after the main fact
+// Spot-specific follow-up prompts — checked before type fallback
+const FOLLOW_UP_BY_SPOT: Record<string, string> = {
+  "Diamond Head Crater Trail": "Want the hidden trail shortcut, best sunset time from the top, or volcano history?",
+  "Lanikai Beach":             "Want secret kayak launch spots, best snorkel hours, or turtle facts?",
+  "Waimea Bay Beach Park":     "Want winter wave safety tips, hidden picnic spots, or best photo angles?",
+  "Hanauma Bay":               "Want early entry tips, reef etiquette, or marine life you might see today?",
+};
+
+// Type-level fallback prompts
 const FOLLOW_UP_BY_TYPE: Record<string, string> = {
   "Beach":            "Want to know the best time to visit, any hidden coves nearby, or snorkeling tips?",
   "Hike":             "Want me to share the best time to hike this, any shortcuts, or what to look for at the top?",
@@ -212,11 +220,14 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
           if (!isFollowUp && !hasSpokenFollowUpRef.current && !isMutedRef.current) {
             console.log(`[Tour] Spoken fact complete for ${currentSpotNameRef.current} — offering follow-up`);
             hasSpokenFollowUpRef.current = true;
-            // grab spot type from commentary context safely
+            const spotName = currentSpotNameRef.current;
             const spotType = pendingAnnouncementRef.current?.spot.type;
-            const followUp = (spotType && FOLLOW_UP_BY_TYPE[spotType])
-              || "Want me to tell you a hidden gem nearby or the best time to visit?";
+            const followUp = (spotName && FOLLOW_UP_BY_SPOT[spotName])
+              || (spotType && FOLLOW_UP_BY_TYPE[spotType])
+              || "Want more history, hidden gems nearby, or safety tips for this spot?";
             followUpTimerRef.current = setTimeout(() => {
+              const guideForLog = guides.find((g) => g.id === ttsGuideIdRef.current)?.name ?? ttsGuideIdRef.current;
+              console.log(`[Tour] Playing follow-up for ${spotName} with ${guideForLog}`);
               setCommentary(followUp);
               speakWithXAI(followUp, true);
             }, 2000);
