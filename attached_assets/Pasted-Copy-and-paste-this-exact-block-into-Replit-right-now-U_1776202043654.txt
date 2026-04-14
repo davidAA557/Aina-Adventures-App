@@ -1,0 +1,40 @@
+Copy and paste this **exact** block into Replit right now:
+
+Update the geofencing system so each location trigger creates a full warm narration instead of one quick sentence.
+
+Requirements:
+- Keep the exact same 400m (0.4 km) trigger radius for all spots.
+- Use the same 4 existing avatar pictures and component names from the old build — no path changes.
+- When user enters any of these 8 spots, the assigned AI (Pono, Leilani, or Koa) gives a natural 25–40 second storytelling narration (warm, relaxed, light pidgin where it fits, like a friend talking).
+- After the narration finishes, automatically ask ONE simple follow-up question like “You wanna hear the secret story behind this place?” or “Want me to tell you how this spot got its name?”
+- Then stay in conversation mode so the user can keep chatting.
+
+Here are the 8 spots + narration scripts (write them exactly as shown):
+
+1. Diamond Head Crater → Pono  
+   Narration: “Eh brah, you just rolled up to Diamond Head. Dis tuff cone wen form 300,000 years ago from one explosive eruption. After da tunnel, take da left fork — da flat path — skip da 99 steep stairs. Less crowd, better views, easier on da knees. Dis place even had one military base back in da day.”
+
+2. Lanikai Beach → Leilani  
+   Narration: “Welcome to Lanikai, one of da most beautiful beaches in da world. Those two islands you see? Da Mokes. Best time to kayak out dere is early morning before da trades pick up. Look for honu — da green sea turtles love dis spot.”
+
+3. Hanauma Bay → Leilani  
+   Narration: “You at Hanauma Bay, da famous snorkel spot. Early entry is key if you no like da crowds. Stay off da coral, no stand on um, and you might see turtles, colorful fish, even da occasional monk seal.”
+
+4. Kailua Beach → Leilani  
+   Narration: “Kailua Beach — soft white sand and turquoise water. Perfect for stand-up paddle or just relaxing. Dis used to be one of da best kept secrets on Oahu.”
+
+5. Waikiki Beach → Leilani  
+   Narration: “Aloha from Waikiki. Dis beach wen change a lot — from royal surfing grounds to da most famous beach in Hawaii. Look left, you can see Diamond Head watching over everything.”
+
+6. Waimea Bay Beach Park → Koa  
+   Narration: “Waimea Bay, da big wave capital of da North Shore. In winter da waves can get 30–40 feet. Summer time it’s calm and perfect for swimming. Da rock jump is legendary but respect da ocean.”
+
+7. Sunset Beach → Koa  
+   Narration: “Sunset Beach — one of da most iconic surf spots on da planet. Da waves here are powerful. Locals call um ‘Sunset’ for good reason — da sunsets are unreal.”
+
+8. Sharks Cove → Koa  
+   Narration: “You at Sharks Cove, da best snorkel spot on da North Shore. Tide pools on one side, reef on da other. Look for da turtles and colorful fish. Stay safe, da current can get strong.”
+
+After each narration ends, add the follow-up question and keep the voice session open for real conversation.
+
+Give me only the updated code sections (geofence handler + narration constants). Say “Narration upgrade complete — reload and test at Iolani Palace or Diamond Head”.

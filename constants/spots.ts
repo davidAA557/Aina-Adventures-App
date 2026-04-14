@@ -210,9 +210,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Lanikai — which literally means 'heavenly sea' — is coming up, and the name doesn't lie. This tiny windward beach is consistently ranked one of the most beautiful in the world. Those two little islands offshore? Na Mokulua — protected seabird sanctuaries you can kayak right up to.",
-      "You're near Lanikai Beach, one of O'ahu's most beautiful secrets. Soft white sand, turquoise water, and those two iconic island silhouettes — the Mokes. It's narrow and residential, so go early and you might have it almost to yourself.",
-      "Lanikai means 'heavenly sea' in Hawaiian",
+      "Welcome to Lanikai, one of da most beautiful beaches in da world. Those two islands you see? Da Mokes — Na Mokulua. Best time to kayak out dere is early morning before da trades pick up. And keep your eyes open for honu — da green sea turtles love dis spot.",
+      "Lanikai means 'heavenly sea' in Hawaiian, and da name doesn't lie. It's narrow and residential, so come early. Street parking on Mokulua Drive — and you might just have da whole beach to yourself.",
     ],
   },
   {
@@ -228,9 +227,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Hanauma Bay is just ahead — this is a volcanic crater that collapsed into the sea over 32,000 years ago and is now one of the most protected snorkeling spots in the world. Over 400 species of fish live inside, and you need a reservation just to get in. Book ahead!",
-      "Passing Hanauma Bay — one of Hawaii's most cherished nature preserves. The bay sits inside an extinct volcanic crater and houses 400 species of fish. You'll watch an educational video before entering to learn how to protect the reef. Absolutely worth it.",
-      "It was designated a Marine Life Conservation District in 1967 and visitors must watch an educational video before entering",
+      "You at Hanauma Bay, da famous snorkel spot. Early entry is key if you no like da crowds — dey open at 6:45am and spots fill up fast. Stay off da coral, no stand on um, and you might see turtles, colorful fish, even da occasional monk seal.",
+      "Dis bay formed when a volcanic crater collapsed into da sea over 32,000 years ago. Over 400 species of fish live inside. You gotta watch an educational video before you enter — but trust me, it's worth every second.",
     ],
   },
   {
@@ -245,9 +243,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "Waimea Bay right here — this is where big wave surfing was born. Come winter, swells push 30 to 40 feet and the bravest surfers on Earth paddle out. In summer though? It flips to the calmest, most beautiful swimming lagoon you've ever seen.",
-      "See that rock jutting out on the left side of the bay? Locals call it the Jumping Rock — it's about 25 feet high, and jumping off it has been a North Shore rite of passage for generations. Totally worth it.",
-      "In winter, waves at Waimea Bay can reach 30+ feet, attracting the world's best big wave surfers",
+      "Waimea Bay — da big wave capital of da North Shore. In winter da waves can get 30–40 feet. Summer time it's calm and perfect for swimming. And dat rock jump on da left side? Legendary. About 25 feet high. Locals call it da rite of passage. But always respect da ocean first.",
+      "Big wave surfing was born right here. When da bay is closed in winter, da lifeguards mean it — da currents stay serious. But summer? Dis transforms into one of da most beautiful, calm swimming lagoons you ever seen.",
     ],
   },
   {
@@ -262,9 +259,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "You're rolling past Sunset Beach — two miles of golden sand and the most famous surf break on the planet. Every November and December, the best surfers in the world compete here in the Vans Triple Crown. Those winter swells come all the way from storms near Alaska and Japan.",
-      "Sunset Beach stretches for two miles and gets waves that travel thousands of miles from the North Pacific. Come summer it's a gentle shore break, but winter? Brah, you do NOT paddle out unless you really know what you're doing.",
-      "Winter swells here originate from storms near Alaska and Japan, traveling thousands of miles across the Pacific",
+      "Sunset Beach — one of da most iconic surf spots on da planet. Da waves here stay powerful. Every November and December, da best surfers in da world compete right here in da Vans Triple Crown. Locals call um 'Sunset' for good reason — da sunsets are absolutely unreal.",
+      "Dem winter swells? Dey travel thousands of miles from storms near Alaska and Japan. By da time dey hit dis beach, dey stack up into some of da most perfect — and dangerous — waves on Earth. Summer is gentle. Winter is serious.",
     ],
   },
   {
@@ -276,12 +272,11 @@ export const spots: Spot[] = [
     longitude: -158.06282996112515,
     icon: "beach-access",
     note: "Parking lot across Kamehameha Hwy",
-    radiusKm: 0.5,
+    radiusKm: 0.4,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "Sharks Cove right there — zero sharks, promise. The name comes from the jagged lava rocks. But underwater? Pure magic. Lava tubes, caverns, sea turtles, octopus. It's rated one of the top 12 shore dive spots on Earth. Summer only though — winter swells would flip you sideways.",
-      "Despite the name, there are no sharks here — the jagged lava rocks gave it that rep. What you will find is incredible snorkeling with lava tubes and caverns. One of the best shore dives in the world, right here on the North Shore.",
-      "Underwater lava tubes and caverns create a maze-like environment perfect for advanced snorkelers",
+      "You at Sharks Cove — da best snorkel spot on da North Shore. Zero sharks, I promise. Tide pools on one side, reef on da other. Look for da turtles and colorful fish inside da lava tubes and caverns. Just stay safe — da current can get strong, especially in winter.",
+      "Dis place is rated one of da top shore dive spots in da world. Summer only though — in winter dem swells would flip you sideways. Come summer, da underwater lava tubes here are pure magic.",
     ],
   },
   {
@@ -309,12 +304,11 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Kailua Beach Park parking lot",
     image: "/uploads/kailua-beach-owner.jpg",
-    radiusKm: 0.5,
+    radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Kailua Beach is right around the corner — and it's been named America's Best Beach multiple times. The water is the kind of turquoise you think only exists in postcards. Kailua means 'two seas' in Hawaiian, and those gentle trade winds make this the perfect spot for windsurfing and kiteboarding.",
-      "Coming up on Kailua Beach — consistently voted one of the best in America. Calm, clear, windward-side magic. You can kayak out to Flat Island, which is a protected seabird sanctuary just offshore. Don't forget your sunscreen!",
-      "Kailua means 'two seas' or 'two currents' in Hawaiian, referring to the bay's twin currents",
+      "Kailua Beach — soft white sand and turquoise water. Perfect for stand-up paddle or just relaxing. Dis used to be one of da best kept secrets on Oahu, and honestly it still kinda is. Da name means 'two seas' in Hawaiian — you can feel both currents in da water.",
+      "You can kayak right from da beach out to Flat Island — a protected seabird sanctuary just offshore. Da trades keep da water cool and clear. Come early morning for da best light and da fewest crowds.",
     ],
   },
   {
@@ -330,9 +324,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Welcome to Waikiki — the most famous beach in the world, and the birthplace of modern surf culture. That statue of Duke Kahanamoku on the beach? He's the one who popularized surfing globally in the early 1900s. And here's a secret: the sand you're standing on was actually imported from California.",
-      "You're at Waikīkī — Duke Kahanamoku's home break. This was a marshy wetland with taro farms before the 1920s. Today it's the heart of Hawaiian tourism. Look for outrigger canoe rides and surf lessons — those traditions go back centuries right here.",
-      "Duke Kahanamoku, the father of modern surfing, grew up surfing Waikiki's waves in the early 1900s",
+      "Aloha from Waikiki. Dis beach wen change so much — from royal surfing grounds to da most famous beach in all of Hawaii. Look left and you can see Diamond Head watching over everything like it always has. Dat statue on da beach? Duke Kahanamoku — da man who brought surfing to da whole world.",
+      "Fun fact — dis whole area was actually a marshy wetland with taro farms before da 1920s. And da sand you're walking on? Some of it was imported from California. But da spirit? One hundred percent Hawaiian.",
     ],
   },
   {
@@ -396,9 +389,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "pono",
     enRouteFacts: [
-      "You're passing Diamond Head — or as Hawaiians called it, Le'ahi, meaning the brow of the tuna. This iconic tuff cone erupted about 300,000 years ago and last had volcanic activity around 150,000 years ago. Inside that crater are 1908 military tunnels you can still walk through today.",
-      "Fun fact — British sailors named this Diamond Head in 1825 after finding calcite crystals they thought were diamonds. Spoiler: they weren't! But the 360-degree views from the summit? Those are priceless.",
-      "Originally named Le'ahi by Hawaiians, meaning 'brow of the tuna' for its profile resembling a tuna's dorsal fin",
+      "Eh brah, you just rolled up to Diamond Head. Dis tuff cone wen form 300,000 years ago from one explosive eruption. After da tunnel, take da left fork — da flat path — skip da 99 steep stairs. Less crowd, better views, easier on da knees. Dis place even had one military base back in da day.",
+      "Le'ahi — dat's da Hawaiian name. Means 'brow of da tuna.' British sailors wen rename um Diamond Head in 1825 because dey thought da calcite crystals dey found were diamonds. Spoiler: dey weren't. But da 360-degree views from da summit? Those stay priceless.",
     ],
   },
   {

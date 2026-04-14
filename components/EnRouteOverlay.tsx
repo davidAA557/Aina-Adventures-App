@@ -25,7 +25,7 @@ const AUTO_DISMISS_MS = 45000;
 const FOLLOW_UP_BY_SPOT: Record<string, string> = {
   "diamond-head":  "Want the hidden flat path shortcut for better sunrise views with almost no crowd, best sunset timing from the top (last entry 4:30pm), or the full 300,000-year volcano and military history?",
   "lanikai-beach": "Want secret kayak launch spots right from the beach to the Mokes, best early-morning snorkel hours before trade winds pick up, or where you're most likely to see Hawaiian green sea turtles (honu)?",
-  "waimea-bay":    "Want winter wave safety tips and when lifeguards close the beach, hidden picnic coves on the edges, or best photo angles from the rock or Three Tables Beach?",
+  "waimea-bay-beach": "Want winter wave safety tips and when lifeguards close the beach, hidden picnic coves on the edges, or best photo angles from the rock or Three Tables Beach?",
   "hanauma-bay":   "Want early entry tips and how to beat the reservation rush, proper reef etiquette so you don't damage coral, or which marine life you're likely to see today (turtles, tropical fish, etc.)?",
   "default":       "Want more local history, a hidden gem nearby, or current safety tips for this spot?",
 };

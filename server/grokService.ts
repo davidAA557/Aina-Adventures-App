@@ -229,8 +229,7 @@ export async function generateProximityComment(
 
 You are in EN-ROUTE MODE. The user is driving/walking toward ${context.spotName} (${context.spotType}). They are about ${distanceStr} away.
 Spot description: ${context.spotDescription}${nearbyList}
-Give a brief, exciting fun fact or what to look for as they approach. Keep it to 1-2 sentences max — they're on the move!
-Do NOT greet them or ask questions. Just deliver the fun fact or tip directly.`;
+Give a warm, natural 25–35 second narration in your voice — storytelling style, like a knowledgeable local friend riding along. Use the spot facts above as your material. Use light pidgin where it fits your character naturally. Be conversational and engaging, not a fact list. End cleanly on a complete thought so the user can respond if they want.`;
 
   try {
     const response = await client.chat.completions.create({
@@ -240,7 +239,7 @@ Do NOT greet them or ask questions. Just deliver the fun fact or tip directly.`;
         { role: "user", content: `I'm approaching ${context.spotName}!` },
       ],
       temperature: 0.8,
-      max_tokens: 120,
+      max_tokens: 350,
       top_p: 0.9,
     });
 
