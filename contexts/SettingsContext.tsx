@@ -26,7 +26,7 @@ const defaults: SettingsState = {
   distanceUnit: "mi",
   weatherAlerts: true,
   safetyAlerts: true,
-  proximityGuides: false,
+  proximityGuides: true,
   locationAccess: "while_using",
 };
 

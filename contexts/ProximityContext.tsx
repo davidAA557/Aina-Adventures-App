@@ -13,6 +13,7 @@ import {
 
 const ACTIVE_GUIDE_KEY = "@aina_active_guide";
 const ANNOUNCED_KEY = "@aina_announced_spots";
+const ANNOUNCED_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours — spots re-trigger each new day
 
 const APPROACH_RADIUS_KM = 0.8;
 const NEARBY_RADIUS_KM = 0.5;
@@ -99,8 +100,20 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(ANNOUNCED_KEY).then((saved) => {
       if (saved) {
         try {
-          const arr = JSON.parse(saved);
-          setAnnouncedSpots(new Set(arr));
+          const parsed = JSON.parse(saved);
+          const now = Date.now();
+          // Support both legacy format (string[]) and new format ({id,ts}[])
+          const validIds: string[] = Array.isArray(parsed)
+            ? parsed
+                .filter((entry: any) =>
+                  typeof entry === "string"
+                    ? false // legacy entries with no timestamp — expire them
+                    : now - entry.ts < ANNOUNCED_TTL_MS
+                )
+                .map((entry: any) => entry.id)
+            : [];
+          setAnnouncedSpots(new Set(validIds));
+          console.log(`[Proximity] Loaded ${validIds.length} announced spots (TTL: 24h)`);
         } catch {}
       }
     });
@@ -115,7 +128,15 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
     setAnnouncedSpots((prev) => {
       const next = new Set(prev);
       next.add(spotId);
-      AsyncStorage.setItem(ANNOUNCED_KEY, JSON.stringify([...next]));
+      // Persist with timestamp so entries expire after 24h
+      AsyncStorage.getItem(ANNOUNCED_KEY).then((raw) => {
+        let entries: { id: string; ts: number }[] = [];
+        try { entries = JSON.parse(raw || "[]").filter((e: any) => typeof e === "object"); } catch {}
+        const now = Date.now();
+        const filtered = entries.filter((e) => e.id !== spotId && now - e.ts < ANNOUNCED_TTL_MS);
+        filtered.push({ id: spotId, ts: now });
+        AsyncStorage.setItem(ANNOUNCED_KEY, JSON.stringify(filtered));
+      });
       return next;
     });
   }, []);
@@ -156,11 +177,18 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
       }
 
       const allClose = [...nearby, ...approaching];
+
+      if (allClose.length > 0) {
+        console.log(`[Proximity] In range: ${allClose.map(ps => `${ps.spot.name} (${(ps.distanceKm * 1000).toFixed(0)}m)`).join(", ")}`);
+        console.log(`[Proximity] Already announced: ${[...announcedRef.current].join(", ") || "none"}`);
+      }
+
       const unannounced = allClose.find(
         (ps) => !announcedRef.current.has(ps.spot.id)
       );
 
       if (unannounced) {
+        console.log(`[Proximity] Triggering announcement for: ${unannounced.spot.name}`);
         setPendingAnnouncement(unannounced);
       }
     },
@@ -197,11 +225,14 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
 
       const sub = await Location.watchPositionAsync(
         {
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.High,
           timeInterval: WATCH_INTERVAL_MS,
-          distanceInterval: 50,
+          distanceInterval: 20, // 20 meters — catches fast-moving vehicles
         },
-        (loc) => processLocation(loc.coords.latitude, loc.coords.longitude)
+        (loc) => {
+          console.log(`[Proximity] GPS update: ${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
+          processLocation(loc.coords.latitude, loc.coords.longitude);
+        }
       );
 
       locationSubRef.current = sub;
