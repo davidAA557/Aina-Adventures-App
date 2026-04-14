@@ -21,6 +21,15 @@ import Colors from "@/constants/colors";
 
 const AUTO_DISMISS_MS = 45000;
 
+// Gentle hands-free follow-up prompt by spot type, spoken 2 seconds after the main fact
+const FOLLOW_UP_BY_TYPE: Record<string, string> = {
+  "Beach":            "Want to know the best time to visit, any hidden coves nearby, or snorkeling tips?",
+  "Hike":             "Want me to share the best time to hike this, any shortcuts, or what to look for at the top?",
+  "Historical":       "Curious about the legends, the people who built this, or its history after Western contact?",
+  "Botanical Garden": "Want to hear about traditional Hawaiian plant medicine or the rarest species here?",
+  "Scenic Drive":     "Should I tell you what to watch for around the next bend, or any pullout spots worth stopping at?",
+};
+
 type GuideState = "idle" | "thinking" | "narrating" | "listening" | "processing";
 
 interface ConvoMessage {
@@ -147,6 +156,12 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   isMutedRef.current = isMuted;
   // ref so callbacks always use the current spot's preferred guide voice
   const ttsGuideIdRef = useRef(activeGuideId);
+  // follow-up state — reset per spot so we only offer one follow-up per trigger
+  const followUpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSpokenFollowUpRef = useRef(false);
+  const currentSpotNameRef = useRef<string>("");
+  const pendingAnnouncementRef = useRef(pendingAnnouncement);
+  pendingAnnouncementRef.current = pendingAnnouncement;
   const conversationRef = useRef<ConvoMessage[]>([]);
   conversationRef.current = conversation;
   const commentaryRef = useRef(commentary);
@@ -174,7 +189,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   // Keep ref current — always points to the spot's preferred guide (or active guide as fallback)
   ttsGuideIdRef.current = pendingAnnouncement?.spot.preferredGuideId ?? activeGuideId;
 
-  const speakWithXAI = useCallback(async (text: string) => {
+  const speakWithXAI = useCallback(async (text: string, isFollowUp = false) => {
     if (isMutedRef.current) return;
     await stopSound();
     setGuideState("narrating");
@@ -192,12 +207,26 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
           setGuideState("idle");
           sound.unloadAsync().catch(() => {});
           soundRef.current = null;
+
+          // After the main fact finishes, queue a single gentle follow-up after 2 seconds
+          if (!isFollowUp && !hasSpokenFollowUpRef.current && !isMutedRef.current) {
+            console.log(`[Tour] Spoken fact complete for ${currentSpotNameRef.current} — offering follow-up`);
+            hasSpokenFollowUpRef.current = true;
+            // grab spot type from commentary context safely
+            const spotType = pendingAnnouncementRef.current?.spot.type;
+            const followUp = (spotType && FOLLOW_UP_BY_TYPE[spotType])
+              || "Want me to tell you a hidden gem nearby or the best time to visit?";
+            followUpTimerRef.current = setTimeout(() => {
+              setCommentary(followUp);
+              speakWithXAI(followUp, true);
+            }, 2000);
+          }
         }
       });
     } catch {
       setGuideState("idle");
     }
-  }, [activeGuideId, stopSound]);
+  }, [stopSound]);
 
   // ─── Dismiss timer ───────────────────────────────────────────────────────────
   const resetDismissTimer = useCallback(() => {
@@ -214,6 +243,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
   const hideOverlay = useCallback(() => {
     if (dismissTimer.current) clearTimeout(dismissTimer.current);
+    if (followUpTimerRef.current) { clearTimeout(followUpTimerRef.current); followUpTimerRef.current = null; }
+    hasSpokenFollowUpRef.current = false;
     stopSound();
     if (recordingRef.current) {
       recordingRef.current.stopAndUnloadAsync().catch(() => {});
@@ -317,6 +348,10 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     setGuideState("thinking");
     setConversation([]);
     setUserSpeech("");
+    // Reset follow-up state for this new spot
+    hasSpokenFollowUpRef.current = false;
+    currentSpotNameRef.current = spot.name;
+    if (followUpTimerRef.current) { clearTimeout(followUpTimerRef.current); followUpTimerRef.current = null; }
     showOverlay();
 
     const nearbyNames = approachingSpots.filter((ps) => ps.spot.id !== spot.id).slice(0, 3).map((ps) => ps.spot.name);
