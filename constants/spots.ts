@@ -210,8 +210,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Welcome to Lanikai, one of da most beautiful beaches in da world. Those two islands you see? Da Mokes — Na Mokulua. Best time to kayak out dere is early morning before da trades pick up. And keep your eyes open for honu — da green sea turtles love dis spot.",
-      "Lanikai means 'heavenly sea' in Hawaiian, and da name doesn't lie. It's narrow and residential, so come early. Street parking on Mokulua Drive — and you might just have da whole beach to yourself.",
+      "Welcome to Lanikai, one of the most beautiful beaches in the world. Those two islands you see? The Mokes — Na Mokulua. Best time to kayak out there is early morning before the trade winds pick up. And keep your eyes open for honu — the green sea turtles love this spot.",
+      "Lanikai means 'heavenly sea' in Hawaiian, and the name doesn't lie. It's narrow and residential, so come early. Street parking on Mokulua Drive — and you might just have the whole beach to yourself.",
     ],
   },
   {
@@ -227,8 +227,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "You at Hanauma Bay, da famous snorkel spot. Early entry is key if you no like da crowds — dey open at 6:45am and spots fill up fast. Stay off da coral, no stand on um, and you might see turtles, colorful fish, even da occasional monk seal.",
-      "Dis bay formed when a volcanic crater collapsed into da sea over 32,000 years ago. Over 400 species of fish live inside. You gotta watch an educational video before you enter — but trust me, it's worth every second.",
+      "You're at Hanauma Bay, one of the most famous snorkel spots in Hawaii. Early entry is key if you want to beat the crowds — they open at 6:45am and reservations fill up fast. Stay off the coral, don't stand on it, and you might see turtles, colorful fish, even the occasional monk seal.",
+      "This bay formed when a volcanic crater collapsed into the sea over 32,000 years ago. Over 400 species of fish live inside. You have to watch a short educational video before you enter — but trust me, it's worth every second.",
     ],
   },
   {
@@ -243,8 +243,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "Waimea Bay — da big wave capital of da North Shore. In winter da waves can get 30–40 feet. Summer time it's calm and perfect for swimming. And dat rock jump on da left side? Legendary. About 25 feet high. Locals call it da rite of passage. But always respect da ocean first.",
-      "Big wave surfing was born right here. When da bay is closed in winter, da lifeguards mean it — da currents stay serious. But summer? Dis transforms into one of da most beautiful, calm swimming lagoons you ever seen.",
+      "Waimea Bay — the big wave capital of the North Shore. In winter the waves can get 30 to 40 feet. Summer time it's calm and perfect for swimming. And that rock jump on the left side of the bay? Legendary. About 25 feet high — a true North Shore rite of passage. But always respect the ocean first.",
+      "Big wave surfing was born right here, brah. When the bay is closed in winter, the lifeguards mean it — the currents are serious. But summer? This transforms into one of the most beautiful, calm swimming lagoons you've ever seen.",
     ],
   },
   {
@@ -259,8 +259,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "Sunset Beach — one of da most iconic surf spots on da planet. Da waves here stay powerful. Every November and December, da best surfers in da world compete right here in da Vans Triple Crown. Locals call um 'Sunset' for good reason — da sunsets are absolutely unreal.",
-      "Dem winter swells? Dey travel thousands of miles from storms near Alaska and Japan. By da time dey hit dis beach, dey stack up into some of da most perfect — and dangerous — waves on Earth. Summer is gentle. Winter is serious.",
+      "Sunset Beach — one of the most iconic surf spots on the planet. The waves here are powerful. Every November and December, the best surfers in the world compete right here in the Vans Triple Crown. They call it 'Sunset' for good reason — the sunsets here are absolutely unreal.",
+      "Those winter swells travel thousands of miles from storms near Alaska and Japan. By the time they hit this beach, they stack up into some of the most perfect — and most dangerous — waves on Earth. Summer is gentle. Winter is serious.",
     ],
   },
   {
@@ -275,8 +275,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "koa",
     enRouteFacts: [
-      "You at Sharks Cove — da best snorkel spot on da North Shore. Zero sharks, I promise. Tide pools on one side, reef on da other. Look for da turtles and colorful fish inside da lava tubes and caverns. Just stay safe — da current can get strong, especially in winter.",
-      "Dis place is rated one of da top shore dive spots in da world. Summer only though — in winter dem swells would flip you sideways. Come summer, da underwater lava tubes here are pure magic.",
+      "You're at Sharks Cove — the best snorkel spot on the North Shore. Zero sharks, I promise — the name comes from the jagged lava rocks. Tide pools on one side, reef on the other. Look for turtles and colorful fish inside the lava tubes and caverns. Stay safe though, the current can get strong.",
+      "This place is rated one of the top shore dive spots in the world. Summer only though — in winter those swells would flip you sideways. But come summer, the underwater lava tubes here are pure magic.",
     ],
   },
   {
@@ -307,8 +307,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Kailua Beach — soft white sand and turquoise water. Perfect for stand-up paddle or just relaxing. Dis used to be one of da best kept secrets on Oahu, and honestly it still kinda is. Da name means 'two seas' in Hawaiian — you can feel both currents in da water.",
-      "You can kayak right from da beach out to Flat Island — a protected seabird sanctuary just offshore. Da trades keep da water cool and clear. Come early morning for da best light and da fewest crowds.",
+      "Kailua Beach — soft white sand and turquoise water. Perfect for stand-up paddle or just relaxing. This used to be one of the best kept secrets on Oahu, and honestly it still kind of is. The name means 'two seas' in Hawaiian — you can feel both currents in the water.",
+      "You can kayak right from the beach out to Flat Island — a protected seabird sanctuary just offshore. The trade winds keep the water cool and clear. Come early morning for the best light and the fewest crowds.",
     ],
   },
   {
@@ -324,8 +324,8 @@ export const spots: Spot[] = [
     radiusKm: 0.8,
     preferredGuideId: "leilani",
     enRouteFacts: [
-      "Aloha from Waikiki. Dis beach wen change so much — from royal surfing grounds to da most famous beach in all of Hawaii. Look left and you can see Diamond Head watching over everything like it always has. Dat statue on da beach? Duke Kahanamoku — da man who brought surfing to da whole world.",
-      "Fun fact — dis whole area was actually a marshy wetland with taro farms before da 1920s. And da sand you're walking on? Some of it was imported from California. But da spirit? One hundred percent Hawaiian.",
+      "Aloha, welcome to Waikiki. This beach has changed so much over the years — from royal surfing grounds to the most famous beach in all of Hawaii. Look left and you can see Diamond Head watching over everything like it always has. That statue on the beach? Duke Kahanamoku — the man who brought surfing to the whole world.",
+      "Fun fact — this whole area was actually a marshy wetland with taro farms before the 1920s. And some of the sand you're walking on was imported from California. But the spirit here? One hundred percent Hawaiian.",
     ],
   },
   {
@@ -389,8 +389,8 @@ export const spots: Spot[] = [
     radiusKm: 0.4,
     preferredGuideId: "pono",
     enRouteFacts: [
-      "Eh brah, you just rolled up to Diamond Head. Dis tuff cone wen form 300,000 years ago from one explosive eruption. After da tunnel, take da left fork — da flat path — skip da 99 steep stairs. Less crowd, better views, easier on da knees. Dis place even had one military base back in da day.",
-      "Le'ahi — dat's da Hawaiian name. Means 'brow of da tuna.' British sailors wen rename um Diamond Head in 1825 because dey thought da calcite crystals dey found were diamonds. Spoiler: dey weren't. But da 360-degree views from da summit? Those stay priceless.",
+      "You just rolled up to Diamond Head, brah. This tuff cone formed 300,000 years ago from one powerful eruption. After the tunnel, take the left fork — the flat path — skip the 99 steep stairs. Less crowd, better views, easier on the knees. And this place even had a military base inside the crater back in the day.",
+      "Le'ahi — that's the Hawaiian name. Means 'brow of the tuna.' British sailors renamed it Diamond Head in 1825 because they thought the calcite crystals they found were diamonds. Spoiler: they weren't. But the 360-degree views from the summit? Those are absolutely priceless.",
     ],
   },
   {
@@ -405,6 +405,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Trailhead parking at end of Manoa Rd",
     image: "/uploads/manoa-falls-owner.jpg",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "Manoa Valley receives over 150 inches of rain per year, making it one of the wettest places in Hawaii",
       "Scenes from Jurassic Park and Lost were filmed in the rainforest surrounding the trail",
@@ -423,6 +424,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Street parking on Kaelepulu Dr",
     image: "/uploads/lanikai-pillbox-owner.jpg",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "The concrete pillboxes were built during World War II as observation posts to watch for enemy ships",
       "The hike is only 1.8 miles round trip but gains 600 feet of elevation with some steep scrambles",
@@ -441,6 +443,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Koko Head District Park parking",
     image: "/uploads/koko-head-owner.jpg",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "The 1,048 railroad ties were originally built during WWII to transport supplies to a military bunker at the summit",
       "There is a section called the 'bridge' where the tracks span a gap over a gulch about halfway up",
@@ -459,6 +462,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Makapu'u Lookout parking lot",
     image: "/uploads/makapuu-owner.jpg",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "The Makapu'u Lighthouse was built in 1909 and houses the largest lighthouse lens in the United States",
       "Between November and May, humpback whales can be spotted from the trail during their annual migration",
@@ -476,6 +480,7 @@ export const spots: Spot[] = [
     longitude: -157.86624811025666,
     icon: "terrain",
     note: "Parking near Crouching Lion Inn",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "The rock formation is said to resemble a crouching lion, but in Hawaiian legend it represents a demigod turned to stone",
       "The summit offers 360-degree views of Kahana Valley, the windward coast, and the Ko'olau Mountains",
@@ -492,6 +497,7 @@ export const spots: Spot[] = [
     longitude: -157.82085919338704,
     icon: "terrain",
     note: "Nu'uanu Pali Dr roadside parking",
+    preferredGuideId: "asahi",
     enRouteFacts: [
       "The trail is named after Albert Francis Judd, a Chief Justice of the Hawaiian Kingdom Supreme Court who donated the land",
       "Jackass Ginger Pool gets its name from the wild ginger plants growing along the stream",
@@ -570,6 +576,7 @@ export const spots: Spot[] = [
     name: "Twin Falls — Road to Hāna Mile 2",
     island: "maui",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Easy",
     description: "The first major stop on the Road to Hana — a pair of spectacular waterfalls just a short walk from the highway. Twin Falls sets the tone for everything ahead.",
     latitude: 20.8889,
@@ -628,6 +635,7 @@ export const spots: Spot[] = [
     name: "Haleakalā National Park",
     island: "maui",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Challenging",
     elevation: "10,023 ft",
     description: "Massive dormant volcano whose summit sits above the clouds. Watch the sunrise from the crater rim — one of the most breathtaking sights on Earth.",
@@ -726,6 +734,7 @@ export const spots: Spot[] = [
     name: "Pīpīwai Trail",
     island: "maui",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Moderate",
     description: "Four-mile round-trip trail through a bamboo forest to the spectacular 400-foot Waimoku Falls. One of the most magical hikes in all of Hawaii.",
     latitude: 20.6615,
@@ -744,6 +753,7 @@ export const spots: Spot[] = [
     name: "Ohe'o Gulch (Seven Sacred Pools)",
     island: "maui",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Easy",
     description: "A stunning series of cascading freshwater pools flowing from the slopes of Haleakalā down to the ocean. A short trail connects the lower pools — cool, clear, and incredibly scenic.",
     latitude: 20.6639,
@@ -828,6 +838,7 @@ export const spots: Spot[] = [
     name: "Mauna Kea Summit",
     island: "bigisland",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Challenging",
     elevation: "13,796 ft",
     description: "The world's tallest mountain from base to summit (measured from the ocean floor). Home to 13 observatories and the best stargazing on Earth.",
@@ -846,6 +857,7 @@ export const spots: Spot[] = [
     name: "ʻAkaka Falls State Park",
     island: "bigisland",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Easy",
     description: "A paved 0.4-mile loop through lush rainforest to the stunning 422-foot Akaka Falls — one of Hawaii's tallest waterfalls, plunging into a gorge of tropical plants.",
     latitude: 19.8548,
@@ -895,6 +907,7 @@ export const spots: Spot[] = [
     name: "Nāhuku (Thurston Lava Tube)",
     island: "bigisland",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Easy",
     description: "Walk through a 500-year-old lava tube formed when the outside of a lava flow hardened while molten lava drained away, leaving a long underground tunnel.",
     latitude: 19.4158,
@@ -946,6 +959,7 @@ export const spots: Spot[] = [
     name: "Nā Pali Coast (Kalalau Trail)",
     island: "kauai",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Strenuous",
     description: "Eleven miles of impossibly dramatic sea cliffs — some reaching 4,000 feet — along one of Earth's most breathtaking trails. Towering emerald cliffs, turquoise ocean, waterfalls, hidden valleys, and rainbows in the mist.",
     latitude: 22.2203,
@@ -1082,6 +1096,7 @@ export const spots: Spot[] = [
     name: "Wailua Falls",
     island: "kauai",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Easy",
     description: "An 80-foot twin waterfall that plunges into a misty pool — made famous as the opening shot of Fantasy Island. Easily visible from a roadside lookout.",
     latitude: 22.0578,
@@ -1219,6 +1234,7 @@ export const spots: Spot[] = [
     name: "Hālawa Valley",
     island: "molokai",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Moderate",
     description: "One of Hawaii's oldest inhabited valleys, continuously settled for 1,400 years. A guided hike leads to two sacred waterfalls through ancient Hawaiian agricultural terraces.",
     latitude: 21.159666031681237,
@@ -1289,6 +1305,7 @@ export const spots: Spot[] = [
     name: "Munro Trail",
     island: "lanai",
     type: "Hike",
+    preferredGuideId: "asahi",
     difficulty: "Moderate",
     elevation: "3,370 ft",
     description: "A ridge trail through Norfolk pine forest to Lāna'ihale, Lāna'i's highest point. On a clear day, five Hawaiian islands are visible from the summit.",

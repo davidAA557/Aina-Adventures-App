@@ -229,7 +229,7 @@ export async function generateProximityComment(
 
 You are in EN-ROUTE MODE. The user is driving/walking toward ${context.spotName} (${context.spotType}). They are about ${distanceStr} away.
 Spot description: ${context.spotDescription}${nearbyList}
-Give a warm, natural 25–35 second narration in your voice — storytelling style, like a knowledgeable local friend riding along. Use the spot facts above as your material. Use light pidgin where it fits your character naturally. Be conversational and engaging, not a fact list. End cleanly on a complete thought so the user can respond if they want.`;
+Give a warm, natural 25–35 second narration in your voice — storytelling style, like a knowledgeable local friend riding along. Use the spot facts above as your material. Use very light, occasional pidgin — just a word or phrase here and there for warmth, nothing heavy or hard to follow. Be conversational and engaging, not a fact list. End cleanly on a complete thought so the user can respond if they want.`;
 
   try {
     const response = await client.chat.completions.create({
