@@ -21,21 +21,13 @@ import Colors from "@/constants/colors";
 
 const AUTO_DISMISS_MS = 45000;
 
-// Spot-specific follow-up prompts — checked before type fallback
+// Follow-up prompts keyed by spot ID, with a "default" fallback
 const FOLLOW_UP_BY_SPOT: Record<string, string> = {
-  "Diamond Head Crater Trail": "Want the hidden trail shortcut, best sunset time from the top, or volcano history?",
-  "Lanikai Beach":             "Want secret kayak launch spots, best snorkel hours, or turtle facts?",
-  "Waimea Bay Beach Park":     "Want winter wave safety tips, hidden picnic spots, or best photo angles?",
-  "Hanauma Bay":               "Want early entry tips, reef etiquette, or marine life you might see today?",
-};
-
-// Type-level fallback prompts
-const FOLLOW_UP_BY_TYPE: Record<string, string> = {
-  "Beach":            "Want to know the best time to visit, any hidden coves nearby, or snorkeling tips?",
-  "Hike":             "Want me to share the best time to hike this, any shortcuts, or what to look for at the top?",
-  "Historical":       "Curious about the legends, the people who built this, or its history after Western contact?",
-  "Botanical Garden": "Want to hear about traditional Hawaiian plant medicine or the rarest species here?",
-  "Scenic Drive":     "Should I tell you what to watch for around the next bend, or any pullout spots worth stopping at?",
+  "diamond-head":  "Want the hidden flat path shortcut for better sunrise views with almost no crowd, best sunset timing from the top (last entry 4:30pm), or the full 300,000-year volcano and military history?",
+  "lanikai-beach": "Want secret kayak launch spots right from the beach to the Mokes, best early-morning snorkel hours before trade winds pick up, or where you're most likely to see Hawaiian green sea turtles (honu)?",
+  "waimea-bay":    "Want winter wave safety tips and when lifeguards close the beach, hidden picnic coves on the edges, or best photo angles from the rock or Three Tables Beach?",
+  "hanauma-bay":   "Want early entry tips and how to beat the reservation rush, proper reef etiquette so you don't damage coral, or which marine life you're likely to see today (turtles, tropical fish, etc.)?",
+  "default":       "Want more local history, a hidden gem nearby, or current safety tips for this spot?",
 };
 
 type GuideState = "idle" | "thinking" | "narrating" | "listening" | "processing";
@@ -221,10 +213,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             console.log(`[Tour] Spoken fact complete for ${currentSpotNameRef.current} — offering follow-up`);
             hasSpokenFollowUpRef.current = true;
             const spotName = currentSpotNameRef.current;
-            const spotType = pendingAnnouncementRef.current?.spot.type;
-            const followUp = (spotName && FOLLOW_UP_BY_SPOT[spotName])
-              || (spotType && FOLLOW_UP_BY_TYPE[spotType])
-              || "Want more history, hidden gems nearby, or safety tips for this spot?";
+            const spotId = pendingAnnouncementRef.current?.spot.id ?? "";
+            const followUp = FOLLOW_UP_BY_SPOT[spotId] ?? FOLLOW_UP_BY_SPOT["default"];
             followUpTimerRef.current = setTimeout(() => {
               const guideForLog = guides.find((g) => g.id === ttsGuideIdRef.current)?.name ?? ttsGuideIdRef.current;
               console.log(`[Tour] Playing follow-up for ${spotName} with ${guideForLog}`);
