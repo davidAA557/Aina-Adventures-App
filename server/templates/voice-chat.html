@@ -319,6 +319,139 @@
     let reconnectAttempts = 0;
     const MAX_RECONNECT = 3;
     let reconnectTimer = null;
+    let silentReconnectTimer = null;
+    const SILENT_RECONNECT_MS = 270000; // 4 min 30 sec — before xAI's 5-min hard limit
+
+    function handleWsMessage(event) {
+      const msg = JSON.parse(event.data);
+      switch (msg.type) {
+        case 'input_audio_buffer.speech_started':
+          interruptPlayback();
+          if (ws && ws.readyState === WebSocket.OPEN)
+            ws.send(JSON.stringify({ type: 'response.cancel' }));
+          currentResponseId = null;
+          currentTranscript = '';
+          setStatus('Listening — just talk', 'listening');
+          break;
+        case 'conversation.item.input_audio_transcription.completed':
+          if (msg.transcript?.trim()) addTranscript('user', msg.transcript.trim());
+          break;
+        case 'response.created':
+          currentResponseId = msg.response?.id || Date.now().toString(36);
+          currentTranscript = '';
+          setAiSpeaking(true);
+          addTranscript('assistant', '...', currentResponseId);
+          break;
+        case 'response.output_audio.delta':
+          if (msg.delta) playPcm(msg.delta);
+          break;
+        case 'response.output_audio_transcript.delta':
+          if (msg.delta && currentResponseId) {
+            currentTranscript += msg.delta;
+            addTranscript('assistant', currentTranscript, currentResponseId);
+          }
+          break;
+        case 'response.done':
+          currentResponseId = null;
+          currentTranscript = '';
+          break;
+        case 'error':
+          setError(msg.error?.message || msg.message || 'Voice error');
+          break;
+      }
+    }
+
+    function scheduleSilentReconnect() {
+      if (silentReconnectTimer) clearTimeout(silentReconnectTimer);
+      silentReconnectTimer = setTimeout(doSilentReconnect, SILENT_RECONNECT_MS);
+    }
+
+    async function doSilentReconnect() {
+      if (!isConnected || !ws) return;
+      console.log('[Voice] Silent reconnect at 4:30 — fetching new token...');
+      try {
+        const tokenRes = await fetch(window.location.origin + '/api/voice/token', { method: 'POST' });
+        if (!tokenRes.ok) { scheduleSilentReconnect(); return; }
+        const { token } = await tokenRes.json();
+
+        const newWs = new WebSocket('wss://api.x.ai/v1/realtime', ['xai-client-secret.' + token]);
+
+        newWs.onmessage = handleWsMessage;
+        newWs.onerror = () => {};
+
+        newWs.onopen = () => {
+          // Send session config to new connection
+          newWs.send(JSON.stringify({
+            type: 'session.update',
+            session: {
+              voice: guideVoice,
+              instructions: systemPrompt,
+              turn_detection: { type: 'server_vad' },
+              tools: [{ type: 'web_search' }],
+              input_audio_transcription: { model: 'grok-2-audio' },
+              audio: {
+                input: { format: { type: 'audio/pcm', rate: 24000 } },
+                output: { format: { type: 'audio/pcm', rate: 24000 } },
+              },
+            },
+          }));
+
+          // Silently swap to new socket — mic sendAudio uses ws by reference so this is instant
+          const oldWs = ws;
+          ws = newWs;
+          ws.onclose = handleWsClose;
+
+          // Close old socket without triggering reconnect logic
+          oldWs.onclose = null;
+          oldWs.close();
+
+          console.log('[Voice] Silent reconnect complete — session continues seamlessly');
+          scheduleSilentReconnect(); // schedule next rotation
+        };
+
+        newWs.onclose = () => {
+          // If new ws fails before swap, just retry later
+          if (ws !== newWs) return;
+          handleWsClose();
+        };
+
+      } catch (e) {
+        console.warn('[Voice] Silent reconnect failed, will retry:', e);
+        scheduleSilentReconnect();
+      }
+    }
+
+    function handleWsClose() {
+      if (!isConnected) return;
+      // Unexpected drop — clear silent reconnect and attempt visible reconnect
+      isConnected = false;
+      if (silentReconnectTimer) { clearTimeout(silentReconnectTimer); silentReconnectTimer = null; }
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+      soundBars.classList.remove('visible');
+      bgEl.classList.remove('speaking');
+      speakRing.classList.remove('active');
+      if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      interruptPlayback();
+      ws = null;
+      if (reconnectAttempts < MAX_RECONNECT) {
+        reconnectAttempts++;
+        const delay = reconnectAttempts * 2000;
+        setStatus(`Reconnecting (${reconnectAttempts}/${MAX_RECONNECT})...`, '');
+        connectLabel.textContent = 'Reconnecting...';
+        connectHint.textContent = '';
+        connectBtn.innerHTML = '<div class="spinner"></div>';
+        reconnectTimer = setTimeout(() => connect(), delay);
+      } else {
+        reconnectAttempts = 0;
+        setError('Connection lost — tap to retry');
+        connectBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>';
+        connectBtn.classList.remove('end');
+        connectLabel.textContent = 'Tap to retry';
+        connectHint.textContent = '';
+      }
+    }
 
     function animateBars() {
       if (!analyser) return;
@@ -494,6 +627,8 @@
             }
 
             isConnected = true;
+            reconnectAttempts = 0;
+            scheduleSilentReconnect();
             soundBars.classList.add('visible');
             animateBars();
 
@@ -527,76 +662,9 @@
           }
         };
 
-        ws.onmessage = (event) => {
-          const msg = JSON.parse(event.data);
-          switch (msg.type) {
-            case 'input_audio_buffer.speech_started':
-              interruptPlayback();
-              if (ws && ws.readyState === WebSocket.OPEN)
-                ws.send(JSON.stringify({ type: 'response.cancel' }));
-              currentResponseId = null;
-              currentTranscript = '';
-              setStatus('Listening — just talk', 'listening');
-              break;
-            case 'conversation.item.input_audio_transcription.completed':
-              if (msg.transcript?.trim()) addTranscript('user', msg.transcript.trim());
-              break;
-            case 'response.created':
-              currentResponseId = msg.response?.id || Date.now().toString(36);
-              currentTranscript = '';
-              setAiSpeaking(true);
-              addTranscript('assistant', '...', currentResponseId);
-              break;
-            case 'response.output_audio.delta':
-              if (msg.delta) playPcm(msg.delta);
-              break;
-            case 'response.output_audio_transcript.delta':
-              if (msg.delta && currentResponseId) {
-                currentTranscript += msg.delta;
-                addTranscript('assistant', currentTranscript, currentResponseId);
-              }
-              break;
-            case 'response.done':
-              currentResponseId = null;
-              currentTranscript = '';
-              break;
-            case 'error':
-              setError(msg.error?.message || msg.message || 'Voice error');
-              break;
-          }
-        };
-
+        ws.onmessage = handleWsMessage;
         ws.onerror = () => {};
-        ws.onclose = () => {
-          if (!isConnected) return;
-          // Unexpected drop — attempt auto-reconnect
-          isConnected = false;
-          if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
-          soundBars.classList.remove('visible');
-          bgEl.classList.remove('speaking');
-          speakRing.classList.remove('active');
-          if (workletNode) { try { workletNode.disconnect(); } catch {} workletNode = null; }
-          if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-          if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
-          interruptPlayback();
-          ws = null;
-          if (reconnectAttempts < MAX_RECONNECT) {
-            reconnectAttempts++;
-            const delay = reconnectAttempts * 2000;
-            setStatus(`Reconnecting (${reconnectAttempts}/${MAX_RECONNECT})...`, '');
-            connectLabel.textContent = 'Reconnecting...';
-            connectHint.textContent = '';
-            connectBtn.innerHTML = '<div class="spinner"></div>';
-            reconnectTimer = setTimeout(() => connect(), delay);
-          } else {
-            reconnectAttempts = 0;
-            setError('Connection lost — tap to retry');
-            connectBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>';
-            connectBtn.classList.remove('end');
-            connectLabel.textContent = 'Tap to retry';
-            connectHint.textContent = '';
-          }
-        };
+        ws.onclose = handleWsClose;
 
       } catch (err) {
         setError(err.message || 'Failed to connect');
@@ -607,6 +675,7 @@
       isConnected = false;
       reconnectAttempts = 0;
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+      if (silentReconnectTimer) { clearTimeout(silentReconnectTimer); silentReconnectTimer = null; }
       if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
       soundBars.classList.remove('visible');
       bgEl.classList.remove('speaking');
