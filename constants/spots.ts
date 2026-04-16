@@ -156,8 +156,8 @@ export const spots: Spot[] = [
     name: "Southeast Coast (Route 72)",
     type: "Scenic Drive",
     description: "Diamond Head to Makapu'u via Hanauma Bay. Rugged coastline, blowholes, and stunning ocean panoramas.",
-    latitude: 21.273166108937534,
-    longitude: -157.6893436843215,
+    latitude: 21.2632,
+    longitude: -157.6801,
     icon: "route",
     note: "Start at Hanauma Bay parking lot",
     image: "/uploads/southeast-coast-owner.jpg",
@@ -224,7 +224,7 @@ export const spots: Spot[] = [
     icon: "beach-access",
     note: "Reservation required",
     image: "/uploads/hanauma-bay-owner.jpg",
-    radiusKm: 0.4,
+    radiusKm: 0.2,
     preferredGuideId: "leilani",
     enRouteFacts: [
       "You're at Hanauma Bay, one of the most famous snorkel spots in Hawaii. Early entry is key if you want to beat the crowds — they open at 6:45am and reservations fill up fast. Stay off the coral, don't stand on it, and you might see turtles, colorful fish, even the occasional monk seal.",
@@ -443,6 +443,7 @@ export const spots: Spot[] = [
     icon: "terrain",
     note: "Koko Head District Park parking",
     image: "/uploads/koko-head-owner.jpg",
+    radiusKm: 0.2,
     preferredGuideId: "asahi",
     enRouteFacts: [
       "The 1,048 railroad ties were originally built during WWII to transport supplies to a military bunker at the summit",

@@ -174,11 +174,11 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
       setNearbySpots(nearby);
       setApproachingSpots(approaching);
 
-      for (const ps of nearby) {
+      const allClose = [...nearby, ...approaching];
+
+      for (const ps of allClose) {
         visitSpot(ps.spot.id);
       }
-
-      const allClose = [...nearby, ...approaching];
 
       if (allClose.length > 0) {
         console.log(`[Proximity] In range: ${allClose.map(ps => `${ps.spot.name} (${(ps.distanceKm * 1000).toFixed(0)}m)`).join(", ")}`);

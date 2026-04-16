@@ -371,7 +371,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     })
       .then(async (res) => {
         const data = await res.json();
-        const text = data.comment || "Check it out up ahead!";
+        const raw = data.comment || "Check it out up ahead!";
+        const text = raw.replace(/<[^>]*>/g, "").trim();
         setCommentary(text);
         setConversation([{ role: "assistant", content: text }]);
         speakWithXAI(text);
