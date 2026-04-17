@@ -166,6 +166,8 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   conversationRef.current = conversation;
   const commentaryRef = useRef(commentary);
   commentaryRef.current = commentary;
+  const guideStateRef = useRef<GuideState>("idle");
+  guideStateRef.current = guideState;
 
   const guide = guides.find((g) => g.id === activeGuideId) || guides[0];
   const guideColor = guide.color;
@@ -343,13 +345,18 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
   // ─── New spot trigger ────────────────────────────────────────────────────────
   useEffect(() => {
     if (!pendingAnnouncement || currentSpotId === pendingAnnouncement.spot.id) return;
+
+    // Don't interrupt a narration that is currently playing.
+    // ProximityContext re-checks every 5 s and will re-set pendingAnnouncement
+    // for any still-unannounced spot, so this spot will get its turn once the
+    // current audio finishes.
+    if (guideStateRef.current === "narrating") return;
+
     const spot = pendingAnnouncement.spot;
     setCurrentSpotId(spot.id);
     markSpotAnnounced(spot.id);
-    setGuideState("thinking");
     setConversation([]);
     setUserSpeech("");
-    // Reset follow-up state for this new spot
     hasSpokenFollowUpRef.current = false;
     currentSpotNameRef.current = spot.name;
     if (followUpTimerRef.current) { clearTimeout(followUpTimerRef.current); followUpTimerRef.current = null; }
@@ -360,31 +367,19 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
     const spotCtx = `Nearby: ${spot.name} (${spot.type}) — ${spot.description}${factsContext}. Also nearby: ${nearbyNames.join(", ") || "nothing else"}.`;
     setCurrentSpotContext(spotCtx);
 
-    const narrationGuideId = spot.preferredGuideId ?? activeGuideId;
-    apiRequest("POST", "/api/chat/proximity", {
-      guideId: narrationGuideId,
-      spotName: spot.name,
-      spotType: spot.type,
-      spotDescription: spot.description + factsContext,
-      userDistance: pendingAnnouncement.distanceKm * 1000,
-      spotsOnRoute: nearbyNames,
-    })
-      .then(async (res) => {
-        const data = await res.json();
-        const raw = data.comment || "Check it out up ahead!";
-        const text = raw.replace(/<[^>]*>/g, "").replace(/\[[^\]]*\]/g, "").trim();
-        setCommentary(text);
-        setConversation([{ role: "assistant", content: text }]);
-        speakWithXAI(text);
-      })
-      .catch(() => {
-        const fallback = spot.enRouteFacts?.length
-          ? spot.enRouteFacts[Math.floor(Math.random() * spot.enRouteFacts.length)]
-          : `${spot.name} is coming up — ${spot.description.slice(0, 80)}...`;
-        setCommentary(fallback);
-        setConversation([{ role: "assistant", content: fallback }]);
-        speakWithXAI(fallback);
-      });
+    // Use enRouteFacts directly — skips the 11-second AI generation step.
+    // This cuts total latency from ~23 s down to ~12 s (TTS only), which
+    // prevents the racing-API-calls problem that caused mid-sentence cutoffs.
+    // The AI is still used for follow-up Q&A when the user speaks.
+    const factsArr = spot.enRouteFacts ?? [];
+    const rawText = factsArr.length > 0
+      ? factsArr[Math.floor(Math.random() * factsArr.length)]
+      : `${spot.name} — ${spot.description.slice(0, 120)}.`;
+    const text = rawText.replace(/<[^>]*>/g, "").replace(/\[[^\]]*\]/g, "").trim();
+
+    setCommentary(text);
+    setConversation([{ role: "assistant", content: text }]);
+    speakWithXAI(text);
   }, [pendingAnnouncement]);
 
   useEffect(() => {
