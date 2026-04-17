@@ -19,7 +19,7 @@ import { guides } from "@/constants/guides";
 import { apiRequest, getApiUrl } from "@/lib/query-client";
 import Colors from "@/constants/colors";
 
-const AUTO_DISMISS_MS = 45000;
+const AUTO_DISMISS_MS = 120000;
 
 // Follow-up prompts keyed by spot ID, with a "default" fallback
 const FOLLOW_UP_BY_SPOT: Record<string, string> = {
@@ -372,7 +372,7 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
       .then(async (res) => {
         const data = await res.json();
         const raw = data.comment || "Check it out up ahead!";
-        const text = raw.replace(/<[^>]*>/g, "").trim();
+        const text = raw.replace(/<[^>]*>/g, "").replace(/\[[^\]]*\]/g, "").trim();
         setCommentary(text);
         setConversation([{ role: "assistant", content: text }]);
         speakWithXAI(text);

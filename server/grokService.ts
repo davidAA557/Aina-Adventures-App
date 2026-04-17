@@ -229,7 +229,14 @@ export async function generateProximityComment(
 
 You are in EN-ROUTE MODE. The user is driving/walking toward ${context.spotName} (${context.spotType}). They are about ${distanceStr} away.
 Spot description: ${context.spotDescription}${nearbyList}
-Give a warm, natural 25–35 second narration in your voice — storytelling style, like a knowledgeable local friend riding along. Use the spot facts above as your material. Use very light, occasional pidgin — just a word or phrase here and there for warmth, nothing heavy or hard to follow. Be conversational and engaging, not a fact list. End cleanly on a complete thought so the user can respond if they want.`;
+Give a short, warm narration in your voice — exactly 3 sentences, no more. Aim for about 40–55 words total. Use the spot facts above as your material. Be conversational, like a knowledgeable local friend riding along. Use very light, occasional pidgin — just a word or phrase for warmth, nothing heavy. End on a complete thought.
+
+HARD RULES — violating any of these will break the app:
+- MAXIMUM 3 sentences. Stop after the third sentence.
+- NO stage directions like [inhale], [chuckle], [pause], [soft], or any text inside square brackets.
+- NO XML or SSML tags like <emphasis>, <soft>, <break> or anything inside angle brackets.
+- NO phonetic spellings like MAH-nah or AH-ee-nah. Use normal spelling.
+- NO greeting words at the start (no Aloha, Hey, Hi, etc.). Jump straight into the narration.`;
 
   try {
     const response = await client.chat.completions.create({
@@ -239,7 +246,7 @@ Give a warm, natural 25–35 second narration in your voice — storytelling sty
         { role: "user", content: `I'm approaching ${context.spotName}!` },
       ],
       temperature: 0.8,
-      max_tokens: 350,
+      max_tokens: 120,
       top_p: 0.9,
     });
 
