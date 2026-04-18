@@ -92,6 +92,9 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
   const locationSubRef = useRef<any>(null);
   const announcedRef = useRef(announcedSpots);
   announcedRef.current = announcedSpots;
+  // Always points to the latest processLocation so GPS callbacks
+  // never hold a stale closure (e.g. one captured before `loaded` was true).
+  const processLocationRef = useRef<(lat: number, lon: number) => void>(() => {});
 
   useEffect(() => {
     AsyncStorage.getItem(ACTIVE_GUIDE_KEY).then((saved) => {
@@ -197,18 +200,21 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
     [visitSpot]
   );
 
+  // Keep the ref current on every render so GPS callbacks never use a stale closure.
+  processLocationRef.current = processLocation;
+
   const startTrackingWeb = useCallback(() => {
     if (!navigator.geolocation) return;
     if (watchRef.current !== null) return;
 
     navigator.geolocation.getCurrentPosition(
-      (pos) => processLocation(pos.coords.latitude, pos.coords.longitude),
+      (pos) => processLocationRef.current(pos.coords.latitude, pos.coords.longitude),
       () => {}
     );
 
     const id = window.setInterval(() => {
       navigator.geolocation.getCurrentPosition(
-        (pos) => processLocation(pos.coords.latitude, pos.coords.longitude),
+        (pos) => processLocationRef.current(pos.coords.latitude, pos.coords.longitude),
         () => {}
       );
     }, WATCH_INTERVAL_MS);
@@ -233,7 +239,7 @@ export function ProximityProvider({ children }: { children: React.ReactNode }) {
         },
         (loc) => {
           console.log(`[Proximity] GPS update: ${loc.coords.latitude.toFixed(5)}, ${loc.coords.longitude.toFixed(5)}`);
-          processLocation(loc.coords.latitude, loc.coords.longitude);
+          processLocationRef.current(loc.coords.latitude, loc.coords.longitude);
         }
       );
 

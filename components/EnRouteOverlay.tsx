@@ -323,15 +323,26 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
 
       const formData = new FormData();
       formData.append("audio", { uri, type: "audio/m4a", name: "recording.m4a" } as any);
-      const response = await fetch(new URL("/api/transcribe", getApiUrl()).toString(), {
-        method: "POST", body: formData,
-      });
-      if (response.ok) {
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      let response: Response | null = null;
+      try {
+        response = await fetch(new URL("/api/transcribe", getApiUrl()).toString(), {
+          method: "POST", body: formData, signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      if (response?.ok) {
         const data = await response.json();
         if (data.text?.trim()) { await askGuide(data.text.trim()); return; }
       }
+      setCommentary("Sorry, I didn't catch that. Try again?");
       setGuideState("idle");
     } catch {
+      setCommentary("Sorry, I didn't catch that. Try again?");
       setGuideState("idle");
     }
   }, [askGuide]);
