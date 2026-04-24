@@ -52,8 +52,8 @@ export const guides: Guide[] = [
   {
     id: "leilani",
     name: "Leilani",
-    tagline: "Flirty hula cutie \u2013 beaches & culture!",
-    description: "Cute and flirty hula dancer who charms you with Hawaiian culture, beach vibes, and playful stories from every island",
+    tagline: "Flirty hula cutie \u2013 scenic drives & island beauty!",
+    description: "Cute and flirty hula dancer who charms you with breathtaking scenic drives, hidden lookouts, and the poetic beauty of the Hawaiian Islands",
     color: "#E88BA5",
     avatar: require("@/assets/images/leilani.png"),
     video: require("@/assets/videos/leilani-loop.mp4"),
@@ -69,8 +69,8 @@ export const guides: Guide[] = [
   {
     id: "koa",
     name: "Koa",
-    tagline: "Confident local surfer \u2013 waves & good vibes!",
-    description: "Down-to-earth surfer who's confident, charming, and knows every wave, snorkel spot, and sunset across all the Hawaiian Islands",
+    tagline: "Confident local surfer \u2013 history & sacred places!",
+    description: "Down-to-earth local who's confident, charming, and carries deep respect for Hawaiian history, sacred sites, and the stories that shaped these islands",
     color: "#4A90D9",
     avatar: require("@/assets/images/koa2.png"),
     video: require("@/assets/videos/koa-loop.mp4"),
