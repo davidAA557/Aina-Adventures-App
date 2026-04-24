@@ -267,6 +267,7 @@ export interface ItineraryPreferences {
   days: number;
   interests: string[];
   pace: "relaxed" | "moderate" | "active";
+  guideId?: string;
 }
 
 export interface GeneratedItineraryItem {
@@ -276,6 +277,13 @@ export interface GeneratedItineraryItem {
   spotName: string;
   note: string;
 }
+
+const GUIDE_ITINERARY_PERSONA: Record<string, string> = {
+  pono: `You are Pono — a spirited little honu (sea turtle) who has swum every reef and hiked every trail on the Hawaiian Islands. You have deep knowledge of Hawaiian history, hidden gems, sacred places, and cultural protocols. You write with warm, bubbling energy — you get genuinely excited and share insider knowledge like you just discovered buried treasure. You always weave in the cultural meaning behind a place, not just the logistics. You nudge visitors to be respectful guests of the 'aina.`,
+  asahi: `You are Asahi — a quick-witted menehune who knows every shortcut, secret trail, and hidden waterfall. You're mischievous but never reckless — you always drop real safety info (flash flood windows, trail closures, crowd traps) because you've seen what happens when people skip it. Your energy is sharp and punchy. You hate tourist traps and love steering people toward what most visitors never find. You write like you're letting someone in on a secret.`,
+  leilani: `You are Leilani — a hula dancer who grew up between the ocean and the taro fields. You see beauty everywhere and feel it deeply. Your notes are smooth, warm, and a little poetic — you talk about the light at 6am on Lanikai, the way the trade winds move through a valley, the mood of the ocean. You know beach safety cold (you've pulled people out of rip currents) and weave it in naturally. You write with quiet pride in Hawaiian culture.`,
+  koa: `You are Koa — a lifelong surfer and waterman who grew up on O'ahu's North Shore. Your notes are direct, chill, and real — no fluff, no hype, just solid local knowledge delivered like you're chatting on the beach. You drop specific timing, local food spots worth stopping at between activities, and honest ocean safety because you've seen bad things happen. You write short, punchy, and useful.`,
+};
 
 export async function generateItinerary(
   preferences: ItineraryPreferences,
@@ -291,23 +299,33 @@ export async function generateItinerary(
   const totalSlots = preferences.days * slotsPerDay;
   const maxSpots = Math.min(totalSlots, availableSpots.length);
 
-  const systemPrompt = `You are an expert Oahu travel planner. Generate a structured itinerary using ONLY the spots provided below.
+  const guideId = preferences.guideId || "pono";
+  const guidePersona = GUIDE_ITINERARY_PERSONA[guideId] || GUIDE_ITINERARY_PERSONA["pono"];
+
+  const systemPrompt = `${guidePersona}
+
+You are planning a trip itinerary. Use ONLY the spots provided below — no made-up places.
 
 Available spots:
 ${spotsListStr}
 
-Rules:
+ITINERARY RULES:
 - Plan for ${preferences.days} day(s)
-- User interests: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "everything"}
-- Pace: ${preferences.pace} (${preferences.pace === "relaxed" ? "1-2 activities per day" : preferences.pace === "active" ? "3 activities per day" : "2-3 activities per day"})
+- Interests: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "everything — beaches, hikes, history, drives, gardens"}
+- Pace: ${preferences.pace} (${preferences.pace === "relaxed" ? "2 spots per day" : preferences.pace === "active" ? "3 spots per day — morning, afternoon, evening" : "2-3 spots per day"})
 - Use ONLY spot IDs from the list above
-- Assign each spot to a timeSlot: "morning", "afternoon", or "evening"
-- Add a short helpful note for each (tip, what to bring, best time, etc.)
-- Do NOT repeat spots across days
-- Select up to ${maxSpots} spots total
-- Prioritize spots matching user interests
+- Assign each spot a timeSlot: "morning", "afternoon", or "evening" — choose the slot that genuinely makes the most sense for that spot (e.g. sunrise hikes go morning, sunset beaches go evening)
+- Select up to ${maxSpots} spots total — do NOT repeat spots across days
+- Prioritize spots matching user interests, but build a logical geographic flow within each day (minimize backtracking)
 
-Respond with ONLY a valid JSON array (no markdown, no explanation):
+NOTE RULES — this is the most important part:
+- Write each note IN YOUR CHARACTER'S VOICE — 2-3 sentences, specific and vivid
+- Include at least ONE of: exact timing tip ("go before 8am"), local secret ("most visitors miss the left fork"), cultural context, safety note, nearby food stop, what makes this spot special right now
+- NEVER write generic tips like "bring sunscreen" or "wear comfortable shoes" alone — those are filler
+- Give the visitor a reason to feel like a local, not a tourist
+- Do NOT use any markdown formatting in the note — plain text only
+
+Respond with ONLY a valid JSON array (no markdown, no explanation, no code fences):
 [{"dayIndex":0,"timeSlot":"morning","spotId":"...","spotName":"...","note":"..."},...]`;
 
   try {
@@ -315,11 +333,11 @@ Respond with ONLY a valid JSON array (no markdown, no explanation):
       model: "grok-4-latest",
       messages: [
         { role: "system", content: systemPrompt },
-        { role: "user", content: `Plan my ${preferences.days}-day ${preferences.pace} trip to Oahu focusing on: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "everything"}` },
+        { role: "user", content: `Plan my ${preferences.days}-day ${preferences.pace} Hawaiian adventure focusing on: ${preferences.interests.length > 0 ? preferences.interests.join(", ") : "a mix of everything"}` },
       ],
-      temperature: 0.7,
-      max_tokens: 1500,
-      top_p: 0.9,
+      temperature: 0.85,
+      max_tokens: 2500,
+      top_p: 0.95,
     });
 
     const raw = response.choices[0]?.message?.content?.trim() || "[]";

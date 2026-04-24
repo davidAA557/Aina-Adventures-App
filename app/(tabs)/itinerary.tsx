@@ -19,6 +19,7 @@ import { useTheme } from "@/constants/theme";
 import Colors from "@/constants/colors";
 import { useItinerary, TimeSlot, ItineraryItem, AIGeneratedItem } from "@/contexts/ItineraryContext";
 import { spots } from "@/constants/spots";
+import { guides } from "@/constants/guides";
 import { getApiUrl, apiRequest } from "@/lib/query-client";
 
 const TIME_SLOTS: { key: TimeSlot; label: string; icon: string; color: string }[] = [
@@ -211,12 +212,13 @@ function PlanTripSheet({
 }: {
   visible: boolean;
   onClose: () => void;
-  onGenerate: (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active" }) => void;
+  onGenerate: (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active"; guideId: string }) => void;
 }) {
   const colors = useTheme();
   const [tripDays, setTripDays] = useState(1);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [pace, setPace] = useState<"relaxed" | "moderate" | "active">("moderate");
+  const [selectedGuideId, setSelectedGuideId] = useState("pono");
 
   const toggleInterest = (key: string) => {
     setSelectedInterests((prev) =>
@@ -228,8 +230,29 @@ function PlanTripSheet({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetOverlay} onPress={onClose}>
         <Pressable style={[styles.sheetContent, { backgroundColor: colors.surface }]} onPress={(e) => e.stopPropagation()}>
+          <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <View style={[styles.sheetHandle, { backgroundColor: colors.border }]} />
           <Text style={[styles.sheetTitle, { color: colors.text }]}>Plan My Trip</Text>
+
+          <Text style={[styles.prefLabel, { color: colors.textSecondary }]}>Your Guide</Text>
+          <View style={styles.guideRow}>
+            {guides.map((g) => {
+              const sel = selectedGuideId === g.id;
+              return (
+                <Pressable
+                  key={g.id}
+                  style={[
+                    styles.guideChip,
+                    { borderColor: sel ? g.color : colors.border, backgroundColor: sel ? g.color + "18" : "transparent" },
+                  ]}
+                  onPress={() => setSelectedGuideId(g.id)}
+                >
+                  <Image source={g.avatar as any} style={styles.guideChipAvatar} />
+                  <Text style={[styles.guideChipName, { color: sel ? g.color : colors.text }]}>{g.name}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
           <Text style={[styles.prefLabel, { color: colors.textSecondary }]}>How many days?</Text>
           <View style={styles.daysRow}>
@@ -321,13 +344,14 @@ function PlanTripSheet({
           <Pressable
             style={styles.generateBtn}
             onPress={() => {
-              onGenerate({ days: tripDays, interests: selectedInterests, pace });
+              onGenerate({ days: tripDays, interests: selectedInterests, pace, guideId: selectedGuideId });
               onClose();
             }}
           >
             <Ionicons name="sparkles" size={18} color="#FFF" />
             <Text style={styles.generateBtnText}>Generate Itinerary</Text>
           </Pressable>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
@@ -346,7 +370,7 @@ export default function ItineraryScreen() {
   const topPadding = Platform.OS === "web" ? 67 : insets.top;
   const bottomPadding = Platform.OS === "web" ? 34 : insets.bottom;
 
-  const handleGenerateItinerary = async (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active" }) => {
+  const handleGenerateItinerary = async (prefs: { days: number; interests: string[]; pace: "relaxed" | "moderate" | "active"; guideId: string }) => {
     setGenerating(true);
     try {
       const res = await apiRequest("POST", "/api/itinerary/generate", { preferences: prefs });
@@ -844,6 +868,30 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_600SemiBold",
     marginBottom: 10,
     marginTop: 16,
+  },
+  guideRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 4,
+  },
+  guideChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1.5,
+  },
+  guideChipAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+  },
+  guideChipName: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
   },
   daysRow: {
     flexDirection: "row",

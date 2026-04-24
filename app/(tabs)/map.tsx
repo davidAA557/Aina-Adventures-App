@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, Platform, Pressable, ScrollView, FlatList, Linking, Modal, Image } from "react-native";
+import { StyleSheet, Text, View, Platform, Pressable, ScrollView, FlatList, Linking, Modal, Image, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MaterialIcons, Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -93,6 +93,7 @@ export default function MapScreen() {
   const [selectedSpot, setSelectedSpot] = useState<Spot | null>(null);
   const [showList, setShowList] = useState(false);
   const [showDirections, setShowDirections] = useState(false);
+  const [listSearch, setListSearch] = useState("");
 
   const mapsApps = [
     {
@@ -181,6 +182,7 @@ export default function MapScreen() {
     setSelectedIsland(island.id);
     setSelectedSpot(null);
     setSelectedCategory("all");
+    setListSearch("");
   };
 
   const handleSpotSelect = (spot: Spot) => {
@@ -465,7 +467,16 @@ export default function MapScreen() {
       {showList && (
         <View style={[styles.listOverlay, { paddingTop: topPadding + 100, paddingBottom: bottomPadding }]}>
           <FlatList
-            data={filteredSpots}
+            data={(() => {
+              const q = listSearch.trim().toLowerCase();
+              if (!q) return filteredSpots;
+              return filteredSpots.filter(
+                (s) =>
+                  s.name.toLowerCase().includes(q) ||
+                  s.type.toLowerCase().includes(q) ||
+                  (s.description ?? "").toLowerCase().includes(q)
+              );
+            })()}
             keyExtractor={(spot) => spot.id}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.listContent}
@@ -473,10 +484,31 @@ export default function MapScreen() {
             initialNumToRender={8}
             maxToRenderPerBatch={8}
             windowSize={5}
+            keyboardShouldPersistTaps="handled"
             ListHeaderComponent={
-              <Text style={styles.listTitle}>
-                {selectedCategory === "all" ? "All Spots" : selectedCategory + "s"} ({filteredSpots.length})
-              </Text>
+              <View>
+                <View style={[styles.listSearchRow, { backgroundColor: theme.surface + "CC", borderColor: theme.border }]}>
+                  <Ionicons name="search" size={16} color={theme.textSecondary} />
+                  <TextInput
+                    style={[styles.listSearchInput, { color: theme.text }]}
+                    value={listSearch}
+                    onChangeText={setListSearch}
+                    placeholder="Search spots..."
+                    placeholderTextColor={theme.textSecondary}
+                    returnKeyType="search"
+                    clearButtonMode="while-editing"
+                    autoCorrect={false}
+                  />
+                  {listSearch.length > 0 && (
+                    <Pressable onPress={() => setListSearch("")} hitSlop={8}>
+                      <Ionicons name="close-circle" size={16} color={theme.textSecondary} />
+                    </Pressable>
+                  )}
+                </View>
+                <Text style={styles.listTitle}>
+                  {selectedCategory === "all" ? "All Spots" : selectedCategory + "s"} ({filteredSpots.length})
+                </Text>
+              </View>
             }
             renderItem={({ item: spot }) => (
               <Pressable
@@ -893,6 +925,22 @@ const styles = StyleSheet.create({
   listContent: {
     paddingHorizontal: 16,
     gap: 6,
+  },
+  listSearchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
+  listSearchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Inter_400Regular",
+    paddingVertical: 0,
   },
   listTitle: {
     fontSize: 20,
