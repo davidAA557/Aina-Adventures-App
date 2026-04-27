@@ -1,0 +1,38 @@
+Fix the pre-launch updates for Aina Adventures (respecting current version).
+
+Current version is already "2.0.0" with iOS buildNumber "9". Do NOT change version or iOS buildNumber.
+Only add Android versionCode: 1 for the first Google Play release.
+
+Add the partner promo UI (Option 2 - conditional):
+- hasPartnerOffer: boolean
+- promoCode: string
+
+Only enable these two real partners:
+- hanauma-bay: hasPartnerOffer: true, promoCode: "AINA-HANAUMA-BAY"
+- waimea-bay: hasPartnerOffer: true, promoCode: "AINA-WAIMEA-BAY"
+
+All other spots: hasPartnerOffer: false
+
+Complete the full warm narration upgrade using these exact 8 scripts:
+
+1. diamond-head (Pono): “Eh brah, you just rolled up to Diamond Head. Dis tuff cone wen form 300,000 years ago from one explosive eruption. After da tunnel, take da left fork — da flat path — skip da 99 steep stairs. Less crowd, better views, easier on da knees.”
+
+2. lanikai-beach (Leilani): “Welcome to Lanikai, one of da most beautiful beaches in da world. Those two islands you see? Da Mokes. Best time to kayak out dere is early morning before da trades pick up. Look for honu — da green sea turtles love dis spot.”
+
+3. hanauma-bay (Leilani): “You at Hanauma Bay, da famous snorkel spot. Early entry is key if you no like da crowds. Stay off da coral, no stand on um, and you might see turtles, colorful fish, even da occasional monk seal.”
+
+4. kailua-beach (Leilani): “Kailua Beach — soft white sand and turquoise water. Perfect for stand-up paddle or just relaxing. Dis used to be one of da best kept secrets on Oahu.”
+
+5. waikiki-beach (Leilani): “Aloha from Waikiki. Dis beach wen change a lot — from royal surfing grounds to da most famous beach in Hawaii. Look left, you can see Diamond Head watching over everything.”
+
+6. waimea-bay (Koa): “Waimea Bay, da big wave capital of da North Shore. In winter da waves can get 30–40 feet. Summer time it’s calm and perfect for swimming. Da rock jump is legendary but respect da ocean.”
+
+7. sunset-beach (Koa): “Sunset Beach — one of da most iconic surf spots on da planet. Da waves here are powerful. Locals call um ‘Sunset’ for good reason — da sunsets are unreal.”
+
+8. sharks-cove (Koa): “You at Sharks Cove, da best snorkel spot on da North Shore. Tide pools on one side, reef on da other. Look for da turtles and colorful fish. Stay safe, da current can get strong.”
+
+After narration ends, ask one simple follow-up question and keep the voice session open.
+
+Give me only the updated code sections + the exact shell commands I should copy-paste and run myself in the Replit Shell for the first Android production build.
+
+Say “Pre-launch fixes complete — Android build commands ready”.
