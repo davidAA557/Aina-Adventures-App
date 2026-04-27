@@ -809,7 +809,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await pool.query(
         `SELECT pa.id, pa.email, pa.status, pa.approved, pa.created_at,
                 pb.id AS business_id, pb.name, pb.category, pb.spot_id,
-                pb.approved AS biz_approved, pb.has_offer, pb.promo_code
+                pb.approved AS biz_approved, pb.has_offer, pb.promo_code,
+                pb.is_active, pb.description, pb.phone, pb.website
          FROM partner_accounts pa
          JOIN partner_businesses pb ON pa.business_id = pb.id
          ORDER BY pa.created_at DESC`
@@ -848,6 +849,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.json({ success: true });
     } catch (err: any) {
       return res.status(500).json({ error: "Failed to reject partner" });
+    }
+  });
+
+  app.post("/api/admin/partners/:bizId/toggle-active", async (req: Request, res: Response) => {
+    if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+    try {
+      const { bizId } = req.params;
+      const result = await pool.query(
+        "UPDATE partner_businesses SET is_active = NOT is_active WHERE id = $1 RETURNING is_active",
+        [bizId]
+      );
+      if (result.rows.length === 0) return res.status(404).json({ error: "Business not found" });
+      return res.json({ is_active: result.rows[0].is_active });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to toggle active status" });
     }
   });
 
