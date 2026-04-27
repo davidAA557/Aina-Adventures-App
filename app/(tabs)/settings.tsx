@@ -17,7 +17,8 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useProximity } from "@/contexts/ProximityContext";
 import Colors from "@/constants/colors";
 import { getApiUrl } from "@/lib/query-client";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import TipsModal from "@/components/TipsModal";
 
 const APP_ICON = require("@/assets/icon.png");
 
@@ -72,6 +73,7 @@ export default function SettingsScreen() {
   const settings = useSettings();
   const { resetAnnouncedSpots } = useProximity();
   const insets = useSafeAreaInsets();
+  const [showTips, setShowTips] = useState(false);
 
   const handleResetGuideHistory = useCallback(() => {
     Alert.alert(
@@ -348,6 +350,23 @@ export default function SettingsScreen() {
 
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
+            Help
+          </Text>
+          <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <SettingRow
+              icon="bulb"
+              iconColor={Colors.shared.golden}
+              label="Tips & FAQ"
+              description="How to get the best answers from your guide"
+              theme={theme}
+              onPress={() => setShowTips(true)}
+              right={<Ionicons name="chevron-forward" size={16} color={theme.textSecondary} />}
+            />
+          </View>
+        </View>
+
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>
             About
           </Text>
           <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
@@ -413,6 +432,8 @@ export default function SettingsScreen() {
           </Text>
         </View>
       </ScrollView>
+
+      <TipsModal visible={showTips} onClose={() => setShowTips(false)} />
     </View>
   );
 }
