@@ -588,7 +588,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       await AsyncStorage.setItem(`@aina_convo_${guideId}`, JSON.stringify([{ role: "assistant" as const, content: fallback }]));
       await AsyncStorage.setItem(`@aina_convo_ts_${guideId}`, Date.now().toString());
     }
-  }, [guideId]);
+  }, [guideId, language]);
 
   const voiceAgent = useVoiceAgent({
     guideId: guide.id,
@@ -812,7 +812,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     } finally {
       setIsLoading(false);
     }
-  }, [guide, isLoading, isSubscribed, speakReply, saveHistory, nearbySpots, approachingSpots, userLocation]);
+  }, [guide, isLoading, isSubscribed, speakReply, saveHistory, nearbySpots, approachingSpots, userLocation, language]);
 
   const sendMessage = useCallback(async () => {
     const text = inputText.trim();
