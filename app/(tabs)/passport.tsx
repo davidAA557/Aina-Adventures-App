@@ -50,7 +50,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 const TYPE_ICONS: Record<string, string> = {
   Beach: "palm-tree",
-  Hike: "mountain-outline",
+  Hike: "hiking",
   "Botanical Garden": "sprout",
   "Scenic Drive": "road-variant",
   Historical: "crown",
