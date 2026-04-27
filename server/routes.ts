@@ -778,6 +778,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/partner/change-password", async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization?.replace("Bearer ", "");
+      if (!auth) return res.status(401).json({ error: "Unauthorized" });
+      const payload = verifyJWT(auth);
+      if (!payload) return res.status(401).json({ error: "Invalid or expired token" });
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) return res.status(400).json({ error: "Both fields are required" });
+      if (newPassword.length < 8) return res.status(400).json({ error: "Password must be at least 8 characters" });
+      const acc = await pool.query("SELECT password_hash FROM partner_accounts WHERE id = $1", [payload.partnerId]);
+      if (acc.rows.length === 0) return res.status(404).json({ error: "Account not found" });
+      const currentHash = hashPassword(currentPassword);
+      if (acc.rows[0].password_hash !== currentHash) return res.status(400).json({ error: "Current password is incorrect" });
+      const newHash = hashPassword(newPassword);
+      await pool.query("UPDATE partner_accounts SET password_hash = $1 WHERE id = $2", [newHash, payload.partnerId]);
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to change password" });
+    }
+  });
+
   app.get("/api/partner/visits", async (req: Request, res: Response) => {
     try {
       const auth = req.headers.authorization?.replace("Bearer ", "");

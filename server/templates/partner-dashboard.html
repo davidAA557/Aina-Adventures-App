@@ -278,6 +278,28 @@
         </div>
       </div>
 
+      <!-- Account Settings -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🔐 Change Password</div>
+        </div>
+        <div id="pwError" style="background:rgba(255,82,82,0.12);border:1px solid rgba(255,82,82,0.3);color:#FF8080;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none;"></div>
+        <div id="pwSuccess" style="background:rgba(46,191,165,0.12);border:1px solid rgba(46,191,165,0.3);color:#2EBFA5;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:14px;display:none;"></div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Current Password</label>
+            <input type="password" id="currentPassword" placeholder="Your current password">
+          </div>
+          <div class="field">
+            <label>New Password</label>
+            <input type="password" id="newPassword" placeholder="New password (min 8 characters)">
+          </div>
+          <div class="save-row full">
+            <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -540,6 +562,32 @@
         loadVisits();
       } catch (err) {
         document.getElementById('loading').textContent = 'Error loading dashboard. Please refresh.';
+      }
+    }
+
+    async function changePassword() {
+      const current = document.getElementById('currentPassword').value;
+      const next = document.getElementById('newPassword').value;
+      const errEl = document.getElementById('pwError');
+      const okEl = document.getElementById('pwSuccess');
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+      if (!current || !next) { errEl.textContent = 'Please fill in both fields.'; errEl.style.display = 'block'; return; }
+      try {
+        const res = await fetch('/api/partner/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ currentPassword: current, newPassword: next }),
+        });
+        const data = await res.json();
+        if (!res.ok) { errEl.textContent = data.error || 'Failed to change password.'; errEl.style.display = 'block'; return; }
+        okEl.textContent = 'Password updated successfully!';
+        okEl.style.display = 'block';
+        document.getElementById('currentPassword').value = '';
+        document.getElementById('newPassword').value = '';
+      } catch {
+        errEl.textContent = 'Network error. Please try again.';
+        errEl.style.display = 'block';
       }
     }
 
