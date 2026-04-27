@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Aina Adventures</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0B1D2E; color: #E0E0E0; min-height: 100vh; }
+    .header { background: #1B263B; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A3A52; }
+    .header h1 { font-size: 16px; color: #F5A623; font-weight: 700; }
+    .header p { font-size: 12px; color: #6B8099; margin-top: 2px; }
+
+    .login-wrap { max-width: 360px; margin: 80px auto; padding: 24px; }
+    .login-card { background: #1B263B; border-radius: 16px; padding: 28px; border: 1px solid #2A3A52; }
+    .login-card h2 { font-size: 18px; color: #FFF; margin-bottom: 20px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: #6B8099; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; }
+    .field input { width: 100%; padding: 10px 13px; border-radius: 9px; border: 1px solid #2A3A52; background: #0B1D2E; color: #FFF; font-size: 14px; outline: none; }
+    .field input:focus { border-color: #F5A623; }
+    .btn { padding: 11px 20px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary { background: #F5A623; color: #000; width: 100%; }
+    .btn-approve { background: rgba(46,191,165,0.2); color: #2EBFA5; border: 1px solid rgba(46,191,165,0.4); font-size: 12px; padding: 6px 12px; }
+    .btn-reject { background: rgba(255,82,82,0.15); color: #FF5252; border: 1px solid rgba(255,82,82,0.3); font-size: 12px; padding: 6px 12px; }
+    .btn-save { background: rgba(245,166,35,0.2); color: #F5A623; border: 1px solid rgba(245,166,35,0.4); font-size: 12px; padding: 6px 12px; }
+    .btn:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .error { background: rgba(255,82,82,0.12); border: 1px solid rgba(255,82,82,0.3); color: #FF8080; padding: 9px 13px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+
+    .main { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: #1B263B; border-radius: 12px; padding: 16px; border: 1px solid #2A3A52; text-align: center; }
+    .stat-num { font-size: 28px; font-weight: 700; color: #F5A623; }
+    .stat-label { font-size: 11px; color: #6B8099; margin-top: 4px; }
+
+    .section { background: #1B263B; border-radius: 16px; padding: 20px; margin-bottom: 20px; border: 1px solid #2A3A52; }
+    .section-title { font-size: 15px; font-weight: 700; color: #FFF; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    .partner-card { background: #0B1D2E; border-radius: 12px; padding: 16px; margin-bottom: 10px; border: 1px solid #2A3A52; }
+    .partner-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .partner-info h3 { font-size: 15px; font-weight: 700; color: #FFF; }
+    .partner-info .meta { font-size: 12px; color: #6B8099; margin-top: 3px; }
+    .partner-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-left: 6px; }
+    .badge-pending { background: rgba(255,165,0,0.2); color: #FFA500; }
+    .badge-approved { background: rgba(46,191,165,0.2); color: #2EBFA5; }
+    .badge-rejected { background: rgba(255,82,82,0.2); color: #FF5252; }
+
+    .spot-link-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+    .spot-link-row input { flex: 1; min-width: 140px; padding: 7px 11px; border-radius: 8px; border: 1px solid #2A3A52; background: #1B263B; color: #FFF; font-size: 13px; outline: none; }
+    .spot-link-row input:focus { border-color: #F5A623; }
+    .spot-link-label { font-size: 11px; color: #6B8099; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #2EBFA5; color: #FFF; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1000; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: #FF5252; }
+
+    .loading { text-align: center; padding: 40px; color: #6B8099; }
+    .empty { text-align: center; padding: 30px; color: #445566; font-size: 14px; }
+
+    @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>🌺 Aina Adventures — Admin</h1>
+      <p>Partner management portal</p>
+    </div>
+    <button class="btn" style="background:#2A3A52;color:#E0E0E0;font-size:13px;" onclick="adminLogout()">Sign Out</button>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <h2>Admin Sign In</h2>
+      <div id="loginError" class="error"></div>
+      <div class="field">
+        <label>Admin Password</label>
+        <input type="password" id="adminPass" placeholder="Enter admin password">
+      </div>
+      <button class="btn btn-primary" onclick="adminLogin()">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" style="display:none;">
+    <div class="main">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total Partners</div></div>
+        <div class="stat-card"><div class="stat-num" id="statPending">0</div><div class="stat-label">Pending Review</div></div>
+        <div class="stat-card"><div class="stat-num" id="statApproved">0</div><div class="stat-label">Approved</div></div>
+        <div class="stat-card"><div class="stat-num" id="statLive">0</div><div class="stat-label">Live in App</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">⏳ Pending Approval</div>
+        <div id="pendingList"><div class="loading">Loading...</div></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">✅ Approved Partners</div>
+        <div id="approvedList"><div class="loading">Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let adminToken = sessionStorage.getItem('admin_token');
+    if (adminToken) showDashboard();
+
+    function showToast(msg, isError) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isError ? ' error' : '');
+      setTimeout(() => t.className = 'toast', 3000);
+    }
+
+    function adminLogin() {
+      const pass = document.getElementById('adminPass').value;
+      if (!pass) return;
+      adminToken = pass;
+      sessionStorage.setItem('admin_token', pass);
+      showDashboard();
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('admin_token');
+      adminToken = null;
+      document.getElementById('loginScreen').style.display = 'block';
+      document.getElementById('dashboard').style.display = 'none';
+    }
+
+    document.getElementById('adminPass')?.addEventListener('keydown', e => { if (e.key === 'Enter') adminLogin(); });
+
+    function showDashboard() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      loadPartners();
+    }
+
+    function escapeHtml(str) {
+      const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML;
+    }
+
+    async function loadPartners() {
+      try {
+        const res = await fetch('/api/admin/partners', { headers: { Authorization: 'Bearer ' + adminToken } });
+        if (res.status === 401) {
+          document.getElementById('loginError').textContent = 'Invalid password';
+          document.getElementById('loginError').style.display = 'block';
+          adminLogout();
+          return;
+        }
+        const partners = await res.json();
+
+        const pending = partners.filter(p => p.status === 'pending' || (!p.approved && p.status !== 'rejected'));
+        const approved = partners.filter(p => p.approved);
+        const live = partners.filter(p => p.biz_approved && p.spot_id);
+
+        document.getElementById('statTotal').textContent = partners.length;
+        document.getElementById('statPending').textContent = pending.length;
+        document.getElementById('statApproved').textContent = approved.length;
+        document.getElementById('statLive').textContent = live.length;
+
+        renderPartnerList('pendingList', pending, false);
+        renderPartnerList('approvedList', approved, true);
+      } catch (err) {
+        document.getElementById('pendingList').innerHTML = '<div class="empty">Error loading partners.</div>';
+      }
+    }
+
+    function renderPartnerList(containerId, partners, isApproved) {
+      const el = document.getElementById(containerId);
+      if (!partners.length) { el.innerHTML = '<div class="empty">None yet.</div>'; return; }
+      el.innerHTML = partners.map(p => `
+        <div class="partner-card" id="partner-${p.id}">
+          <div class="partner-header">
+            <div class="partner-info">
+              <h3>${escapeHtml(p.name)} <span class="badge ${p.approved ? 'badge-approved' : p.status === 'rejected' ? 'badge-rejected' : 'badge-pending'}">${p.status?.toUpperCase() || 'PENDING'}</span></h3>
+              <div class="meta">${escapeHtml(p.email)} &nbsp;·&nbsp; ${escapeHtml(p.category)} &nbsp;·&nbsp; Applied ${new Date(p.created_at).toLocaleDateString()}</div>
+              ${p.spot_id ? `<div class="meta" style="color:#2EBFA5;margin-top:4px;">📍 Linked to spot: <strong>${escapeHtml(p.spot_id)}</strong> &nbsp;·&nbsp; Code: <strong>${escapeHtml(p.promo_code || '—')}</strong></div>` : '<div class="meta" style="color:#FFA500;margin-top:4px;">⚠️ No spot linked yet</div>'}
+            </div>
+            <div class="partner-actions">
+              ${!p.approved ? `<button class="btn btn-approve" onclick="approvePartner(${p.id})">✓ Approve</button>` : ''}
+              ${!isApproved ? `<button class="btn btn-reject" onclick="rejectPartner(${p.id})">✗ Reject</button>` : ''}
+            </div>
+          </div>
+          <div class="spot-link-row">
+            <span class="spot-link-label">Spot ID:</span>
+            <input type="text" id="spotId_${p.id}" value="${escapeHtml(p.spot_id || '')}" placeholder="e.g. hanauma-bay">
+            <span class="spot-link-label">Promo code:</span>
+            <input type="text" id="promoCode_${p.id}" value="${escapeHtml(p.promo_code || '')}" placeholder="e.g. AINA-HANAUMA-BAY">
+            <button class="btn btn-save" onclick="saveSpotLink(${p.id}, ${p.business_id})">Save Link</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function approvePartner(id) {
+      const spotId = document.getElementById('spotId_' + id)?.value?.trim();
+      const promoCode = document.getElementById('promoCode_' + id)?.value?.trim();
+      try {
+        const res = await fetch('/api/admin/partners/' + id + '/approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+          body: JSON.stringify({ spotId, promoCode }),
+        });
+        if (!res.ok) throw new Error();
+        showToast('Partner approved!');
+        loadPartners();
+      } catch {
+        showToast('Failed to approve', true);
+      }
+    }
+
+    async function rejectPartner(id) {
+      if (!confirm('Reject this partner application?')) return;
+      try {
+        const res = await fetch('/api/admin/partners/' + id + '/reject', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + adminToken },
+        });
+        if (!res.ok) throw new Error();
+        showToast('Partner rejected');
+        loadPartners();
+      } catch {
+        showToast('Failed to reject', true);
+      }
+    }
+
+    async function saveSpotLink(partnerId, bizId) {
+      const spotId = document.getElementById('spotId_' + partnerId)?.value?.trim();
+      const promoCode = document.getElementById('promoCode_' + partnerId)?.value?.trim().toUpperCase();
+      try {
+        const res = await fetch('/api/admin/partners/' + bizId + '/spot', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + adminToken },
+          body: JSON.stringify({ spotId, promoCode }),
+        });
+        if (!res.ok) throw new Error();
+        showToast('Spot link saved!');
+        loadPartners();
+      } catch {
+        showToast('Failed to save spot link', true);
+      }
+    }
+  </script>
+</body>
+</html>

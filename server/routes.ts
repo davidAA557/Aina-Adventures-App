@@ -712,6 +712,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ── Public partner-offers endpoint (used by the Expo app) ──────────────────
+  app.get("/api/spots/partner-offers", async (_req: Request, res: Response) => {
+    try {
+      const result = await pool.query(
+        `SELECT b.spot_id, b.promo_code, b.has_offer, b.name, b.description,
+                b.hours, b.days_off, b.keywords, b.events, b.specials, b.phone, b.website
+         FROM partner_businesses b
+         WHERE b.approved = true AND b.has_offer = true AND b.spot_id IS NOT NULL AND b.spot_id != ''`
+      );
+      return res.json(result.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to fetch partner offers" });
+    }
+  });
+
+  // ── Self-service partner signup (creates business + account in one step) ───
+  app.post("/api/partner/signup", async (req: Request, res: Response) => {
+    try {
+      const { email, password, businessName, category, description, address, phone, website } = req.body;
+      if (!email || !password || !businessName) {
+        return res.status(400).json({ error: "email, password, and businessName are required" });
+      }
+      const existing = await pool.query("SELECT id FROM partner_accounts WHERE email = $1", [email]);
+      if (existing.rows.length > 0) {
+        return res.status(409).json({ error: "An account with this email already exists" });
+      }
+      const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "accommodation", "activity", "other"];
+      const cat = validCategories.includes(category) ? category : "other";
+      const bizResult = await pool.query(
+        `INSERT INTO partner_businesses (name, category, description, address, phone, website, is_active, approved, has_offer)
+         VALUES ($1, $2, $3, $4, $5, $6, true, false, true) RETURNING id`,
+        [businessName, cat, description || null, address || null, phone || null, website || null]
+      );
+      const businessId = bizResult.rows[0].id;
+      const passwordHash = hashPassword(password);
+      const accResult = await pool.query(
+        `INSERT INTO partner_accounts (email, password_hash, business_id, approved, status)
+         VALUES ($1, $2, $3, false, 'pending') RETURNING id, email, business_id`,
+        [email, passwordHash, businessId]
+      );
+      const account = accResult.rows[0];
+      const token = generateJWT({ partnerId: account.id, businessId: account.business_id, email: account.email });
+      return res.status(201).json({ token, partnerId: account.id, businessId: account.business_id });
+    } catch (err: any) {
+      console.error("Partner signup error:", err.message);
+      return res.status(500).json({ error: "Signup failed" });
+    }
+  });
+
+  // ── Visit tracking ─────────────────────────────────────────────────────────
+  app.post("/api/partner/visits/:spotId", async (req: Request, res: Response) => {
+    try {
+      const { spotId } = req.params;
+      await pool.query(
+        `INSERT INTO partner_visits (spot_id, visit_count, last_visited)
+         VALUES ($1, 1, NOW())
+         ON CONFLICT (spot_id) DO UPDATE
+         SET visit_count = partner_visits.visit_count + 1, last_visited = NOW()`,
+        [spotId]
+      );
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to record visit" });
+    }
+  });
+
+  app.get("/api/partner/visits", async (req: Request, res: Response) => {
+    try {
+      const auth = req.headers.authorization?.replace("Bearer ", "");
+      if (!auth) return res.status(401).json({ error: "Unauthorized" });
+      const payload = verifyJWT(auth);
+      if (!payload) return res.status(401).json({ error: "Invalid or expired token" });
+      const biz = await pool.query("SELECT spot_id FROM partner_businesses WHERE id = $1", [payload.businessId]);
+      if (biz.rows.length === 0 || !biz.rows[0].spot_id) return res.json({ visit_count: 0 });
+      const visits = await pool.query(
+        "SELECT visit_count, last_visited FROM partner_visits WHERE spot_id = $1",
+        [biz.rows[0].spot_id]
+      );
+      return res.json(visits.rows[0] || { visit_count: 0 });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to fetch visits" });
+    }
+  });
+
+  // ── Admin endpoints ────────────────────────────────────────────────────────
+  function isAdmin(req: Request): boolean {
+    const adminPass = process.env.ADMIN_PASSWORD || "ainaadmin2024";
+    const authHeader = req.headers.authorization || "";
+    return authHeader === `Bearer ${adminPass}`;
+  }
+
+  app.get("/api/admin/partners", async (req: Request, res: Response) => {
+    if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+    try {
+      const result = await pool.query(
+        `SELECT pa.id, pa.email, pa.status, pa.approved, pa.created_at,
+                pb.id AS business_id, pb.name, pb.category, pb.spot_id,
+                pb.approved AS biz_approved, pb.has_offer, pb.promo_code
+         FROM partner_accounts pa
+         JOIN partner_businesses pb ON pa.business_id = pb.id
+         ORDER BY pa.created_at DESC`
+      );
+      return res.json(result.rows);
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to fetch partners" });
+    }
+  });
+
+  app.post("/api/admin/partners/:id/approve", async (req: Request, res: Response) => {
+    if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+    try {
+      const { id } = req.params;
+      const { spotId, promoCode } = req.body;
+      const acc = await pool.query(
+        "UPDATE partner_accounts SET approved = true, status = 'approved' WHERE id = $1 RETURNING business_id",
+        [id]
+      );
+      if (acc.rows.length === 0) return res.status(404).json({ error: "Partner not found" });
+      await pool.query(
+        `UPDATE partner_businesses SET approved = true, spot_id = COALESCE($1, spot_id), promo_code = COALESCE($2, promo_code) WHERE id = $3`,
+        [spotId || null, promoCode || null, acc.rows[0].business_id]
+      );
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to approve partner" });
+    }
+  });
+
+  app.post("/api/admin/partners/:id/reject", async (req: Request, res: Response) => {
+    if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+    try {
+      const { id } = req.params;
+      await pool.query("UPDATE partner_accounts SET status = 'rejected', approved = false WHERE id = $1", [id]);
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to reject partner" });
+    }
+  });
+
+  app.put("/api/admin/partners/:bizId/spot", async (req: Request, res: Response) => {
+    if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+    try {
+      const { bizId } = req.params;
+      const { spotId, promoCode } = req.body;
+      await pool.query(
+        "UPDATE partner_businesses SET spot_id = $1, promo_code = $2 WHERE id = $3",
+        [spotId || null, promoCode || null, bizId]
+      );
+      return res.json({ success: true });
+    } catch (err: any) {
+      return res.status(500).json({ error: "Failed to update spot link" });
+    }
+  });
+
+  app.get("/admin", (_req: Request, res: Response) => {
+    const html = fs.readFileSync(path.resolve(process.cwd(), "server/templates/admin-portal.html"), "utf-8");
+    res.send(html);
+  });
+
   app.post("/api/partner/register", async (req: Request, res: Response) => {
     try {
       const { email, password, businessId } = req.body;
@@ -783,8 +942,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!auth) return res.status(401).json({ error: "Unauthorized" });
       const payload = verifyJWT(auth);
       if (!payload) return res.status(401).json({ error: "Invalid or expired token" });
-      const { name, description, category, address, phone, website, specials } = req.body;
-      const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "other"];
+      const { name, description, category, address, phone, website, specials, hours, days_off, keywords, promo_code, has_offer, events } = req.body;
+      const validCategories = ["food", "fishing", "diving", "snorkel", "tours", "shopping", "surf", "accommodation", "activity", "other"];
       if (category && !validCategories.includes(category)) {
         return res.status(400).json({ error: `Invalid category` });
       }
@@ -796,10 +955,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
           address = COALESCE($4, address),
           phone = COALESCE($5, phone),
           website = COALESCE($6, website),
-          specials = COALESCE($7, specials)
-        WHERE id = $8
+          specials = COALESCE($7, specials),
+          hours = COALESCE($8, hours),
+          days_off = COALESCE($9, days_off),
+          keywords = COALESCE($10, keywords),
+          promo_code = COALESCE($11, promo_code),
+          has_offer = COALESCE($12, has_offer),
+          events = COALESCE($13, events)
+        WHERE id = $14
         RETURNING *`,
-        [name || null, description || null, category || null, address || null, phone || null, website || null, specials ?? null, payload.businessId]
+        [name || null, description || null, category || null, address || null, phone || null, website || null, specials ?? null, hours || null, days_off || null, keywords || null, promo_code || null, has_offer ?? null, events ? JSON.stringify(events) : null, payload.businessId]
       );
       if (result.rows.length === 0) return res.status(404).json({ error: "Business not found" });
       return res.json(result.rows[0]);

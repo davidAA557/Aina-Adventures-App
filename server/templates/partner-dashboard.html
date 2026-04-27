@@ -6,85 +6,176 @@
   <title>Partner Dashboard — Aina Adventures</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0D1B2A; color: #E0E0E0; min-height: 100vh; }
-    .header { background: #1B263B; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A3A52; }
-    .header h1 { font-size: 18px; color: #0891B2; }
-    .header .email { font-size: 13px; color: #8899AA; }
-    .header .logout { background: none; border: 1px solid #2A3A52; color: #8899AA; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
-    .header .logout:hover { border-color: #FF5252; color: #FF5252; }
-    .main { max-width: 800px; margin: 0 auto; padding: 24px; }
-    .section { background: #1B263B; border-radius: 16px; padding: 24px; margin-bottom: 24px; }
-    .section h2 { font-size: 18px; color: #FFF; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-    .section h2 .badge { font-size: 11px; background: #0891B2; color: #FFF; padding: 2px 8px; border-radius: 6px; font-weight: 500; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .form-grid .full { grid-column: 1 / -1; }
-    .field { margin-bottom: 0; }
-    .field label { display: block; font-size: 12px; color: #8899AA; margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
-    .field input, .field select, .field textarea { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #2A3A52; background: #0D1B2A; color: #FFF; font-size: 14px; outline: none; font-family: inherit; }
-    .field input:focus, .field select:focus, .field textarea:focus { border-color: #0891B2; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0B1D2E; color: #E0E0E0; min-height: 100vh; }
+    .header { background: #1B263B; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2A3A52; position: sticky; top: 0; z-index: 10; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-logo { font-size: 20px; }
+    .header h1 { font-size: 16px; color: #2EBFA5; font-weight: 700; }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .user-email { font-size: 13px; color: #6B8099; }
+    .btn-logout { background: none; border: 1px solid #2A3A52; color: #6B8099; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: all 0.2s; }
+    .btn-logout:hover { border-color: #FF5252; color: #FF5252; }
+
+    .pending-banner { background: rgba(255,165,0,0.1); border-bottom: 1px solid rgba(255,165,0,0.3); padding: 10px 24px; text-align: center; font-size: 13px; color: #FFA500; display: none; }
+
+    .main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: #1B263B; border-radius: 14px; padding: 20px; border: 1px solid #2A3A52; text-align: center; }
+    .stat-num { font-size: 32px; font-weight: 700; color: #2EBFA5; }
+    .stat-label { font-size: 12px; color: #6B8099; margin-top: 4px; font-weight: 500; }
+
+    .section { background: #1B263B; border-radius: 16px; padding: 24px; margin-bottom: 20px; border: 1px solid #2A3A52; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .section-title { font-size: 16px; font-weight: 700; color: #FFF; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+    .badge-live { background: rgba(46,191,165,0.2); color: #2EBFA5; }
+    .badge-pending { background: rgba(255,165,0,0.2); color: #FFA500; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 11px; color: #6B8099; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .field input, .field select, .field textarea { padding: 10px 13px; border-radius: 9px; border: 1px solid #2A3A52; background: #0B1D2E; color: #FFF; font-size: 14px; outline: none; font-family: inherit; transition: border 0.2s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #2EBFA5; }
     .field textarea { resize: vertical; min-height: 80px; }
     .field select { appearance: none; }
-    .actions { display: flex; gap: 12px; margin-top: 20px; }
-    .btn { padding: 12px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
-    .btn-primary { background: #0891B2; color: #FFF; }
+    .field-hint { font-size: 11px; color: #445566; margin-top: 2px; }
+
+    .save-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn { padding: 11px 22px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+    .btn-primary { background: #2EBFA5; color: #FFF; }
     .btn-secondary { background: #2A3A52; color: #E0E0E0; }
+    .btn-danger { background: rgba(255,82,82,0.15); color: #FF5252; border: 1px solid rgba(255,82,82,0.3); }
     .btn:hover { opacity: 0.9; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .toast { position: fixed; bottom: 24px; right: 24px; background: #4CAF50; color: #FFF; padding: 12px 20px; border-radius: 10px; font-size: 14px; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 100; }
+
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: #0B1D2E; border-radius: 10px; }
+    .toggle-label { font-size: 14px; color: #E0E0E0; font-weight: 500; }
+    .toggle-sub { font-size: 12px; color: #6B8099; margin-top: 2px; }
+    .toggle { position: relative; display: inline-block; width: 48px; height: 26px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #2A3A52; border-radius: 26px; transition: 0.3s; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background: white; border-radius: 50%; transition: 0.3s; }
+    input:checked + .slider { background: #2EBFA5; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .promo-box { background: #0B1D2E; border: 1.5px dashed #2A3A52; border-radius: 12px; padding: 16px; margin-top: 14px; }
+    .promo-code-display { font-size: 22px; font-weight: 700; color: #F5A623; letter-spacing: 2px; text-align: center; padding: 10px; }
+    .promo-hint { font-size: 12px; color: #6B8099; text-align: center; margin-top: 4px; }
+
+    .days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .day-btn { padding: 8px 4px; border: 1px solid #2A3A52; border-radius: 8px; background: #0B1D2E; color: #6B8099; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; transition: all 0.2s; }
+    .day-btn.closed { background: rgba(255,82,82,0.15); border-color: rgba(255,82,82,0.4); color: #FF7070; }
+
+    .list-items { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .list-item { background: #0B1D2E; padding: 12px 14px; border-radius: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .list-item-text { flex: 1; }
+    .list-item-title { font-size: 14px; font-weight: 600; color: #FFF; }
+    .list-item-sub { font-size: 12px; color: #6B8099; margin-top: 3px; }
+    .list-item-date { font-size: 11px; color: #445566; margin-top: 2px; }
+    .remove-btn { background: none; border: none; color: #556677; cursor: pointer; font-size: 18px; padding: 0 4px; flex-shrink: 0; }
+    .remove-btn:hover { color: #FF5252; }
+
+    .add-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .add-row input { flex: 1; min-width: 140px; }
+    .add-row .btn { flex-shrink: 0; }
+
+    .hours-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px 12px; align-items: center; margin-top: 10px; }
+    .hours-day-label { font-size: 13px; color: #8899AA; font-weight: 600; width: 36px; }
+    .hours-input { padding: 8px 10px; border-radius: 8px; border: 1px solid #2A3A52; background: #0B1D2E; color: #FFF; font-size: 13px; outline: none; }
+    .hours-input:focus { border-color: #2EBFA5; }
+
+    .empty-state { text-align: center; padding: 24px; color: #445566; font-size: 13px; }
+
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #2EBFA5; color: #FFF; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 1000; }
     .toast.show { transform: translateY(0); opacity: 1; }
     .toast.error { background: #FF5252; }
-    .specials-list { margin-top: 12px; }
-    .special-item { background: #0D1B2A; padding: 12px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .special-item .text { flex: 1; }
-    .special-item .title { font-size: 14px; font-weight: 600; color: #FFF; }
-    .special-item .desc { font-size: 12px; color: #8899AA; margin-top: 2px; }
-    .special-item .remove { background: none; border: none; color: #FF5252; cursor: pointer; font-size: 18px; padding: 4px 8px; }
-    .add-special { display: flex; gap: 8px; margin-top: 12px; }
-    .add-special input { flex: 1; }
-    .loading { text-align: center; padding: 40px; color: #8899AA; }
-    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .header { flex-wrap: wrap; gap: 8px; } }
+
+    .loading { text-align: center; padding: 60px; color: #6B8099; font-size: 15px; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+      .days-grid { grid-template-columns: repeat(4, 1fr); }
+      .header { flex-wrap: wrap; gap: 8px; }
+      .user-email { display: none; }
+    }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Aina Adventures Partner Portal</h1>
-    <div style="display:flex;align-items:center;gap:16px;">
-      <span class="email" id="userEmail"></span>
-      <button class="logout" onclick="logout()">Sign Out</button>
+    <div class="header-left">
+      <span class="header-logo">🌺</span>
+      <h1>Aina Adventures Partner Portal</h1>
+    </div>
+    <div class="header-right">
+      <span class="user-email" id="userEmail"></span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
     </div>
   </div>
 
-  <div class="main">
-    <div id="loading" class="loading">Loading your business...</div>
+  <div id="pendingBanner" class="pending-banner">
+    ⏳ Your listing is pending review. We'll notify you once it's approved and live in the app.
+  </div>
 
+  <div class="main">
+    <div id="loading" class="loading">Loading your dashboard...</div>
     <div id="content" style="display:none;">
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="statVisits">—</div>
+          <div class="stat-label">App Users Nearby</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statStatus">—</div>
+          <div class="stat-label">Listing Status</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="statOffer">—</div>
+          <div class="stat-label">Promo Offer</div>
+        </div>
+      </div>
+
+      <!-- Business Info -->
       <div class="section">
-        <h2>Business Details <span class="badge">PUBLIC LISTING</span></h2>
-        <form id="businessForm" class="form-grid">
+        <div class="section-header">
+          <div class="section-title">🏢 Business Information <span class="badge badge-live" id="statusBadge">LIVE</span></div>
+        </div>
+        <form id="bizForm" class="form-grid">
           <div class="field">
-            <label>Business Name</label>
+            <label>Business Name *</label>
             <input type="text" id="biz_name" required>
           </div>
           <div class="field">
             <label>Category</label>
             <select id="biz_category">
-              <option value="food">Food & Dining</option>
               <option value="tours">Tours & Activities</option>
+              <option value="food">Food & Dining</option>
+              <option value="accommodation">Accommodation</option>
               <option value="diving">Diving</option>
               <option value="snorkel">Snorkeling</option>
-              <option value="fishing">Fishing</option>
               <option value="surf">Surfing</option>
-              <option value="shopping">Shopping</option>
+              <option value="fishing">Fishing</option>
+              <option value="activity">Activity / Adventure</option>
+              <option value="shopping">Shopping & Gifts</option>
               <option value="other">Other</option>
             </select>
           </div>
           <div class="field full">
             <label>Description</label>
-            <textarea id="biz_description" placeholder="Tell visitors about your business..."></textarea>
+            <textarea id="biz_description" placeholder="Tell visitors what makes your business special. This is what app users will see."></textarea>
+          </div>
+          <div class="field full">
+            <label>Keywords / Selling Points</label>
+            <input type="text" id="biz_keywords" placeholder="e.g. family-friendly, sunset tours, snorkel gear included, book online">
+            <span class="field-hint">Help visitors find you — separate with commas</span>
           </div>
           <div class="field full">
             <label>Address</label>
-            <input type="text" id="biz_address" placeholder="123 Kalakaua Ave, Honolulu, HI">
+            <input type="text" id="biz_address" placeholder="123 Kalakaua Ave, Honolulu, HI 96815">
           </div>
           <div class="field">
             <label>Phone</label>
@@ -94,22 +185,99 @@
             <label>Website</label>
             <input type="url" id="biz_website" placeholder="https://yourbusiness.com">
           </div>
-          <div class="actions full">
-            <button type="submit" class="btn btn-primary" id="saveBtn">Save Changes</button>
+          <div class="save-row full">
+            <button type="submit" class="btn btn-primary" id="bizSaveBtn">Save Business Info</button>
           </div>
         </form>
       </div>
 
+      <!-- Hours -->
       <div class="section">
-        <h2>Current Specials & Promotions</h2>
-        <p style="font-size:13px;color:#8899AA;margin-bottom:12px;">Add specials that our AI guides will mention to users when relevant.</p>
-        <div id="specialsList" class="specials-list"></div>
-        <div class="add-special">
-          <input type="text" id="newSpecialTitle" placeholder="Special title (e.g. 20% Off Sunset Tour)">
-          <input type="text" id="newSpecialDesc" placeholder="Details (optional)">
-          <button class="btn btn-secondary" onclick="addSpecial()">Add</button>
+        <div class="section-header">
+          <div class="section-title">🕐 Hours of Operation</div>
+        </div>
+        <div class="hours-grid" id="hoursGrid">
+          <!-- Generated by JS -->
+        </div>
+        <div class="save-row" style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="saveHours()">Save Hours</button>
         </div>
       </div>
+
+      <!-- Days Off -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">📅 Days Closed</div>
+        </div>
+        <p style="font-size:13px;color:#6B8099;margin-bottom:8px;">Tap the days your business is regularly closed.</p>
+        <div class="days-grid" id="daysGrid">
+          <!-- Generated by JS -->
+        </div>
+        <div class="save-row" style="margin-top:14px;">
+          <button class="btn btn-primary" onclick="saveDays()">Save Closed Days</button>
+        </div>
+      </div>
+
+      <!-- Partner Offer / Promo Code -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🎟️ Partner Offer</div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Show offer in Aina Adventures app</div>
+            <div class="toggle-sub">App users nearby will see your promo code</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="hasOfferToggle" onchange="saveOfferToggle()">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="promoSection" style="margin-top:14px;">
+          <div class="field">
+            <label>Your Unique Promo Code</label>
+            <input type="text" id="biz_promo" placeholder="e.g. AINA-MYSHOP-10OFF" style="text-transform:uppercase;letter-spacing:1px;">
+            <span class="field-hint">Users show this code at your business for their discount or perk</span>
+          </div>
+          <div id="promoDisplay" class="promo-box" style="display:none;">
+            <div class="promo-code-display" id="promoDisplayCode"></div>
+            <div class="promo-hint">This is what app users will see when they arrive at your location</div>
+          </div>
+          <div class="save-row" style="margin-top:12px;">
+            <button class="btn btn-primary" onclick="savePromo()">Save Promo Code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specials -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">⭐ Current Specials</div>
+        </div>
+        <p style="font-size:13px;color:#6B8099;margin-bottom:12px;">Add ongoing specials that our AI guides will mention to users.</p>
+        <div id="specialsList" class="list-items"></div>
+        <div class="add-row">
+          <input type="text" id="newSpecialTitle" placeholder="Special title (e.g. 20% Off Snorkel Tours)">
+          <input type="text" id="newSpecialDesc" placeholder="Details (optional)">
+          <button class="btn btn-secondary" onclick="addSpecial()">+ Add</button>
+        </div>
+      </div>
+
+      <!-- Events -->
+      <div class="section">
+        <div class="section-header">
+          <div class="section-title">🎉 Upcoming Events</div>
+        </div>
+        <p style="font-size:13px;color:#6B8099;margin-bottom:12px;">Add events that visitors can plan around.</p>
+        <div id="eventsList" class="list-items"></div>
+        <div class="add-row" style="flex-wrap:wrap;">
+          <input type="text" id="newEventTitle" placeholder="Event name" style="min-width:180px;">
+          <input type="date" id="newEventDate" style="max-width:160px;">
+          <input type="text" id="newEventDesc" placeholder="Description (optional)" style="min-width:180px;">
+          <button class="btn btn-secondary" onclick="addEvent()">+ Add Event</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -119,8 +287,12 @@
     const token = localStorage.getItem('partner_token');
     if (!token) { window.location.href = '/partner/login'; }
 
-    let currentBusiness = null;
+    let biz = null;
     let specials = [];
+    let events = [];
+    const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    let closedDays = new Set();
+    const hoursData = {};
 
     function showToast(msg, isError) {
       const t = document.getElementById('toast');
@@ -131,56 +303,104 @@
 
     function logout() {
       localStorage.removeItem('partner_token');
-      localStorage.removeItem('partner_business_id');
       window.location.href = '/partner/login';
     }
 
-    async function loadBusiness() {
-      try {
-        const res = await fetch('/api/partner/business', {
-          headers: { Authorization: 'Bearer ' + token },
-        });
-        if (res.status === 401) { logout(); return; }
-        if (!res.ok) throw new Error('Failed to load');
-        currentBusiness = await res.json();
-        document.getElementById('biz_name').value = currentBusiness.name || '';
-        document.getElementById('biz_category').value = currentBusiness.category || 'other';
-        document.getElementById('biz_description').value = currentBusiness.description || '';
-        document.getElementById('biz_address').value = currentBusiness.address || '';
-        document.getElementById('biz_phone').value = currentBusiness.phone || '';
-        document.getElementById('biz_website').value = currentBusiness.website || '';
-        try { specials = JSON.parse(currentBusiness.specials || '[]'); } catch { specials = []; }
-        renderSpecials();
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        document.getElementById('userEmail').textContent = payload.email || '';
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('content').style.display = 'block';
-      } catch (err) {
-        document.getElementById('loading').textContent = 'Error loading your business. Please try again.';
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str || '';
+      return d.innerHTML;
+    }
+
+    function buildHoursGrid() {
+      const grid = document.getElementById('hoursGrid');
+      const allDays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+      grid.innerHTML = allDays.map(day => {
+        const d = hoursData[day] || { open: '', close: '' };
+        return `
+          <div class="hours-day-label">${day.slice(0,3)}</div>
+          <input class="hours-input" type="time" id="open_${day}" value="${d.open}" placeholder="Open">
+          <input class="hours-input" type="time" id="close_${day}" value="${d.close}" placeholder="Close">
+        `;
+      }).join('');
+    }
+
+    function buildDaysGrid() {
+      const grid = document.getElementById('daysGrid');
+      grid.innerHTML = DAYS.map(d => `
+        <div class="day-btn ${closedDays.has(d) ? 'closed' : ''}" onclick="toggleDay('${d}', this)">${d}</div>
+      `).join('');
+    }
+
+    function toggleDay(day, el) {
+      if (closedDays.has(day)) { closedDays.delete(day); el.classList.remove('closed'); }
+      else { closedDays.add(day); el.classList.add('closed'); }
+    }
+
+    async function saveHours() {
+      const allDays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+      const hours = {};
+      allDays.forEach(day => {
+        const open = document.getElementById('open_' + day)?.value;
+        const close = document.getElementById('close_' + day)?.value;
+        if (open || close) hours[day] = { open, close };
+      });
+      await apiSave({ hours: JSON.stringify(hours) }, 'Hours saved!');
+    }
+
+    async function saveDays() {
+      await apiSave({ days_off: JSON.stringify([...closedDays]) }, 'Closed days saved!');
+    }
+
+    async function saveOfferToggle() {
+      const on = document.getElementById('hasOfferToggle').checked;
+      await apiSave({ has_offer: on }, on ? 'Offer enabled!' : 'Offer disabled');
+      document.getElementById('statOffer').textContent = on ? 'ON' : 'OFF';
+    }
+
+    async function savePromo() {
+      const code = document.getElementById('biz_promo').value.trim().toUpperCase();
+      if (!code) { showToast('Enter a promo code first', true); return; }
+      await apiSave({ promo_code: code }, 'Promo code saved!');
+      updatePromoDisplay(code);
+    }
+
+    function updatePromoDisplay(code) {
+      if (code) {
+        document.getElementById('promoDisplayCode').textContent = code;
+        document.getElementById('promoDisplay').style.display = 'block';
+      } else {
+        document.getElementById('promoDisplay').style.display = 'none';
       }
     }
 
     function renderSpecials() {
       const list = document.getElementById('specialsList');
-      if (specials.length === 0) {
-        list.innerHTML = '<p style="color:#556677;font-size:13px;">No active specials. Add one below.</p>';
-        return;
-      }
+      if (!specials.length) { list.innerHTML = '<div class="empty-state">No specials yet. Add one below.</div>'; return; }
       list.innerHTML = specials.map((s, i) => `
-        <div class="special-item">
-          <div class="text">
-            <div class="title">${escapeHtml(s.title)}</div>
-            ${s.description ? `<div class="desc">${escapeHtml(s.description)}</div>` : ''}
+        <div class="list-item">
+          <div class="list-item-text">
+            <div class="list-item-title">${escapeHtml(s.title)}</div>
+            ${s.description ? `<div class="list-item-sub">${escapeHtml(s.description)}</div>` : ''}
           </div>
-          <button class="remove" onclick="removeSpecial(${i})">×</button>
+          <button class="remove-btn" onclick="removeSpecial(${i})">×</button>
         </div>
       `).join('');
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
+    function renderEvents() {
+      const list = document.getElementById('eventsList');
+      if (!events.length) { list.innerHTML = '<div class="empty-state">No events yet. Add one below.</div>'; return; }
+      list.innerHTML = events.map((e, i) => `
+        <div class="list-item">
+          <div class="list-item-text">
+            <div class="list-item-title">${escapeHtml(e.title)}</div>
+            ${e.description ? `<div class="list-item-sub">${escapeHtml(e.description)}</div>` : ''}
+            ${e.date ? `<div class="list-item-date">📅 ${new Date(e.date + 'T12:00:00').toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' })}</div>` : ''}
+          </div>
+          <button class="remove-btn" onclick="removeEvent(${i})">×</button>
+        </div>
+      `).join('');
     }
 
     function addSpecial() {
@@ -191,51 +411,139 @@
       document.getElementById('newSpecialTitle').value = '';
       document.getElementById('newSpecialDesc').value = '';
       renderSpecials();
-      saveSpecials();
+      apiSave({ specials: JSON.stringify(specials) }, 'Special added!');
     }
 
-    function removeSpecial(idx) {
-      specials.splice(idx, 1);
+    function removeSpecial(i) {
+      specials.splice(i, 1);
       renderSpecials();
-      saveSpecials();
+      apiSave({ specials: JSON.stringify(specials) }, 'Special removed');
     }
 
-    async function saveSpecials() {
-      try {
-        await fetch('/api/partner/business', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ specials: JSON.stringify(specials) }),
-        });
-      } catch {}
+    function addEvent() {
+      const title = document.getElementById('newEventTitle').value.trim();
+      if (!title) return;
+      const date = document.getElementById('newEventDate').value;
+      const desc = document.getElementById('newEventDesc').value.trim();
+      events.push({ title, date: date || null, description: desc || null });
+      document.getElementById('newEventTitle').value = '';
+      document.getElementById('newEventDate').value = '';
+      document.getElementById('newEventDesc').value = '';
+      renderEvents();
+      apiSave({ events: events }, 'Event added!');
     }
 
-    document.getElementById('businessForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('saveBtn');
-      btn.disabled = true;
+    function removeEvent(i) {
+      events.splice(i, 1);
+      renderEvents();
+      apiSave({ events: events }, 'Event removed');
+    }
+
+    async function apiSave(data, successMsg) {
       try {
         const res = await fetch('/api/partner/business', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({
-            name: document.getElementById('biz_name').value,
-            category: document.getElementById('biz_category').value,
-            description: document.getElementById('biz_description').value,
-            address: document.getElementById('biz_address').value,
-            phone: document.getElementById('biz_phone').value,
-            website: document.getElementById('biz_website').value,
-          }),
+          body: JSON.stringify(data),
         });
-        if (!res.ok) throw new Error('Save failed');
-        showToast('Changes saved!');
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error();
+        showToast(successMsg || 'Saved!');
       } catch {
-        showToast('Failed to save. Try again.', true);
+        showToast('Save failed. Try again.', true);
       }
+    }
+
+    document.getElementById('bizForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bizSaveBtn');
+      btn.disabled = true;
+      await apiSave({
+        name: document.getElementById('biz_name').value,
+        category: document.getElementById('biz_category').value,
+        description: document.getElementById('biz_description').value,
+        keywords: document.getElementById('biz_keywords').value,
+        address: document.getElementById('biz_address').value,
+        phone: document.getElementById('biz_phone').value,
+        website: document.getElementById('biz_website').value,
+      }, 'Business info saved!');
       btn.disabled = false;
     });
 
-    loadBusiness();
+    async function loadVisits() {
+      try {
+        const res = await fetch('/api/partner/visits', { headers: { Authorization: 'Bearer ' + token } });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('statVisits').textContent = (data.visit_count || 0).toLocaleString();
+        }
+      } catch {}
+    }
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/partner/business', { headers: { Authorization: 'Bearer ' + token } });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) throw new Error();
+        biz = await res.json();
+
+        // Email from token
+        try {
+          const payload = JSON.parse(atob(token.split('.')[1]));
+          document.getElementById('userEmail').textContent = payload.email || '';
+        } catch {}
+
+        // Fill form
+        document.getElementById('biz_name').value = biz.name || '';
+        document.getElementById('biz_category').value = biz.category || 'other';
+        document.getElementById('biz_description').value = biz.description || '';
+        document.getElementById('biz_keywords').value = biz.keywords || '';
+        document.getElementById('biz_address').value = biz.address || '';
+        document.getElementById('biz_phone').value = biz.phone || '';
+        document.getElementById('biz_website').value = biz.website || '';
+        document.getElementById('biz_promo').value = biz.promo_code || '';
+        document.getElementById('hasOfferToggle').checked = biz.has_offer !== false;
+
+        updatePromoDisplay(biz.promo_code);
+
+        // Status
+        const approved = biz.approved;
+        if (!approved) {
+          document.getElementById('pendingBanner').style.display = 'block';
+          document.getElementById('statusBadge').textContent = 'PENDING';
+          document.getElementById('statusBadge').className = 'badge badge-pending';
+          document.getElementById('statStatus').textContent = '⏳';
+        } else {
+          document.getElementById('statStatus').textContent = '✅';
+        }
+        document.getElementById('statOffer').textContent = biz.has_offer !== false ? 'ON' : 'OFF';
+
+        // Hours
+        try { Object.assign(hoursData, JSON.parse(biz.hours || '{}')); } catch {}
+        buildHoursGrid();
+
+        // Closed days
+        try { const d = JSON.parse(biz.days_off || '[]'); d.forEach(x => closedDays.add(x)); } catch {}
+        buildDaysGrid();
+
+        // Specials
+        try { specials = JSON.parse(biz.specials || '[]'); } catch { specials = []; }
+        renderSpecials();
+
+        // Events
+        try { events = Array.isArray(biz.events) ? biz.events : JSON.parse(biz.events || '[]'); } catch { events = []; }
+        renderEvents();
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+
+        loadVisits();
+      } catch (err) {
+        document.getElementById('loading').textContent = 'Error loading dashboard. Please refresh.';
+      }
+    }
+
+    loadDashboard();
   </script>
 </body>
 </html>
