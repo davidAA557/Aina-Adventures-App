@@ -508,6 +508,14 @@ export default function EnRouteOverlay({ onSpotPress }: EnRouteOverlayProps) {
             </Text>
           )}
 
+          {/* ── Partner offer ── */}
+          {pendingAnnouncement?.spot.hasPartnerOffer && pendingAnnouncement?.spot.promoCode && (
+            <View style={styles.partnerRow}>
+              <Text style={styles.partnerTitle}>🎟️ Partner Offer</Text>
+              <Text style={styles.partnerCode}>{pendingAnnouncement.spot.promoCode}</Text>
+            </View>
+          )}
+
           {/* ── Bottom bar ── */}
           <View style={styles.bottomRow}>
             <View style={styles.distanceChip}>
@@ -620,4 +628,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   micLabel: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  partnerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#FFF8E7",
+    borderColor: "#F5A623",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  partnerTitle: { fontSize: 11, fontFamily: "Inter_600SemiBold", color: "#B8750A" },
+  partnerCode: { fontSize: 12, fontFamily: "Inter_700Bold", color: "#B8750A", letterSpacing: 0.8 },
 });

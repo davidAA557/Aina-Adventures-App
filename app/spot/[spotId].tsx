@@ -267,6 +267,14 @@ export default function SpotDetailScreen() {
           </View>
         )}
 
+        {spot.hasPartnerOffer && spot.promoCode && (
+          <View style={styles.partnerRow}>
+            <Text style={styles.partnerTitle}>🎟️ Aina Adventures Partner Offer</Text>
+            <Text style={styles.partnerLabel}>Show this code at the business for your discount:</Text>
+            <Text style={styles.partnerCode}>{spot.promoCode}</Text>
+          </View>
+        )}
+
         {spotId && (isVisited(spotId) || justCheckedIn) ? (
           <View style={[styles.checkInBtn, { backgroundColor: Colors.shared.palmGreen + "18", borderColor: Colors.shared.palmGreen }]}>
             <Ionicons name="checkmark-circle" size={22} color={Colors.shared.palmGreen} />
@@ -544,6 +552,32 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_500Medium",
     color: Colors.shared.sunset,
     flex: 1,
+  },
+  partnerRow: {
+    backgroundColor: "#FFF8E7",
+    borderColor: "#F5A623",
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 4,
+  },
+  partnerTitle: {
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    color: "#B8750A",
+  },
+  partnerLabel: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "#8A6200",
+  },
+  partnerCode: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    color: "#B8750A",
+    letterSpacing: 1,
+    marginTop: 2,
   },
   checkInBtn: {
     flexDirection: "row",
