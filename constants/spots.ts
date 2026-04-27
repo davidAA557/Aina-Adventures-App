@@ -16,6 +16,7 @@ export interface Spot {
   preferredGuideId?: string; // guide whose voice narrates this spot; defaults to activeGuideId
   hasPartnerOffer?: boolean;
   promoCode?: string;
+  categories?: string[];
 }
 
 export const spotCategories = [
@@ -241,6 +242,7 @@ export const spots: Spot[] = [
     preferredGuideId: "pono",
     hasPartnerOffer: true,
     promoCode: "AINA-HANAUMA-BAY",
+    categories: ["snorkel", "rental", "gear"],
     enRouteFacts: [
       "You're at Hanauma Bay, one of the most famous snorkel spots in Hawaii. Early entry is key if you want to beat the crowds — they open at 6:45am and reservations fill up fast. Stay off the coral, don't stand on it, and you might see turtles, colorful fish, even the occasional monk seal.",
       "This bay formed when a volcanic crater collapsed into the sea over 32,000 years ago. Over 400 species of fish live inside. You have to watch a short educational video before you enter — but trust me, it's worth every second.",
@@ -259,6 +261,7 @@ export const spots: Spot[] = [
     preferredGuideId: "pono",
     hasPartnerOffer: true,
     promoCode: "AINA-WAIMEA-BAY",
+    categories: ["swim", "beach", "food", "plate lunch"],
     enRouteFacts: [
       "Waimea Bay — the big wave capital of the North Shore. In winter the waves can get 30 to 40 feet. Summer time it's calm and perfect for swimming. And that rock jump on the left side of the bay? Legendary. About 25 feet high — a true North Shore rite of passage. But always respect the ocean first.",
       "Big wave surfing was born right here, brah. When the bay is closed in winter, the lifeguards mean it — the currents are serious. But summer? This transforms into one of the most beautiful, calm swimming lagoons you've ever seen.",

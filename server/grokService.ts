@@ -12,6 +12,8 @@ interface PartnerBusiness {
   address: string | null;
   website: string | null;
   phone: string | null;
+  keywords: string | null;
+  promo_code: string | null;
 }
 
 let businessCache: { data: PartnerBusiness[]; timestamp: number } | null = null;
@@ -23,7 +25,10 @@ async function getActiveBusinesses(): Promise<PartnerBusiness[]> {
   }
   try {
     const result = await pool.query(
-      `SELECT name, category, description, address, website, phone FROM partner_businesses WHERE is_active = true ORDER BY subscription_tier DESC, name ASC`
+      `SELECT name, category, description, address, website, phone, keywords, promo_code
+       FROM partner_businesses
+       WHERE is_active = true AND approved = true
+       ORDER BY name ASC`
     );
     businessCache = { data: result.rows, timestamp: Date.now() };
     return result.rows;
@@ -36,14 +41,22 @@ async function getActiveBusinesses(): Promise<PartnerBusiness[]> {
 function buildBusinessContext(businesses: PartnerBusiness[]): string {
   if (businesses.length === 0) return "";
   const lines = businesses.map((b) => {
-    let line = `- ${b.name} (${b.category})`;
-    if (b.description) line += `: ${b.description}`;
-    if (b.address) line += ` | Address: ${b.address}`;
-    if (b.website) line += ` | Web: ${b.website}`;
-    if (b.phone) line += ` | Phone: ${b.phone}`;
+    const cats = b.keywords
+      ? b.keywords.split(",").map((k) => k.trim()).filter(Boolean).join(", ")
+      : b.category;
+    let line = `- ${b.name} | categories: [${cats}]`;
+    if (b.description) line += ` | "${b.description}"`;
+    if (b.address) line += ` | ${b.address}`;
+    if (b.phone) line += ` | ${b.phone}`;
+    if (b.website) line += ` | ${b.website}`;
+    if (b.promo_code) line += ` | PROMO CODE: ${b.promo_code}`;
     return line;
   });
-  return `\n\nLOCAL PARTNER BUSINESSES (recommend these naturally when relevant to the conversation — never force them, just weave in when user asks about related activities, food, or things to do):\n${lines.join("\n")}`;
+  return `\n\nPARTNER BUSINESSES — PRIORITY RECOMMENDATIONS:
+The following local businesses have partnered with Aina Adventures. Their categories describe what they offer.
+RULE: When the user asks about ANYTHING that overlaps with a partner's categories (e.g. snorkel → snorkel/gear partner, plate lunch/grindz/food → food partner, kayak/rental → rental partner), mention that partner FIRST before any other recommendation. Weave it in naturally — say their name, what they do, and their promo code in a conversational way (e.g. "check out [Name] — use code [CODE] for a deal"). Never sound like an ad. If multiple partners match, mention the closest match first.
+${lines.join("\n")}
+If no partner matches what the user is asking about, recommend freely as you normally would.`;
 }
 
 if (!XAI_API_KEY) {
