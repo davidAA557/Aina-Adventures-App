@@ -6,7 +6,11 @@
   <title>Partner Portal — Aina Adventures</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0B1D2E; color: #E0E0E0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0B1D2E; color: #E0E0E0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .lang-bar { width: 100%; max-width: 460px; display: flex; justify-content: flex-end; margin-bottom: 16px; gap: 6px; flex-wrap: wrap; }
+    .lang-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid #2A3A52; background: #1B263B; color: #6B8099; font-size: 12px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .lang-btn:hover { border-color: #2EBFA5; color: #2EBFA5; }
+    .lang-btn.active { background: #2EBFA5; color: #FFF; border-color: #2EBFA5; }
     .container { width: 100%; max-width: 460px; }
     .logo { text-align: center; margin-bottom: 32px; }
     .logo-mark { font-size: 40px; margin-bottom: 8px; }
@@ -31,19 +35,24 @@
     .note { font-size: 12px; color: #556677; margin-top: 16px; text-align: center; line-height: 1.5; }
     .divider { height: 1px; background: #2A3A52; margin: 16px 0; }
     .section-label { font-size: 11px; color: #556677; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; margin-bottom: 12px; }
+    .help-text { text-align: center; margin-top: 20px; font-size: 13px; color: #445566; }
+    .help-text a { color: #2EBFA5; text-decoration: none; }
   </style>
 </head>
 <body>
+
+  <div class="lang-bar" id="langBar"></div>
+
   <div class="container">
     <div class="logo">
       <div class="logo-mark">🌺</div>
       <h1>Aina Adventures</h1>
-      <p>Partner Business Portal</p>
+      <p id="portalTitle">Partner Business Portal</p>
     </div>
     <div class="card">
       <div class="tabs">
-        <button class="tab active" onclick="switchTab('login')">Sign In</button>
-        <button class="tab" onclick="switchTab('signup')">Join as Partner</button>
+        <button class="tab active" id="tabLogin" onclick="switchTab('login')"></button>
+        <button class="tab" id="tabSignup" onclick="switchTab('signup')"></button>
       </div>
 
       <!-- Login Panel -->
@@ -51,14 +60,14 @@
         <div id="loginError" class="error"></div>
         <form id="loginForm">
           <div class="field">
-            <label>Email</label>
-            <input type="email" id="loginEmail" placeholder="partner@yourbusiness.com" required>
+            <label id="lblLoginEmail"></label>
+            <input type="email" id="loginEmail" required>
           </div>
           <div class="field">
-            <label>Password</label>
-            <input type="password" id="loginPassword" placeholder="Your password" required>
+            <label id="lblLoginPassword"></label>
+            <input type="password" id="loginPassword" required>
           </div>
-          <button type="submit" class="btn" id="loginBtn">Sign In</button>
+          <button type="submit" class="btn" id="loginBtn"></button>
         </form>
       </div>
 
@@ -67,67 +76,531 @@
         <div id="signupError" class="error"></div>
         <div id="signupSuccess" class="success"></div>
         <form id="signupForm">
-          <div class="section-label">Your Business</div>
+          <div class="section-label" id="lblYourBusiness"></div>
           <div class="field">
-            <label>Business Name *</label>
-            <input type="text" id="signupBizName" placeholder="e.g. Kailua Surf School" required>
+            <label id="lblBizName"></label>
+            <input type="text" id="signupBizName" required>
           </div>
           <div class="field">
-            <label>Category *</label>
-            <select id="signupCategory">
-              <option value="tours">Tours & Activities</option>
-              <option value="food">Food & Dining</option>
-              <option value="accommodation">Accommodation</option>
-              <option value="diving">Diving</option>
-              <option value="snorkel">Snorkeling</option>
-              <option value="surf">Surfing</option>
-              <option value="fishing">Fishing</option>
-              <option value="activity">Activity / Adventure</option>
-              <option value="shopping">Shopping & Gifts</option>
-              <option value="other">Other</option>
-            </select>
+            <label id="lblCategory"></label>
+            <select id="signupCategory"></select>
           </div>
           <div class="field">
-            <label>Business Description</label>
-            <input type="text" id="signupDesc" placeholder="One-line description of what you offer">
+            <label id="lblDesc"></label>
+            <input type="text" id="signupDesc">
           </div>
           <div class="field">
-            <label>Address</label>
-            <input type="text" id="signupAddress" placeholder="123 Kalakaua Ave, Honolulu, HI">
+            <label id="lblAddress"></label>
+            <input type="text" id="signupAddress">
           </div>
           <div class="field">
-            <label>Phone</label>
-            <input type="tel" id="signupPhone" placeholder="(808) 555-0123">
+            <label id="lblPhone"></label>
+            <input type="tel" id="signupPhone">
           </div>
           <div class="field">
-            <label>Website</label>
-            <input type="text" id="signupWebsite" placeholder="https://yourbusiness.com">
+            <label id="lblWebsite"></label>
+            <input type="text" id="signupWebsite">
           </div>
           <div class="divider"></div>
-          <div class="section-label">Your Account</div>
+          <div class="section-label" id="lblYourAccount"></div>
           <div class="field">
-            <label>Email *</label>
-            <input type="email" id="signupEmail" placeholder="you@yourbusiness.com" required>
+            <label id="lblSignupEmail"></label>
+            <input type="email" id="signupEmail" required>
           </div>
           <div class="field">
-            <label>Password *</label>
-            <input type="password" id="signupPassword" placeholder="Choose a password (min 8 chars)" required minlength="8">
+            <label id="lblSignupPassword"></label>
+            <input type="password" id="signupPassword" required minlength="8">
           </div>
-          <button type="submit" class="btn" id="signupBtn">Create Partner Account</button>
+          <button type="submit" class="btn" id="signupBtn"></button>
         </form>
-        <p class="note">Your listing will be reviewed before going live in the app. You can complete your full profile immediately after signing up.</p>
+        <p class="note" id="approvalNote"></p>
       </div>
     </div>
   </div>
-  <p style="text-align:center;margin-top:20px;font-size:13px;color:#445566;">
-    Need help? Contact <a href="mailto:admin@aina-adventures.com" style="color:#2EBFA5;text-decoration:none;">admin@aina-adventures.com</a>
-  </p>
+  <p class="help-text" id="helpText"></p>
 
   <script>
+    const LANGUAGES = [
+      { code: 'en',  label: 'English' },
+      { code: 'ja',  label: '日本語' },
+      { code: 'ko',  label: '한국어' },
+      { code: 'zh',  label: '中文' },
+      { code: 'es',  label: 'Español' },
+      { code: 'pt',  label: 'Português' },
+      { code: 'fr',  label: 'Français' },
+      { code: 'de',  label: 'Deutsch' },
+      { code: 'tl',  label: 'Filipino' },
+      { code: 'haw', label: 'ʻŌlelo' },
+    ];
+
+    const T = {
+      en: {
+        portalTitle: 'Partner Business Portal',
+        tabLogin: 'Sign In',
+        tabSignup: 'Join as Partner',
+        lblLoginEmail: 'Email',
+        lblLoginPassword: 'Password',
+        loginBtn: 'Sign In',
+        loginEmailPh: 'partner@yourbusiness.com',
+        loginPassPh: 'Your password',
+        lblYourBusiness: 'Your Business',
+        lblBizName: 'Business Name *',
+        bizNamePh: 'e.g. Kailua Surf School',
+        lblCategory: 'Category *',
+        lblDesc: 'Business Description',
+        descPh: 'One-line description of what you offer',
+        lblAddress: 'Address',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Phone',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Website',
+        websitePh: 'https://yourbusiness.com',
+        lblYourAccount: 'Your Account',
+        lblSignupEmail: 'Email *',
+        signupEmailPh: 'you@yourbusiness.com',
+        lblSignupPassword: 'Password *',
+        signupPassPh: 'Choose a password (min 8 chars)',
+        signupBtn: 'Create Partner Account',
+        approvalNote: 'Your listing will be reviewed before going live in the app. You can complete your full profile immediately after signing up.',
+        helpText: 'Need help? Contact',
+        errLoginFailed: 'Login failed. Please check your credentials.',
+        errSignupFailed: 'Signup failed. Please try again.',
+        errNetwork: 'Network error. Please try again.',
+        successSignup: 'Account created! Redirecting to your dashboard…',
+        categories: [
+          ['tours','Tours & Activities'],['food','Food & Dining'],['accommodation','Accommodation'],
+          ['diving','Diving'],['snorkel','Snorkeling'],['surf','Surfing'],['fishing','Fishing'],
+          ['activity','Activity / Adventure'],['shopping','Shopping & Gifts'],['other','Other'],
+        ],
+      },
+      ja: {
+        portalTitle: 'パートナービジネスポータル',
+        tabLogin: 'ログイン',
+        tabSignup: 'パートナーになる',
+        lblLoginEmail: 'メールアドレス',
+        lblLoginPassword: 'パスワード',
+        loginBtn: 'ログイン',
+        loginEmailPh: 'partner@yourbusiness.com',
+        loginPassPh: 'パスワードを入力',
+        lblYourBusiness: 'ビジネス情報',
+        lblBizName: 'ビジネス名 *',
+        bizNamePh: '例：カイルアサーフスクール',
+        lblCategory: 'カテゴリー *',
+        lblDesc: 'ビジネスの説明',
+        descPh: 'サービスの一文説明',
+        lblAddress: '住所',
+        addressPh: '123 カラカウア通り、ホノルル、HI',
+        lblPhone: '電話番号',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'ウェブサイト',
+        websitePh: 'https://yourbusiness.com',
+        lblYourAccount: 'アカウント情報',
+        lblSignupEmail: 'メールアドレス *',
+        signupEmailPh: 'you@yourbusiness.com',
+        lblSignupPassword: 'パスワード *',
+        signupPassPh: 'パスワード（8文字以上）',
+        signupBtn: 'パートナーアカウントを作成',
+        approvalNote: '登録後、スタッフによる審査が行われます。登録直後からプロフィールの設定が可能です。',
+        helpText: 'お困りの方はこちらへご連絡ください：',
+        errLoginFailed: 'ログインに失敗しました。メールアドレスとパスワードをご確認ください。',
+        errSignupFailed: '登録に失敗しました。もう一度お試しください。',
+        errNetwork: 'ネットワークエラーが発生しました。もう一度お試しください。',
+        successSignup: 'アカウントが作成されました！ダッシュボードへ移動しています…',
+        categories: [
+          ['tours','ツアー・アクティビティ'],['food','飲食・グルメ'],['accommodation','宿泊施設'],
+          ['diving','ダイビング'],['snorkel','シュノーケリング'],['surf','サーフィン'],['fishing','釣り'],
+          ['activity','アドベンチャー'],['shopping','ショッピング・ギフト'],['other','その他'],
+        ],
+      },
+      ko: {
+        portalTitle: '파트너 비즈니스 포털',
+        tabLogin: '로그인',
+        tabSignup: '파트너 가입',
+        lblLoginEmail: '이메일',
+        lblLoginPassword: '비밀번호',
+        loginBtn: '로그인',
+        loginEmailPh: 'partner@yourbusiness.com',
+        loginPassPh: '비밀번호를 입력하세요',
+        lblYourBusiness: '비즈니스 정보',
+        lblBizName: '비즈니스 이름 *',
+        bizNamePh: '예: 카일루아 서프 스쿨',
+        lblCategory: '카테고리 *',
+        lblDesc: '비즈니스 설명',
+        descPh: '제공하는 서비스를 한 줄로 설명해주세요',
+        lblAddress: '주소',
+        addressPh: '123 칼라카우아 Ave, 호놀룰루, HI',
+        lblPhone: '전화번호',
+        phonePh: '(808) 555-0123',
+        lblWebsite: '웹사이트',
+        websitePh: 'https://yourbusiness.com',
+        lblYourAccount: '계정 정보',
+        lblSignupEmail: '이메일 *',
+        signupEmailPh: 'you@yourbusiness.com',
+        lblSignupPassword: '비밀번호 *',
+        signupPassPh: '비밀번호 (최소 8자)',
+        signupBtn: '파트너 계정 만들기',
+        approvalNote: '등록 후 앱에 공개되기 전에 검토가 진행됩니다. 가입 후 바로 프로필을 완성할 수 있습니다.',
+        helpText: '도움이 필요하신가요? 문의하기:',
+        errLoginFailed: '로그인 실패. 이메일과 비밀번호를 확인해주세요.',
+        errSignupFailed: '가입에 실패했습니다. 다시 시도해주세요.',
+        errNetwork: '네트워크 오류. 다시 시도해주세요.',
+        successSignup: '계정이 생성되었습니다! 대시보드로 이동 중…',
+        categories: [
+          ['tours','투어 & 액티비티'],['food','음식 & 식당'],['accommodation','숙박'],
+          ['diving','다이빙'],['snorkel','스노클링'],['surf','서핑'],['fishing','낚시'],
+          ['activity','어드벤처'],['shopping','쇼핑 & 기프트'],['other','기타'],
+        ],
+      },
+      zh: {
+        portalTitle: '合作伙伴商业门户',
+        tabLogin: '登录',
+        tabSignup: '加入合作',
+        lblLoginEmail: '电子邮件',
+        lblLoginPassword: '密码',
+        loginBtn: '登录',
+        loginEmailPh: 'partner@yourbusiness.com',
+        loginPassPh: '请输入密码',
+        lblYourBusiness: '商业信息',
+        lblBizName: '商家名称 *',
+        bizNamePh: '例如：凯卢阿冲浪学校',
+        lblCategory: '类别 *',
+        lblDesc: '商家描述',
+        descPh: '用一句话描述您的服务',
+        lblAddress: '地址',
+        addressPh: '123 Kalakaua Ave, 檀香山, HI',
+        lblPhone: '电话',
+        phonePh: '(808) 555-0123',
+        lblWebsite: '网站',
+        websitePh: 'https://yourbusiness.com',
+        lblYourAccount: '账户信息',
+        lblSignupEmail: '电子邮件 *',
+        signupEmailPh: 'you@yourbusiness.com',
+        lblSignupPassword: '密码 *',
+        signupPassPh: '请设置密码（至少8位）',
+        signupBtn: '创建合作伙伴账户',
+        approvalNote: '您的列表在上线前将经过审核。注册后可立即完善您的个人资料。',
+        helpText: '需要帮助？请联系：',
+        errLoginFailed: '登录失败，请检查您的账号和密码。',
+        errSignupFailed: '注册失败，请重试。',
+        errNetwork: '网络错误，请重试。',
+        successSignup: '账户创建成功！正在跳转到控制台…',
+        categories: [
+          ['tours','旅游 & 活动'],['food','餐饮'],['accommodation','住宿'],
+          ['diving','潜水'],['snorkel','浮潜'],['surf','冲浪'],['fishing','钓鱼'],
+          ['activity','探险活动'],['shopping','购物 & 礼品'],['other','其他'],
+        ],
+      },
+      es: {
+        portalTitle: 'Portal para Socios Comerciales',
+        tabLogin: 'Iniciar Sesión',
+        tabSignup: 'Ser Socio',
+        lblLoginEmail: 'Correo electrónico',
+        lblLoginPassword: 'Contraseña',
+        loginBtn: 'Iniciar Sesión',
+        loginEmailPh: 'socio@tunegocio.com',
+        loginPassPh: 'Tu contraseña',
+        lblYourBusiness: 'Tu Negocio',
+        lblBizName: 'Nombre del Negocio *',
+        bizNamePh: 'ej. Escuela de Surf Kailua',
+        lblCategory: 'Categoría *',
+        lblDesc: 'Descripción del Negocio',
+        descPh: 'Una línea describiendo lo que ofreces',
+        lblAddress: 'Dirección',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Teléfono',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Sitio Web',
+        websitePh: 'https://tunegocio.com',
+        lblYourAccount: 'Tu Cuenta',
+        lblSignupEmail: 'Correo electrónico *',
+        signupEmailPh: 'tu@tunegocio.com',
+        lblSignupPassword: 'Contraseña *',
+        signupPassPh: 'Elige una contraseña (mín. 8 caracteres)',
+        signupBtn: 'Crear Cuenta de Socio',
+        approvalNote: 'Tu listado será revisado antes de publicarse en la app. Puedes completar tu perfil inmediatamente después de registrarte.',
+        helpText: '¿Necesitas ayuda? Contacta a',
+        errLoginFailed: 'Error de inicio de sesión. Verifica tus credenciales.',
+        errSignupFailed: 'Error al registrarse. Inténtalo de nuevo.',
+        errNetwork: 'Error de red. Inténtalo de nuevo.',
+        successSignup: '¡Cuenta creada! Redirigiendo a tu panel…',
+        categories: [
+          ['tours','Tours & Actividades'],['food','Comida & Restaurantes'],['accommodation','Alojamiento'],
+          ['diving','Buceo'],['snorkel','Snorkel'],['surf','Surf'],['fishing','Pesca'],
+          ['activity','Aventura'],['shopping','Compras & Regalos'],['other','Otro'],
+        ],
+      },
+      pt: {
+        portalTitle: 'Portal de Parceiros Comerciais',
+        tabLogin: 'Entrar',
+        tabSignup: 'Ser Parceiro',
+        lblLoginEmail: 'E-mail',
+        lblLoginPassword: 'Senha',
+        loginBtn: 'Entrar',
+        loginEmailPh: 'parceiro@seunegocio.com',
+        loginPassPh: 'Sua senha',
+        lblYourBusiness: 'Seu Negócio',
+        lblBizName: 'Nome do Negócio *',
+        bizNamePh: 'ex. Escola de Surf Kailua',
+        lblCategory: 'Categoria *',
+        lblDesc: 'Descrição do Negócio',
+        descPh: 'Uma linha descrevendo o que você oferece',
+        lblAddress: 'Endereço',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Telefone',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Site',
+        websitePh: 'https://seunegocio.com',
+        lblYourAccount: 'Sua Conta',
+        lblSignupEmail: 'E-mail *',
+        signupEmailPh: 'voce@seunegocio.com',
+        lblSignupPassword: 'Senha *',
+        signupPassPh: 'Crie uma senha (mín. 8 caracteres)',
+        signupBtn: 'Criar Conta de Parceiro',
+        approvalNote: 'Seu cadastro será revisado antes de aparecer no app. Você pode completar seu perfil imediatamente após o cadastro.',
+        helpText: 'Precisa de ajuda? Contate',
+        errLoginFailed: 'Falha no login. Verifique suas credenciais.',
+        errSignupFailed: 'Falha no cadastro. Tente novamente.',
+        errNetwork: 'Erro de rede. Tente novamente.',
+        successSignup: 'Conta criada! Redirecionando para o painel…',
+        categories: [
+          ['tours','Passeios & Atividades'],['food','Comida & Restaurantes'],['accommodation','Acomodação'],
+          ['diving','Mergulho'],['snorkel','Snorkel'],['surf','Surfe'],['fishing','Pesca'],
+          ['activity','Aventura'],['shopping','Compras & Presentes'],['other','Outro'],
+        ],
+      },
+      fr: {
+        portalTitle: 'Portail Partenaire Commercial',
+        tabLogin: 'Se Connecter',
+        tabSignup: 'Devenir Partenaire',
+        lblLoginEmail: 'E-mail',
+        lblLoginPassword: 'Mot de passe',
+        loginBtn: 'Se Connecter',
+        loginEmailPh: 'partenaire@votreentreprise.com',
+        loginPassPh: 'Votre mot de passe',
+        lblYourBusiness: 'Votre Entreprise',
+        lblBizName: 'Nom de l\'entreprise *',
+        bizNamePh: 'ex. École de Surf Kailua',
+        lblCategory: 'Catégorie *',
+        lblDesc: 'Description de l\'entreprise',
+        descPh: 'Une ligne décrivant ce que vous offrez',
+        lblAddress: 'Adresse',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Téléphone',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Site Web',
+        websitePh: 'https://votreentreprise.com',
+        lblYourAccount: 'Votre Compte',
+        lblSignupEmail: 'E-mail *',
+        signupEmailPh: 'vous@votreentreprise.com',
+        lblSignupPassword: 'Mot de passe *',
+        signupPassPh: 'Choisissez un mot de passe (min. 8 caractères)',
+        signupBtn: 'Créer un Compte Partenaire',
+        approvalNote: 'Votre inscription sera examinée avant d\'être publiée dans l\'application. Vous pouvez compléter votre profil immédiatement après l\'inscription.',
+        helpText: 'Besoin d\'aide ? Contactez',
+        errLoginFailed: 'Échec de connexion. Vérifiez vos identifiants.',
+        errSignupFailed: 'Échec de l\'inscription. Veuillez réessayer.',
+        errNetwork: 'Erreur réseau. Veuillez réessayer.',
+        successSignup: 'Compte créé ! Redirection vers votre tableau de bord…',
+        categories: [
+          ['tours','Tours & Activités'],['food','Restauration'],['accommodation','Hébergement'],
+          ['diving','Plongée'],['snorkel','Plongée avec tuba'],['surf','Surf'],['fishing','Pêche'],
+          ['activity','Aventure'],['shopping','Shopping & Cadeaux'],['other','Autre'],
+        ],
+      },
+      de: {
+        portalTitle: 'Partner-Unternehmensportal',
+        tabLogin: 'Anmelden',
+        tabSignup: 'Partner werden',
+        lblLoginEmail: 'E-Mail',
+        lblLoginPassword: 'Passwort',
+        loginBtn: 'Anmelden',
+        loginEmailPh: 'partner@ihrgeschaeft.com',
+        loginPassPh: 'Ihr Passwort',
+        lblYourBusiness: 'Ihr Unternehmen',
+        lblBizName: 'Unternehmensname *',
+        bizNamePh: 'z.B. Kailua Surfschule',
+        lblCategory: 'Kategorie *',
+        lblDesc: 'Unternehmensbeschreibung',
+        descPh: 'Ein Satz über Ihr Angebot',
+        lblAddress: 'Adresse',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Telefon',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Webseite',
+        websitePh: 'https://ihrgeschaeft.com',
+        lblYourAccount: 'Ihr Konto',
+        lblSignupEmail: 'E-Mail *',
+        signupEmailPh: 'sie@ihrgeschaeft.com',
+        lblSignupPassword: 'Passwort *',
+        signupPassPh: 'Passwort wählen (mind. 8 Zeichen)',
+        signupBtn: 'Partnerkonto erstellen',
+        approvalNote: 'Ihr Eintrag wird vor der Veröffentlichung in der App überprüft. Sie können Ihr Profil sofort nach der Anmeldung vervollständigen.',
+        helpText: 'Brauchen Sie Hilfe? Kontakt:',
+        errLoginFailed: 'Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Zugangsdaten.',
+        errSignupFailed: 'Registrierung fehlgeschlagen. Bitte versuchen Sie es erneut.',
+        errNetwork: 'Netzwerkfehler. Bitte versuchen Sie es erneut.',
+        successSignup: 'Konto erstellt! Weiterleitung zum Dashboard…',
+        categories: [
+          ['tours','Touren & Aktivitäten'],['food','Essen & Trinken'],['accommodation','Unterkunft'],
+          ['diving','Tauchen'],['snorkel','Schnorcheln'],['surf','Surfen'],['fishing','Angeln'],
+          ['activity','Abenteuer'],['shopping','Shopping & Geschenke'],['other','Sonstiges'],
+        ],
+      },
+      tl: {
+        portalTitle: 'Portal ng Kasosyong Negosyo',
+        tabLogin: 'Mag-login',
+        tabSignup: 'Sumali bilang Kasosyo',
+        lblLoginEmail: 'Email',
+        lblLoginPassword: 'Password',
+        loginBtn: 'Mag-login',
+        loginEmailPh: 'partner@negosyo.com',
+        loginPassPh: 'Ang iyong password',
+        lblYourBusiness: 'Ang Iyong Negosyo',
+        lblBizName: 'Pangalan ng Negosyo *',
+        bizNamePh: 'hal. Kailua Surf School',
+        lblCategory: 'Kategorya *',
+        lblDesc: 'Paglalarawan ng Negosyo',
+        descPh: 'Isang pangungusap tungkol sa iyong alok',
+        lblAddress: 'Address',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Telepono',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Website',
+        websitePh: 'https://negosyo.com',
+        lblYourAccount: 'Ang Iyong Account',
+        lblSignupEmail: 'Email *',
+        signupEmailPh: 'ikaw@negosyo.com',
+        lblSignupPassword: 'Password *',
+        signupPassPh: 'Pumili ng password (min. 8 character)',
+        signupBtn: 'Lumikha ng Partner Account',
+        approvalNote: 'Ang iyong listahan ay susuriin bago ilabas sa app. Maaari mong kumpletuhin ang iyong profile kaagad pagkatapos mag-sign up.',
+        helpText: 'Kailangan ng tulong? Makipag-ugnayan sa',
+        errLoginFailed: 'Nabigo ang pag-login. Suriin ang iyong mga kredensyal.',
+        errSignupFailed: 'Nabigo ang pag-sign up. Subukang muli.',
+        errNetwork: 'Error sa network. Subukang muli.',
+        successSignup: 'Nagawa na ang account! Inililipat sa dashboard…',
+        categories: [
+          ['tours','Mga Tour at Aktibidad'],['food','Pagkain at Kainan'],['accommodation','Tirahan'],
+          ['diving','Paglangoy sa ilalim'],['snorkel','Snorkeling'],['surf','Surfing'],['fishing','Pangingisda'],
+          ['activity','Pakikipagsapalaran'],['shopping','Pamimili at Regalos'],['other','Iba pa'],
+        ],
+      },
+      haw: {
+        portalTitle: 'Pōkahi Oihana Hoa',
+        tabLogin: 'E Komo',
+        tabSignup: 'E Lilo i Hoa',
+        lblLoginEmail: 'Leka Uila',
+        lblLoginPassword: 'Hua Huna',
+        loginBtn: 'E Komo',
+        loginEmailPh: 'partner@oihana.com',
+        loginPassPh: 'Kāu hua huna',
+        lblYourBusiness: 'Kāu Oihana',
+        lblBizName: 'Inoa o ka Oihana *',
+        bizNamePh: 'p.d. Kailua Nalu Kula',
+        lblCategory: 'ʻAno *',
+        lblDesc: 'Wehewehe ʻana i ka Oihana',
+        descPh: 'Hoʻokahi laina e wehewehe i kāu hāʻawi',
+        lblAddress: 'Helu Hale',
+        addressPh: '123 Kalakaua Ave, Honolulu, HI',
+        lblPhone: 'Kelepona',
+        phonePh: '(808) 555-0123',
+        lblWebsite: 'Pūnaewele',
+        websitePh: 'https://kaoihana.com',
+        lblYourAccount: 'Kāu Moʻokāki',
+        lblSignupEmail: 'Leka Uila *',
+        signupEmailPh: 'oe@oihana.com',
+        lblSignupPassword: 'Hua Huna *',
+        signupPassPh: 'E koho i hua huna (8 nā hua ma ke kumu)',
+        signupBtn: 'E Hana i Moʻokāki Hoa',
+        approvalNote: 'E nānā ʻia ana kāu papa inoa ma mua o ka hoʻolaha ʻia. Hiki iā ʻoe ke hoʻopiha i kāu kuhikuhi ma hope koke o ka inoa ʻana.',
+        helpText: 'Pono kōkua? E kelepona iā',
+        errLoginFailed: 'Ua hāʻule ka komo ʻana. E nānā i kāu inoa a me hua huna.',
+        errSignupFailed: 'Ua hāʻule ka inoa ʻana. E hoʻāʻo hou.',
+        errNetwork: 'Pilikia pūnaewele. E hoʻāʻo hou.',
+        successSignup: 'Ua hana ʻia ka moʻokāki! E neʻe ana i ka papa hana…',
+        categories: [
+          ['tours','Huakaʻi & Hana'],['food','Meaʻai & ʻAi ʻana'],['accommodation','Wahi Moe'],
+          ['diving','Lūlū kai'],['snorkel','Snorkeling'],['surf','Heenalu'],['fishing','Lawaiʻa'],
+          ['activity','Loina'],['shopping','Kūʻai & Makana'],['other','Nā mea ʻē aʻe'],
+        ],
+      },
+    };
+
+    let currentLang = localStorage.getItem('partner_lang') || 'en';
+
+    function buildLangBar() {
+      const bar = document.getElementById('langBar');
+      bar.innerHTML = '';
+      LANGUAGES.forEach(l => {
+        const btn = document.createElement('button');
+        btn.className = 'lang-btn' + (l.code === currentLang ? ' active' : '');
+        btn.textContent = l.label;
+        btn.onclick = () => setLang(l.code);
+        bar.appendChild(btn);
+      });
+    }
+
+    function setLang(code) {
+      currentLang = code;
+      localStorage.setItem('partner_lang', code);
+      document.documentElement.lang = code;
+      applyTranslations();
+      buildLangBar();
+    }
+
+    function applyTranslations() {
+      const t = T[currentLang] || T.en;
+
+      document.getElementById('portalTitle').textContent = t.portalTitle;
+      document.getElementById('tabLogin').textContent = t.tabLogin;
+      document.getElementById('tabSignup').textContent = t.tabSignup;
+      document.getElementById('lblLoginEmail').textContent = t.lblLoginEmail;
+      document.getElementById('lblLoginPassword').textContent = t.lblLoginPassword;
+      document.getElementById('loginBtn').textContent = t.loginBtn;
+      document.getElementById('loginEmail').placeholder = t.loginEmailPh;
+      document.getElementById('loginPassword').placeholder = t.loginPassPh;
+
+      document.getElementById('lblYourBusiness').textContent = t.lblYourBusiness;
+      document.getElementById('lblBizName').textContent = t.lblBizName;
+      document.getElementById('signupBizName').placeholder = t.bizNamePh;
+      document.getElementById('lblCategory').textContent = t.lblCategory;
+      document.getElementById('lblDesc').textContent = t.lblDesc;
+      document.getElementById('signupDesc').placeholder = t.descPh;
+      document.getElementById('lblAddress').textContent = t.lblAddress;
+      document.getElementById('signupAddress').placeholder = t.addressPh;
+      document.getElementById('lblPhone').textContent = t.lblPhone;
+      document.getElementById('signupPhone').placeholder = t.phonePh;
+      document.getElementById('lblWebsite').textContent = t.lblWebsite;
+      document.getElementById('signupWebsite').placeholder = t.websitePh;
+
+      document.getElementById('lblYourAccount').textContent = t.lblYourAccount;
+      document.getElementById('lblSignupEmail').textContent = t.lblSignupEmail;
+      document.getElementById('signupEmail').placeholder = t.signupEmailPh;
+      document.getElementById('lblSignupPassword').textContent = t.lblSignupPassword;
+      document.getElementById('signupPassword').placeholder = t.signupPassPh;
+      document.getElementById('signupBtn').textContent = t.signupBtn;
+      document.getElementById('approvalNote').textContent = t.approvalNote;
+
+      document.getElementById('helpText').innerHTML =
+        t.helpText + ' <a href="mailto:admin@aina-adventures.com">admin@aina-adventures.com</a>';
+
+      const sel = document.getElementById('signupCategory');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      t.categories.forEach(([val, label]) => {
+        const opt = document.createElement('option');
+        opt.value = val; opt.textContent = label;
+        sel.appendChild(opt);
+      });
+      if (prev) sel.value = prev;
+    }
+
+    function t(key) { return (T[currentLang] || T.en)[key] || (T.en)[key] || key; }
+
     function switchTab(tab) {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      event.target.classList.add('active');
+      document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
       document.getElementById(tab + 'Panel').classList.add('active');
     }
 
@@ -144,11 +617,11 @@
           body: JSON.stringify({ email: document.getElementById('loginEmail').value, password: document.getElementById('loginPassword').value }),
         });
         const data = await res.json();
-        if (!res.ok) { errEl.textContent = data.error || 'Login failed'; errEl.style.display = 'block'; btn.disabled = false; return; }
+        if (!res.ok) { errEl.textContent = data.error || t('errLoginFailed'); errEl.style.display = 'block'; btn.disabled = false; return; }
         localStorage.setItem('partner_token', data.token);
         window.location.href = '/partner/dashboard';
       } catch {
-        errEl.textContent = 'Network error. Please try again.';
+        errEl.textContent = t('errNetwork');
         errEl.style.display = 'block';
         btn.disabled = false;
       }
@@ -178,15 +651,20 @@
           }),
         });
         const data = await res.json();
-        if (!res.ok) { errEl.textContent = data.error || 'Signup failed'; errEl.style.display = 'block'; btn.disabled = false; return; }
+        if (!res.ok) { errEl.textContent = data.error || t('errSignupFailed'); errEl.style.display = 'block'; btn.disabled = false; return; }
+        successEl.textContent = t('successSignup');
+        successEl.style.display = 'block';
         localStorage.setItem('partner_token', data.token);
-        window.location.href = '/partner/dashboard';
+        setTimeout(() => { window.location.href = '/partner/dashboard'; }, 1200);
       } catch {
-        errEl.textContent = 'Network error. Please try again.';
+        errEl.textContent = t('errNetwork');
         errEl.style.display = 'block';
         btn.disabled = false;
       }
     });
+
+    buildLangBar();
+    applyTranslations();
   </script>
 </body>
 </html>
