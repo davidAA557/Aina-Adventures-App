@@ -8,6 +8,7 @@ interface SettingsState {
   safetyAlerts: boolean;
   proximityGuides: boolean;
   locationAccess: "while_using" | "always";
+  language: string;
 }
 
 interface SettingsContextType extends SettingsState {
@@ -17,6 +18,7 @@ interface SettingsContextType extends SettingsState {
   setSafetyAlerts: (enabled: boolean) => void;
   setProximityGuides: (enabled: boolean) => void;
   setLocationAccess: (access: "while_using" | "always") => void;
+  setLanguage: (lang: string) => void;
 }
 
 const SETTINGS_KEY = "@aina_settings";
@@ -28,6 +30,7 @@ const defaults: SettingsState = {
   safetyAlerts: true,
   proximityGuides: true,
   locationAccess: "while_using",
+  language: "en",
 };
 
 const SettingsContext = createContext<SettingsContextType>({
@@ -38,6 +41,7 @@ const SettingsContext = createContext<SettingsContextType>({
   setSafetyAlerts: () => {},
   setProximityGuides: () => {},
   setLocationAccess: () => {},
+  setLanguage: () => {},
 });
 
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
@@ -78,6 +82,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     setSafetyAlerts: (safetyAlerts) => update({ safetyAlerts }),
     setProximityGuides: (proximityGuides) => update({ proximityGuides }),
     setLocationAccess: (locationAccess) => update({ locationAccess }),
+    setLanguage: (language) => update({ language }),
   };
 
   return React.createElement(SettingsContext.Provider, { value }, children);

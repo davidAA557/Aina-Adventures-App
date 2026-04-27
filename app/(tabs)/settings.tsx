@@ -17,7 +17,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useProximity } from "@/contexts/ProximityContext";
 import Colors from "@/constants/colors";
 import { getApiUrl } from "@/lib/query-client";
-import { useState, useCallback } from "react";
+import { useCallback } from "react";
 
 const APP_ICON = require("@/assets/icon.png");
 
@@ -72,7 +72,6 @@ export default function SettingsScreen() {
   const settings = useSettings();
   const { resetAnnouncedSpots } = useProximity();
   const insets = useSafeAreaInsets();
-  const [language, setLanguage] = useState("en");
 
   const handleResetGuideHistory = useCallback(() => {
     Alert.alert(
@@ -331,7 +330,7 @@ export default function SettingsScreen() {
                     borderBottomColor: theme.border,
                   },
                 ]}
-                onPress={() => setLanguage(lang.code)}
+                onPress={() => settings.setLanguage(lang.code)}
               >
                 <View style={[styles.settingIconWrap, { backgroundColor: ACCENT + "18" }]}>
                   <MaterialIcons name="language" size={18} color={ACCENT} />
@@ -339,7 +338,7 @@ export default function SettingsScreen() {
                 <View style={styles.settingContent}>
                   <Text style={[styles.settingLabel, { color: theme.text }]}>{lang.label}</Text>
                 </View>
-                {language === lang.code && (
+                {settings.language === lang.code && (
                   <Ionicons name="checkmark-circle" size={22} color={ACCENT} />
                 )}
               </Pressable>

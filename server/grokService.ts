@@ -124,13 +124,33 @@ export async function sendToGuide(
   }
 }
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  haw: "Hawaiian (ʻŌlelo Hawaiʻi)",
+  ja: "Japanese",
+  ko: "Korean",
+  zh: "Chinese (Mandarin)",
+  es: "Spanish",
+  tl: "Filipino (Tagalog)",
+  de: "German",
+  fr: "French",
+  pt: "Portuguese",
+};
+
+function buildLanguageInstruction(language: string): string {
+  if (!language || language === "en") return "";
+  const name = LANGUAGE_NAMES[language] || language;
+  return `\n\nIMPORTANT: You MUST respond entirely in ${name}. Every word of your reply must be in ${name}. Do not mix in English.`;
+}
+
 export async function generateGreeting(
   guideId: GuideId,
   weather: { temperature: number; description: string; humidity: number },
-  onChunk?: (chunk: string) => void
+  onChunk?: (chunk: string) => void,
+  language?: string
 ): Promise<string> {
   const client = getClient();
-  const systemPrompt = getGuideSystemPrompt(guideId);
+  const systemPrompt = getGuideSystemPrompt(guideId) + buildLanguageInstruction(language || "en");
 
   const hour = new Date().getHours();
   const timeOfDay = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
@@ -170,12 +190,13 @@ export async function sendToGuideStream(
   guideId: GuideId,
   conversation: ChatMessage[],
   locationContext?: string,
-  onChunk?: (chunk: string) => void
+  onChunk?: (chunk: string) => void,
+  language?: string
 ): Promise<string> {
   const client = getClient();
   const businesses = await getActiveBusinesses();
   const locationSection = locationContext ? `\n\n${locationContext}` : "";
-  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses) + locationSection;
+  const systemPrompt = getGuideSystemPrompt(guideId) + buildBusinessContext(businesses) + locationSection + buildLanguageInstruction(language || "en");
 
   const trimmedConversation = conversation.slice(-MAX_HISTORY);
 

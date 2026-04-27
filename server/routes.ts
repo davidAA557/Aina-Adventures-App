@@ -285,6 +285,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/chat/greet", async (req: Request, res: Response) => {
     const guideId = req.query.guideId as string;
+    const language = (req.query.language as string) || "en";
     if (!guideId || !VALID_GUIDES.has(guideId)) {
       return res.status(400).json({ error: "Invalid guide ID" });
     }
@@ -300,7 +301,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { temperature: weather.temperature, description: weather.description, humidity: weather.humidity },
         (chunk) => {
           res.write(`data: ${JSON.stringify({ c: chunk })}\n\n`);
-        }
+        },
+        language
       );
 
       res.write(`data: ${JSON.stringify({ done: true, fullText })}\n\n`);
@@ -380,7 +382,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/chat/stream", async (req: Request, res: Response) => {
     try {
-      const { guideId, messages, locationContext } = req.body;
+      const { guideId, messages, locationContext, language } = req.body;
 
       if (!guideId || !VALID_GUIDES.has(guideId)) {
         return res.status(400).json({ error: "Invalid guide ID" });
@@ -415,7 +417,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         typeof locationContext === "string" ? locationContext : undefined,
         (chunk) => {
           res.write(`data: ${JSON.stringify({ c: chunk })}\n\n`);
-        }
+        },
+        typeof language === "string" ? language : "en"
       );
 
       if (deviceId) await incrementUsage(deviceId);

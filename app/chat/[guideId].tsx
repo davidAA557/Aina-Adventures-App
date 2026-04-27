@@ -25,6 +25,7 @@ import { apiRequest, getApiUrl } from "@/lib/query-client";
 import { useVoiceAgent } from "@/lib/useVoiceAgent";
 import { useItinerary } from "@/contexts/ItineraryContext";
 import { useProximity } from "@/contexts/ProximityContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { useSubscription, isGuideFree } from "@/lib/revenuecat";
 import PaywallModal from "@/components/PaywallModal";
 import AnimatedGuideAvatar from "@/components/AnimatedGuideAvatar";
@@ -391,6 +392,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
 
   const { setActiveGuideId, nearbySpots, approachingSpots, userLocation } = useProximity();
   const { isSubscribed } = useSubscription();
+  const { language } = useSettings();
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
 
@@ -466,7 +468,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
       setMessages([{ id: greetId, text: "▋", sender: "guide", timestamp: Date.now() }]);
 
       try {
-        const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}`, getApiUrl()).toString();
+        const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}&language=${language}`, getApiUrl()).toString();
         const greetRes = await fetch(greetUrl);
         if (!greetRes.ok || !greetRes.body) throw new Error("greet failed");
         const reader = greetRes.body.getReader();
@@ -541,7 +543,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
     setMessages([{ id: greetId, text: "▋", sender: "guide", timestamp: Date.now() }]);
 
     try {
-      const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}`, getApiUrl()).toString();
+      const greetUrl = new URL(`/api/chat/greet?guideId=${guideId}&language=${language}`, getApiUrl()).toString();
       const greetRes = await fetch(greetUrl);
       if (!greetRes.ok || !greetRes.body) throw new Error("greet failed");
       const reader = greetRes.body.getReader();
@@ -726,6 +728,7 @@ function ChatScreenContent({ guide, initialMode }: { guide: Guide; initialMode: 
         body: JSON.stringify({
           guideId: guide.id,
           messages: conversationRef.current,
+          language,
           ...(locationCtx ? { locationContext: locationCtx } : {}),
         }),
       });
